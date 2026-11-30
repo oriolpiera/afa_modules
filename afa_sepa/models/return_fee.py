@@ -4,6 +4,7 @@ from odoo.exceptions import AccessError, ValidationError
 
 class AfaSepaReturnFee(models.Model):
     _name = 'afa.sepa.return.fee'
+    _inherit = ['mail.thread']  # noqa: RUF012
     _description = 'AFA SEPA Return Fee'
     _order = 'returned_date, id'
 
@@ -23,15 +24,16 @@ class AfaSepaReturnFee(models.Model):
     returned_date = fields.Date(required=True, default=fields.Date.context_today, index=True)
     amount = fields.Monetary(required=True, currency_field='currency_id')
     invoice_line_id = fields.Many2one(
-        'account.move.line', ondelete='set null', readonly=True, copy=False
+        'account.move.line', ondelete='set null', readonly=True, copy=False, tracking=True
     )
     state = fields.Selection(
         [('pending', 'Pending'), ('invoiced', 'Invoiced'), ('cancelled', 'Cancelled')],
         compute='_compute_state',
         store=True,
         index=True,
+        tracking=True,
     )
-    cancel_date = fields.Date(readonly=True, copy=False)
+    cancel_date = fields.Date(readonly=True, copy=False, tracking=True)
 
     def init(self):
         self.env.cr.execute(

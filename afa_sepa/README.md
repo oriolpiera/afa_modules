@@ -105,7 +105,8 @@ bank data — can be cancelled from the fee form with **Cancel Fee**. Cancelled
 fees stay out of future invoices, remain in history, and can be restored with
 **Set Pending Again**; managers can only change fees belonging to companies
 they are allowed to access. Fees are auditable history and cannot be deleted;
-cancellation is the supported way to disable one.
+cancellation is the supported way to disable one. Each fee form has a chatter,
+so accountants can discuss and document a fee without leaving its record.
 
 Each line keeps its original invoice, family, payer, mandate, and order.
 Uploaded lines remain reserved even if the invoice is manually unreconciled;
