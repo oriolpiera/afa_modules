@@ -512,6 +512,20 @@ class TestAfaSepa(TransactionCase):
         self.assertIn('filter_invoiced', search_view.arch_db)
         self.assertIn('filter_cancelled', search_view.arch_db)
 
+    def test_return_fee_form_exposes_chatter(self):
+        fee_model = self.env['afa.sepa.return.fee']
+        self.assertIn('message_ids', fee_model._fields)
+        self.assertIn('chatter', self.env.ref('afa_sepa.view_afa_sepa_return_fee_form').arch_db)
+
+        _line, fee = self._record_returned_debit()
+        message = fee.message_post(body='Reviewed with the bank.', subtype_xmlid='mail.mt_note')
+        self.assertTrue(message.exists())
+        self.assertIn(message, fee.message_ids)
+
+        # Chatter messages never touch the immutable fee history itself.
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            fee.write({'amount': 9})
+
     def test_return_fee_cancellation_skips_billing_and_keeps_history(self):
         line, fee = self._record_returned_debit()
         self.assertEqual(fee.state, 'pending')
