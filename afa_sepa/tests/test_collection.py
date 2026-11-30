@@ -526,6 +526,47 @@ class TestAfaSepa(TransactionCase):
         with self.assertRaises(ValidationError), self.cr.savepoint():
             fee.write({'amount': 9})
 
+    def _tracked_fee_fields(self, fee):
+        self.env.cr.precommit.run()  # v19 posts aggregated tracking messages on precommit
+        return [
+            tracking.field_id.name or tracking.field_info['name']
+            for message in fee.message_ids
+            for tracking in message.tracking_value_ids
+        ]
+
+    def test_return_fee_chatter_tracks_lifecycle(self):
+        _line, fee = self._record_returned_debit()
+        # MailThread.create discards same-transaction tracking snapshots; the
+        # precommit flush mirrors the production Record Return commit.
+        self.env.cr.precommit.run()
+
+        invoice = (
+            self.env['account.move']
+            .with_context(_afa_generate_service_invoices=True)
+            .create(
+                {
+                    'move_type': 'out_invoice',
+                    'partner_id': fee.partner_id.id,
+                    'company_id': fee.company_id.id,
+                    'invoice_date': fee.returned_date,
+                    'afa_service_family_id': fee.family_id.id,
+                }
+            )
+        )
+        with patch.object(type(fee), '_is_return_fee_invoice', return_value=True):
+            self.env['afa.sepa.return.fee'].sudo().invoice_pending_fees(invoice)
+        self.assertEqual(fee.state, 'invoiced')
+        self.assertIn('invoice_line_id', self._tracked_fee_fields(fee))
+
+        invoice.button_cancel()
+        fee.action_cancel()
+        self.assertEqual(fee.state, 'cancelled')
+        self.assertEqual(self._tracked_fee_fields(fee).count('cancel_date'), 1)
+
+        fee.action_set_pending()
+        self.assertEqual(fee.state, 'pending')
+        self.assertEqual(self._tracked_fee_fields(fee).count('cancel_date'), 2)
+
     def test_return_fee_cancellation_skips_billing_and_keeps_history(self):
         line, fee = self._record_returned_debit()
         self.assertEqual(fee.state, 'pending')
