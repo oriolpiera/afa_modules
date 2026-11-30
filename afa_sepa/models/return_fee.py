@@ -228,13 +228,15 @@ class AfaSepaReturnFee(models.Model):
 
             invoice = candidates[0]
             company_product = product.with_company(invoice.company_id)
-            income_account = company_product._get_product_accounts().get('income')
+            income_account = invoice.company_id.afa_sepa_return_fee_account_id
+            income_account = income_account or company_product._get_product_accounts().get('income')
             income_account = income_account or invoice.journal_id.default_account_id
             if not income_account:
                 raise ValidationError(
                     _(
-                        'Configure an income account for the SEPA Return Fee product '
-                        'in the invoice company.'
+                        'Configure a SEPA return fee income account in the AFA SEPA '
+                        'settings, or an income account for the SEPA Return Fee '
+                        'product in the invoice company.'
                     )
                 )
             original_invoice = fee.invoice_id
