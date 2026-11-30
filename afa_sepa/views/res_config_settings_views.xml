@@ -15,6 +15,17 @@
                         >
                             <field name="afa_sepa_return_fee_amount" widget="monetary"/>
                         </setting>
+                        <setting
+                            string="Return fee account"
+                            company_dependent="1"
+                            help="Income account for the returned SEPA debit fee line. Leave empty to use the product's income account."
+                        >
+                            <field
+                                name="afa_sepa_return_fee_account_id"
+                                placeholder="Product income account"
+                                options="{'no_create': True}"
+                            />
+                        </setting>
                     </block>
                 </app>
             </xpath>

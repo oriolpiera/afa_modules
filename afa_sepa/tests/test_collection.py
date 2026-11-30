@@ -435,6 +435,64 @@ class TestAfaSepa(TransactionCase):
         self.assertEqual(fee.currency_id, line.company_id.currency_id)
         self.assertEqual(fee.state, 'pending')
 
+    def test_return_fee_billing_uses_configured_income_account(self):
+        _line, fee = self._record_returned_debit()
+        bank_income = self.env['account.account'].create(
+            {
+                'name': 'Bank services income (return recovery)',
+                'code': 'AFAB01',
+                'account_type': 'income_other',
+            }
+        )
+        settings = self.env['res.config.settings'].create(
+            {
+                'company_id': self.env.company.id,
+                'afa_sepa_return_fee_account_id': bank_income.id,
+            }
+        )
+        settings.set_values()
+        self.assertEqual(self.env.company.afa_sepa_return_fee_account_id, bank_income)
+
+        invoice = (
+            self.env['account.move']
+            .with_context(_afa_generate_service_invoices=True)
+            .create(
+                {
+                    'move_type': 'out_invoice',
+                    'partner_id': fee.partner_id.id,
+                    'company_id': fee.company_id.id,
+                    'invoice_date': fee.returned_date,
+                    'afa_service_family_id': fee.family_id.id,
+                }
+            )
+        )
+        with patch.object(type(fee), '_is_return_fee_invoice', return_value=True):
+            self.env['afa.sepa.return.fee'].sudo().invoice_pending_fees(invoice)
+
+        self.assertEqual(fee.state, 'invoiced')
+        self.assertEqual(fee.invoice_line_id.move_id, invoice)
+        self.assertEqual(fee.invoice_line_id.account_id, bank_income)
+
+    def test_return_fee_setting_rejects_foreign_company_account(self):
+        main_company = self.env.ref('base.main_company')
+        foreign_account = (
+            self.env['account.account']
+            .with_company(main_company)
+            .create(
+                {
+                    'name': 'Foreign bank services income',
+                    'code': 'AFAB02',
+                    'account_type': 'income_other',
+                }
+            )
+        )
+        self.assertEqual(foreign_account.company_ids, main_company)
+        settings = self.env['res.config.settings'].create({'company_id': self.env.company.id})
+
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            settings.write({'afa_sepa_return_fee_account_id': foreign_account.id})
+        self.assertFalse(self.env.company.afa_sepa_return_fee_account_id)
+
     def test_zero_return_fee_setting_disables_new_fees(self):
         self.env.company.afa_sepa_return_fee_amount = 0
 
