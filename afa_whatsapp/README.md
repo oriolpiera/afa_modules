@@ -18,7 +18,7 @@ Template** and it will be interpolated per record before opening the wizard.
 | `%(numero)s`   | Invoice/SO number (joined for multi actions)                  |
 | `%(import)s`   | Amount total, formatted with the document currency            |
 | `%(referencia)s` | Invoice payment reference, or document number for sales     |
-| `%(data)s`     | Invoice date (order date for sales orders), locale format     |
+| `%(data)s`     | Invoice date (`invoice_date`, fallback accounting date; order date for SOs) |
 | `%(iban_empresa)s` | First bank account (IBAN) registered for the company      |
 
 Example template:

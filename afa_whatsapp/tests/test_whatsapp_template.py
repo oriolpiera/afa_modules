@@ -1,5 +1,8 @@
+from datetime import date
+
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
+from odoo.tools import format_date
 
 TEMPLATE = (
     'Hola %(nom)s, aquí tens %(numero)s per import %(import)s de %(empresa)s. '
@@ -12,10 +15,10 @@ class TestWhatsAppTemplate(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.env.company
-        if not cls.env['account.journal'].search_count([('type', '=', 'sale')]):
-            cls.env['account.journal'].create(
-                {'name': 'Sales WH Test', 'type': 'sale', 'code': 'WHSA'}
-            )
+        cls.env.user.write({'group_ids': [(4, cls.env.ref('base.group_multi_currency').id)]})
+        cls.journal = cls.env['account.journal'].create(
+            {'name': 'Sales WH Test', 'type': 'sale', 'code': 'WHSA'}
+        )
         cls.partner = cls.env['res.partner'].create(
             {'name': 'Marta Puig', 'phone': '+34 600 111 222'}
         )
@@ -23,13 +26,25 @@ class TestWhatsAppTemplate(TransactionCase):
             {'name': 'Jordi Ferrer', 'phone': '+34 600 333 444'}
         )
         cls.invoice = cls.env['account.move'].create(
-            {'move_type': 'out_invoice', 'partner_id': cls.partner.id}
+            {
+                'move_type': 'out_invoice',
+                'partner_id': cls.partner.id,
+                'journal_id': cls.journal.id,
+            }
         )
         cls.invoice2 = cls.env['account.move'].create(
-            {'move_type': 'out_invoice', 'partner_id': cls.partner.id}
+            {
+                'move_type': 'out_invoice',
+                'partner_id': cls.partner.id,
+                'journal_id': cls.journal.id,
+            }
         )
         cls.other_invoice = cls.env['account.move'].create(
-            {'move_type': 'out_invoice', 'partner_id': cls.other_partner.id}
+            {
+                'move_type': 'out_invoice',
+                'partner_id': cls.other_partner.id,
+                'journal_id': cls.journal.id,
+            }
         )
         cls.order = cls.env['sale.order'].create({'partner_id': cls.partner.id})
         cls.order2 = cls.env['sale.order'].create({'partner_id': cls.partner.id})
@@ -119,6 +134,53 @@ class TestWhatsAppTemplate(TransactionCase):
                 .with_context(active_ids=[self.invoice.id, self.other_invoice.id])
                 .action_whatsapp_multi()
             )
+
+    def test_multi_invoice_mixed_currency_raises(self):
+        other_currency = self.env.ref('base.GBP')
+        self.assertNotEqual(other_currency, self.company.currency_id)
+        other_journal = self.env['account.journal'].create(
+            {
+                'name': 'Sales GBP WH Test',
+                'type': 'sale',
+                'code': 'WHSU',
+                'currency_id': other_currency.id,
+            }
+        )
+        invoice_other = self.env['account.move'].create(
+            {
+                'move_type': 'out_invoice',
+                'partner_id': self.partner.id,
+                'journal_id': other_journal.id,
+            }
+        )
+        self.assertEqual(invoice_other.currency_id, other_currency)
+        self.assertEqual(self.invoice.currency_id, self.company.currency_id)
+        with self.assertRaises(UserError):
+            (
+                self.env['account.move']
+                .with_context(active_ids=[self.invoice.id, invoice_other.id])
+                .action_whatsapp_multi()
+            )
+
+    def test_multi_order_mixed_company_raises(self):
+        other_company = self.env['res.company'].create({'name': 'Segona Empresa SL'})
+        order = self.env['sale.order'].create(
+            {'partner_id': self.partner.id, 'company_id': other_company.id}
+        )
+        with self.assertRaises(UserError):
+            (
+                self.env['sale.order']
+                .with_context(active_ids=[self.order.id, order.id])
+                .action_whatsapp_multi()
+            )
+
+    def test_data_prefers_invoice_date(self):
+        self.invoice.invoice_date = date(2026, 1, 5)
+        self.invoice.date = date(2026, 2, 10)
+        self._set_template('Data: %(data)s')
+        message = self.invoice.action_send_whatsapp()['context']['default_message']
+        self.assertIn(format_date(self.env, date(2026, 1, 5)), message)
+        self.assertNotIn(format_date(self.env, date(2026, 2, 10)), message)
 
     def test_multi_order_joins_numbers(self):
         self._set_template('Hola %(nom)s, les teves comandes: %(numero)s.')

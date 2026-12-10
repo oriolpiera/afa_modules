@@ -13,7 +13,7 @@ class AccountMove(models.Model):
         company = records.company_id[0]
         partner = records[0].partner_id
         currency = records[0].currency_id
-        move_date = self.date or fields.Date.context_today(self)
+        move_date = self.invoice_date or self.date or fields.Date.context_today(self)
         return {
             'nom': partner.display_name,
             'empresa': company.name,
@@ -39,6 +39,20 @@ class AccountMove(models.Model):
                 _(
                     'It appears that you have selected invoices from multiple'
                     ' customers. Please select invoices from a single customer.'
+                )
+            )
+        if len(records.mapped('currency_id')) > 1:
+            raise UserError(
+                _(
+                    'The selected invoices use different currencies. Please select'
+                    ' invoices that share a single currency.'
+                )
+            )
+        if len(records.mapped('company_id')) > 1:
+            raise UserError(
+                _(
+                    'The selected invoices belong to different companies. Please'
+                    ' select invoices from a single company.'
                 )
             )
         template_values = records[0]._afa_whatsapp_template_values(moves=records)

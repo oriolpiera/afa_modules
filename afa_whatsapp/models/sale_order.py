@@ -41,6 +41,20 @@ class SaleOrder(models.Model):
                     ' customers. Please select orders from a single customer.'
                 )
             )
+        if len(records.mapped('currency_id')) > 1:
+            raise UserError(
+                _(
+                    'The selected orders use different currencies. Please select'
+                    ' orders that share a single currency.'
+                )
+            )
+        if len(records.mapped('company_id')) > 1:
+            raise UserError(
+                _(
+                    'The selected orders belong to different companies. Please'
+                    ' select orders from a single company.'
+                )
+            )
         template_values = records[0]._afa_whatsapp_template_values(orders=records)
         message = records[0].company_id.afa_whatsapp_message(template_values)
         if not message:
