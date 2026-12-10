@@ -104,11 +104,13 @@ private environment file or runtime state.
 ## Pull request previews
 
 The `.github/workflows/preview.yml` workflow starts a disposable Odoo 19 preview
-for same-repository pull requests targeting `main`. It uses the development
+for same-repository pull requests targeting `main` that carry the `preview`
+label. It uses the development
 Compose stack, installs all AFA addons with demo data declared by
 `afa_extracurricular`, configures a current-month billing example, and exposes
 Odoo through a temporary Cloudflare Quick Tunnel. It remains available for one
 hour after becoming ready; new commits and PR closure cancel the previous run.
+Adding the `preview` label to an open PR starts a preview immediately.
 Open the workflow run's summary to find the URL.
 
 Before enabling the workflow, add a repository Actions secret named
