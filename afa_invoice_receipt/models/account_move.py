@@ -32,6 +32,8 @@ class AccountMove(models.Model):
         'mandate_id.partner_bank_id.bank_id.name',
         'partner_bank_id',
         'partner_bank_id.acc_number',
+        'company_id.partner_id.bank_ids.acc_number',
+        'company_id.partner_id.bank_ids.active',
     )
     def _compute_afa_receipt_bank_details(self):
         today = fields.Date.context_today(self)

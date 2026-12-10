@@ -144,6 +144,20 @@ class TestInvoiceReceipt(TransactionCase):
         self.assertIn('contacteu-nos i us enviarem les dades del compte', body)
         self.assertNotIn('Girarem', body)
 
+    def test_receipt_transfer_iban_follows_company_bank_updates(self):
+        payment_mode = self._payment_mode(
+            'Receipt transfer refresh test', 'account.account_payment_method_manual_in'
+        )
+        self.invoice.write({'payment_mode_id': payment_mode.id, 'partner_bank_id': False})
+        self.assertEqual(self.invoice.afa_receipt_transfer_iban, self.company_bank.acc_number)
+
+        self.company_bank.acc_number = 'ES6621000418401234567891'
+        self.assertEqual(self.invoice.afa_receipt_transfer_iban, self.company_bank.acc_number)
+        self.assertIn('ES66', self.invoice.afa_receipt_transfer_iban)
+
+        self.company_bank.active = False
+        self.assertFalse(self.invoice.afa_receipt_transfer_iban)
+
     def test_valid_mandate_exposes_masked_payer_account_and_bank(self):
         mandate = self.env['account.banking.mandate'].create(
             {
