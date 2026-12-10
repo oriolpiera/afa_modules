@@ -136,6 +136,21 @@ class TestMembershipInvoice(TransactionCase):
         self.assertEqual(len(invoice.invoice_line_ids), 1)
         self.assertEqual(invoice.amount_untaxed, 120.0)
 
+    def test_promotion_archival_drops_the_counted_surcharge(self):
+        # Mirrors the school promotion wizard: an already counted graduate is
+        # archived in place after the count was read. No explicit cache
+        # invalidation: the dependency itself must refresh the count.
+        self._add_student('Staying Child')
+        graduate = self._add_student('Sixth Grader')
+        self.assertEqual(self.link.student_count, 2)
+        graduate.write({'active': False})
+        self.assertEqual(self.link.student_count, 1)
+        extra = self.env['product.product'].create({'name': 'Extra child', 'list_price': 40.0})
+        self.link.extra_child_product_id = extra
+        invoice = self.link.action_create_dues_invoice(self.product)
+        self.assertEqual(len(invoice.invoice_line_ids), 1)
+        self.assertEqual(invoice.amount_untaxed, 120.0)
+
     def test_extra_children_require_configured_product(self):
         self._add_student('First Child')
         self._add_student('Second Child')
