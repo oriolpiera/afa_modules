@@ -37,6 +37,12 @@ msgid "<strong>Receipt Date</strong>"
 msgstr "<strong>Data del rebut</strong>"
 
 #. module: afa_invoice_receipt
+#: model:ir.model.fields,field_description:afa_invoice_receipt.field_account_bank_statement_line__afa_receipt_direct_debit
+#: model:ir.model.fields,field_description:afa_invoice_receipt.field_account_move__afa_receipt_direct_debit
+msgid "Afa Receipt Direct Debit"
+msgstr "Domiciliació SEPA planificada del rebut de l'AFA"
+
+#. module: afa_invoice_receipt
 #: model:ir.model.fields,field_description:afa_invoice_receipt.field_account_bank_statement_line__afa_receipt_payer_bank
 #: model:ir.model.fields,field_description:afa_invoice_receipt.field_account_move__afa_receipt_payer_bank
 msgid "Afa Receipt Payer Bank"
