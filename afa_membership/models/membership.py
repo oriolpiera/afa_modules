@@ -48,6 +48,22 @@ class Membership(models.Model):
         string='Dues Product',
         domain=[('sale_ok', '=', True)],
     )
+    extra_child_product_id = fields.Many2one(
+        'product.product',
+        string='Additional Child Product',
+        domain=[('sale_ok', '=', True)],
+        help='Billed once per active student beyond the first in the family.',
+    )
+    student_count = fields.Integer(
+        string='Active Students',
+        compute='_compute_student_count',
+        compute_sudo=True,
+    )
+
+    @api.depends('family_id.student_ids.active')
+    def _compute_student_count(self):
+        for link in self:
+            link.student_count = len(link.family_id.student_ids.filtered('active'))
 
     def init(self):
         # The ORM overlap check gives a readable error; the index also protects
@@ -96,6 +112,11 @@ class Membership(models.Model):
                 _('A family can have only one active link per school year.')
             ) from error
 
+    def _check_billable_product(self, product):
+        product.ensure_one()
+        if product._name != 'product.product' or product.lst_price <= 0:
+            raise ValidationError(_('Choose a billable product with a positive price.'))
+
     def action_create_dues_invoice(self, product=None):
         self.ensure_one()
         if not self.active or (self.invoice_id and self.invoice_id.state != 'cancel'):
@@ -105,9 +126,43 @@ class Membership(models.Model):
         product = product or self.dues_product_id
         if not product:
             raise ValidationError(_('Choose a dues product before creating an invoice.'))
-        product.ensure_one()
-        if product._name != 'product.product' or product.lst_price <= 0:
-            raise ValidationError(_('Choose a billable product with a positive price.'))
+        self._check_billable_product(product)
+        lines = [
+            (
+                0,
+                0,
+                {
+                    'product_id': product.id,
+                    'quantity': 1,
+                    'price_unit': product.lst_price,
+                },
+            )
+        ]
+        # The amount is a snapshot taken here; later family changes never
+        # reprice an issued dues invoice. Archived (graduated) students do not
+        # count because the school promotion archives them.
+        extra_students = self.student_count - 1
+        if extra_students > 0:
+            extra_product = self.extra_child_product_id
+            if not extra_product:
+                raise ValidationError(
+                    _(
+                        'Choose an additional-child product before invoicing a family with more '
+                        'than one active student.'
+                    )
+                )
+            self._check_billable_product(extra_product)
+            lines.append(
+                (
+                    0,
+                    0,
+                    {
+                        'product_id': extra_product.id,
+                        'quantity': extra_students,
+                        'price_unit': extra_product.lst_price,
+                    },
+                )
+            )
         guardian = self.family_id.billing_partner_id
         try:
             with self.env.cr.savepoint():
@@ -116,17 +171,7 @@ class Membership(models.Model):
                         'move_type': 'out_invoice',
                         'partner_id': guardian.id,
                         'afa_membership_id': self.id,
-                        'invoice_line_ids': [
-                            (
-                                0,
-                                0,
-                                {
-                                    'product_id': product.id,
-                                    'quantity': 1,
-                                    'price_unit': product.lst_price,
-                                },
-                            )
-                        ],
+                        'invoice_line_ids': lines,
                     }
                 )
                 if invoice.amount_total <= 0:

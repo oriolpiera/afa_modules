@@ -36,14 +36,17 @@
                         <field name="date_start" readonly="1"/>
                         <field name="date_end" readonly="1"/>
                         <field name="state" readonly="1"/>
+                        <field name="student_count" readonly="1"/>
                         <field name="dues_product_id"
+                               invisible="invoice_id and invoice_state != 'cancel'"/>
+                        <field name="extra_child_product_id"
                                invisible="invoice_id and invoice_state != 'cancel'"/>
                         <field name="invoice_id" readonly="1"/>
                         <field name="invoice_state" invisible="1"/>
                     </group>
                     <button name="action_create_dues_invoice" type="object"
                             string="Create Dues Invoice" class="btn-primary"
-                            invisible="not active or (invoice_id and invoice_state != 'cancel') or not dues_product_id"/>
+                            invisible="not active or (invoice_id and invoice_state != 'cancel') or not dues_product_id or (student_count > 1 and not extra_child_product_id)"/>
                     <button name="action_open_dues_invoice" type="object"
                             string="Open Dues Invoice" invisible="not invoice_id"/>
                 </sheet>

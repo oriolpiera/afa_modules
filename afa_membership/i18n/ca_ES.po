@@ -30,9 +30,34 @@ msgid "Active"
 msgstr "Actiu"
 
 #. module: afa_membership
+#: model:ir.model.fields,field_description:afa_membership.field_afa_membership__student_count
+msgid "Active Students"
+msgstr "Alumnes actius"
+
+#. module: afa_membership
+#: model:ir.model.fields,field_description:afa_membership.field_afa_membership__extra_child_product_id
+msgid "Additional Child Product"
+msgstr "Producte d'infant addicional"
+
+#. module: afa_membership
+#: model:ir.model.fields,help:afa_membership.field_afa_membership__extra_child_product_id
+msgid "Billed once per active student beyond the first in the family."
+msgstr "Es factura una vegada per cada alumne actiu de la família a partir del segon."
+
+#. module: afa_membership
 #: model:ir.model.fields.selection,name:afa_membership.selection__afa_membership__state__canceled
 msgid "Canceled"
 msgstr "Cancel·lat"
+
+#. module: afa_membership
+#. odoo-python
+#: code:addons/afa_membership/models/membership.py:0
+msgid ""
+"Choose an additional-child product before invoicing a family with more than "
+"one active student."
+msgstr ""
+"Tria un producte d'infant addicional abans de facturar una família amb més "
+"d'un alumne actiu."
 
 #. module: afa_membership
 #: model_terms:ir.ui.view,arch_db:afa_membership.view_afa_membership_form
