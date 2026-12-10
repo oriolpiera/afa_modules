@@ -13,11 +13,19 @@ years, and family-period dues invoices to Odoo 19 Community. It depends on
    For example, **2026/27** runs from **2026-07-01** through **2027-06-30**,
    inclusive.
 3. Create a **Family Period Link** for that year. Choose a saleable dues product
-   with a positive price and select **Create Dues Invoice**. The selected
-   billing guardian becomes the invoice recipient at creation; later family
-   payer changes do not rewrite that invoice. Only one non-canceled invoice is
-   authoritative for each link. A canceled invoice remains linked as history and
-   may be replaced from the link form.
+   with a positive price and select **Create Dues Invoice**. The dues invoice
+   splits into a base line (one unit of the dues product) plus a surcharge line
+   for every active student beyond the first, priced by the optional
+   **Additional Child Product**. Configure both products yearly to apply the
+   tiered rates (for example, a 35 € base plus 10 € per additional child). When
+   the family has more than one active student, an additional-child product must
+   be configured before invoicing. Graduated students are archived by the school
+   promotion and no longer count. The amount is a snapshot taken at invoice
+   creation; later family changes never reprice an issued dues invoice. The
+   selected billing guardian becomes the invoice recipient at creation; later
+   family payer changes do not rewrite that invoice. Only one non-canceled
+   invoice is authoritative for each link. A canceled invoice remains linked as
+   history and may be replaced from the link form.
 4. Mark **Intends to Be a Member** on the family. This persistent choice makes
    the family a member for all AFA pricing and billing purposes before the annual
    dues are invoiced or paid. A returned SEPA debit suspends membership while

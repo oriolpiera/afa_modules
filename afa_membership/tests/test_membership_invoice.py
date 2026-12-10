@@ -94,6 +94,70 @@ class TestMembershipInvoice(TransactionCase):
             invoice.write({'afa_membership_id': False})
         self.assertFalse(invoice.copy().afa_membership_id)
 
+    def _add_student(self, name, active=True):
+        return self.env['res.partner'].create(
+            {
+                'name': name,
+                'afa_family_id': self.family.id,
+                'afa_family_role': 'student',
+                'active': active,
+            }
+        )
+
+    def test_single_active_student_charges_base_dues_only(self):
+        self._add_student('Only Child')
+        extra = self.env['product.product'].create({'name': 'Extra child', 'list_price': 40.0})
+        self.link.extra_child_product_id = extra
+        invoice = self.link.action_create_dues_invoice(self.product)
+        self.assertEqual(len(invoice.invoice_line_ids), 1)
+        self.assertEqual(invoice.invoice_line_ids.product_id, self.product)
+        self.assertEqual(invoice.amount_untaxed, 120.0)
+
+    def test_additional_active_students_add_surcharge_line(self):
+        for index in (1, 2, 3):
+            self._add_student(f'Child {index}')
+        extra = self.env['product.product'].create({'name': 'Extra child', 'list_price': 40.0})
+        self.link.extra_child_product_id = extra
+        invoice = self.link.action_create_dues_invoice(self.product)
+        self.assertEqual(self.link.student_count, 3)
+        self.assertEqual(len(invoice.invoice_line_ids), 2)
+        extra_line = invoice.invoice_line_ids.filtered(lambda line: line.product_id == extra)
+        self.assertEqual(extra_line.quantity, 2.0)
+        self.assertEqual(extra_line.price_unit, 40.0)
+        self.assertEqual(invoice.amount_untaxed, 200.0)
+
+    def test_graduated_archived_students_are_not_counted(self):
+        self._add_student('Active Child')
+        self._add_student('Graduate', active=False)
+        extra = self.env['product.product'].create({'name': 'Extra child', 'list_price': 40.0})
+        self.link.extra_child_product_id = extra
+        self.assertEqual(self.link.student_count, 1)
+        invoice = self.link.action_create_dues_invoice(self.product)
+        self.assertEqual(len(invoice.invoice_line_ids), 1)
+        self.assertEqual(invoice.amount_untaxed, 120.0)
+
+    def test_promotion_archival_drops_the_counted_surcharge(self):
+        # Mirrors the school promotion wizard: an already counted graduate is
+        # archived in place after the count was read. No explicit cache
+        # invalidation: the dependency itself must refresh the count.
+        self._add_student('Staying Child')
+        graduate = self._add_student('Sixth Grader')
+        self.assertEqual(self.link.student_count, 2)
+        graduate.write({'active': False})
+        self.assertEqual(self.link.student_count, 1)
+        extra = self.env['product.product'].create({'name': 'Extra child', 'list_price': 40.0})
+        self.link.extra_child_product_id = extra
+        invoice = self.link.action_create_dues_invoice(self.product)
+        self.assertEqual(len(invoice.invoice_line_ids), 1)
+        self.assertEqual(invoice.amount_untaxed, 120.0)
+
+    def test_extra_children_require_configured_product(self):
+        self._add_student('First Child')
+        self._add_student('Second Child')
+        self.assertEqual(self.link.student_count, 2)
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            self.link.action_create_dues_invoice(self.product)
+
     def test_posted_invoice_requires_full_payment_and_period_bounds(self):
         invoice = self.link.action_create_dues_invoice(self.product)
         self.assertFalse(self.link.is_invoice_member_on(date(2026, 7, 1)))
