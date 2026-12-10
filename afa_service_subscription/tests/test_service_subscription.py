@@ -627,3 +627,27 @@ class TestServiceSubscription(TransactionCase):
         with self.assertRaises(ValidationError), self.cr.savepoint():
             invoice.payment_mode_id = other_mode
         self.assertEqual(invoice.payment_mode_id, self.payment_mode)
+
+    def test_accountant_without_family_group_can_switch_payment_mode(self):
+        invoice = self._posted_service_invoice()
+        accountant = self.env['res.users'].create(
+            {
+                'name': 'Plain Accountant',
+                'login': 'plain-accountant',
+                'group_ids': [
+                    (
+                        6,
+                        0,
+                        [
+                            self.env.ref('account.group_account_user').id,
+                            self.env.ref('account.group_account_manager').id,
+                        ],
+                    )
+                ],
+            }
+        )
+        transfer_mode = self.payment_mode.copy({'name': 'Accountant Transfer'})
+
+        invoice.with_user(accountant).payment_mode_id = transfer_mode
+
+        self.assertEqual(invoice.payment_mode_id, transfer_mode)

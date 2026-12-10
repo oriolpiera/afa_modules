@@ -132,10 +132,11 @@ class AccountMove(models.Model):
                             'order cannot change their payment mode; wait for the return first.'
                         )
                     )
-            if not move.afa_service_family_id:
+            family = move.sudo().afa_service_family_id
+            if not family:
                 continue
             conflict_domain = [
-                ('afa_service_family_id', '=', move.afa_service_family_id.id),
+                ('afa_service_family_id', '=', family.id),
                 ('afa_service_month', '=', move.afa_service_month),
                 ('partner_id', '=', move.partner_id.id),
                 ('journal_id', '=', move.journal_id.id),
@@ -147,7 +148,7 @@ class AccountMove(models.Model):
                 conflict_domain.append(
                     ('afa_service_billing_type', '=', move.afa_service_billing_type)
                 )
-            if self.env['account.move'].search_count(conflict_domain):
+            if self.env['account.move'].sudo().search_count(conflict_domain):
                 raise ValidationError(
                     _(
                         'Another service invoice for the same family and month already '
