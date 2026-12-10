@@ -9,11 +9,14 @@ class AccountMove(models.Model):
     afa_receipt_payer_iban = fields.Char(compute='_compute_afa_receipt_bank_details')
     afa_receipt_payer_bank = fields.Char(compute='_compute_afa_receipt_bank_details')
     afa_receipt_transfer_iban = fields.Char(compute='_compute_afa_receipt_bank_details')
+    afa_receipt_direct_debit = fields.Boolean(compute='_compute_afa_receipt_bank_details')
 
     @api.depends(
         'move_type',
         'partner_id',
         'company_id',
+        'payment_mode_id',
+        'payment_mode_id.payment_method_code',
         'mandate_id',
         'mandate_id.partner_id',
         'mandate_id.company_id',
@@ -29,6 +32,8 @@ class AccountMove(models.Model):
         'mandate_id.partner_bank_id.bank_id.name',
         'partner_bank_id',
         'partner_bank_id.acc_number',
+        'company_id.partner_id.bank_ids.acc_number',
+        'company_id.partner_id.bank_ids.active',
     )
     def _compute_afa_receipt_bank_details(self):
         today = fields.Date.context_today(self)
@@ -36,10 +41,13 @@ class AccountMove(models.Model):
             move.afa_receipt_payer_iban = False
             move.afa_receipt_payer_bank = False
             move.afa_receipt_transfer_iban = False
+            move.afa_receipt_direct_debit = False
             if move.move_type != 'out_invoice':
                 continue
 
-            mandate = move._afa_receipt_get_mandate(today)
+            direct_debit = move._afa_receipt_expects_direct_debit()
+            move.afa_receipt_direct_debit = direct_debit
+            mandate = move._afa_receipt_get_mandate(today) if direct_debit else None
             if mandate:
                 account = mandate.partner_bank_id
                 iban = re.sub(r'\s+', '', account.acc_number or '')
@@ -51,6 +59,34 @@ class AccountMove(models.Model):
             account = move.partner_bank_id
             if account and account.partner_id == move.company_id.partner_id:
                 move.afa_receipt_transfer_iban = account.acc_number or False
+            if not move.afa_receipt_transfer_iban:
+                company_bank = move._afa_receipt_get_company_bank_account()
+                move.afa_receipt_transfer_iban = company_bank.acc_number or False
+
+    def _afa_receipt_expects_direct_debit(self):
+        """Whether this invoice is meant to be collected with a SEPA debit.
+
+        Invoices without a payment mode keep the historic receipt behaviour
+        (the family dues are direct-debited by default). An explicit payment
+        mode decides: only a SEPA direct debit mode announces a forthcoming
+        bank debit; any other mode must ask for a transfer instead.
+        """
+        self.ensure_one()
+        if self.mandate_id:
+            return True
+        mode = self.payment_mode_id
+        if not mode:
+            return True
+        return mode.payment_method_code == 'sepa_direct_debit'
+
+    def _afa_receipt_get_company_bank_account(self):
+        self.ensure_one()
+        return (
+            self.env['res.partner.bank']
+            .sudo()
+            .search([('partner_id', '=', self.company_id.partner_id.id)], order='id asc')
+            .filtered(lambda bank: bank.acc_type == 'iban')[:1]
+        )
 
     def _afa_receipt_get_mandate(self, today=None):
         self.ensure_one()

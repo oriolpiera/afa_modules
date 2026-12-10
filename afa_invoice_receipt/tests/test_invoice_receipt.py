@@ -31,7 +31,7 @@ class TestInvoiceReceipt(TransactionCase):
         cls.company_bank = cls.env['res.partner.bank'].create(
             {
                 'partner_id': cls.env.company.partner_id.id,
-                'acc_number': 'ES1200000000000000000000',
+                'acc_number': 'ES9121000418450200051332',
                 'bank_id': cls.bank.id,
             }
         )
@@ -53,6 +53,110 @@ class TestInvoiceReceipt(TransactionCase):
                 ],
             }
         )
+
+    def _payment_mode(self, name, method_ref):
+        return self.env['account.payment.mode'].create(
+            {
+                'name': name,
+                'bank_account_link': 'variable',
+                'payment_method_id': self.env.ref(method_ref).id,
+            }
+        )
+
+    def _render_receipt_email(self, invoice):
+        template = self.env.ref('afa_invoice_receipt.email_template_edi_receipt')
+        return template._render_field('body_html', invoice.ids)[invoice.id]
+
+    def test_sepa_direct_debit_mode_email_announces_debit(self):
+        self.env['account.banking.mandate'].create(
+            {
+                'format': 'sepa',
+                'type': 'recurrent',
+                'scheme': 'CORE',
+                'signature_date': fields.Date.today(),
+                'partner_bank_id': self.payer_bank.id,
+                'state': 'valid',
+                'unique_mandate_reference': 'RECEIPT-MODE-DD-01',
+            }
+        )
+        payment_mode = self._payment_mode(
+            'Receipt debit mode test', 'account_banking_sepa_direct_debit.sepa_direct_debit'
+        )
+        self.invoice.write({'payment_mode_id': payment_mode.id})
+
+        self.assertTrue(self.invoice.afa_receipt_direct_debit)
+        self.assertEqual(self.invoice.afa_receipt_payer_iban, '****1868')
+        body = self._render_receipt_email(self.invoice)
+        self.assertIn("Girarem l'import al compte bancari", body)
+        self.assertIn('****1868', body)
+
+    def test_manual_transfer_mode_email_asks_for_transfer_not_debit(self):
+        self.env['account.banking.mandate'].create(
+            {
+                'format': 'sepa',
+                'type': 'recurrent',
+                'scheme': 'CORE',
+                'signature_date': fields.Date.today(),
+                'partner_bank_id': self.payer_bank.id,
+                'state': 'valid',
+                'unique_mandate_reference': 'RECEIPT-MODE-TRANSFER-01',
+            }
+        )
+        payment_mode = self._payment_mode(
+            'Receipt transfer mode test', 'account.account_payment_method_manual_in'
+        )
+        self.invoice.write({'payment_mode_id': payment_mode.id, 'partner_bank_id': False})
+
+        self.assertFalse(self.invoice.afa_receipt_direct_debit)
+        self.assertFalse(self.invoice.afa_receipt_payer_iban)
+        self.assertEqual(self.invoice.afa_receipt_transfer_iban, self.company_bank.acc_number)
+        body = self._render_receipt_email(self.invoice)
+        self.assertIn('Per pagar, feu una transferència a', body)
+        self.assertIn(self.company_bank.acc_number, body)
+        self.assertNotIn('Girarem', body)
+        self.assertNotIn('No tenim un compte bancari on girar-vos el rebut', body)
+
+    def test_manual_transfer_mode_report_asks_for_transfer(self):
+        payment_mode = self._payment_mode(
+            'Receipt transfer report test', 'account.account_payment_method_manual_in'
+        )
+        self.invoice.write({'payment_mode_id': payment_mode.id, 'partner_bank_id': False})
+
+        report = self.env.ref('account.account_invoices')
+        rendered, _content_type = report._render_qweb_html(
+            'account.account_invoices', self.invoice.ids
+        )
+        text = html.unescape(re.sub(r'<[^>]+>', ' ', rendered.decode()))
+
+        self.assertIn('Per pagar, feu una transferència', text)
+        self.assertIn(self.company_bank.acc_number, text)
+        self.assertNotIn('No tenim un compte bancari on girar-vos el rebut', text)
+
+    def test_manual_transfer_mode_without_company_bank_asks_to_contact(self):
+        payment_mode = self._payment_mode(
+            'Receipt transfer no-bank test', 'account.account_payment_method_manual_in'
+        )
+        self.invoice.write({'payment_mode_id': payment_mode.id, 'partner_bank_id': False})
+        self.company_bank.active = False
+
+        self.assertFalse(self.invoice.afa_receipt_transfer_iban)
+        body = self._render_receipt_email(self.invoice)
+        self.assertIn('contacteu-nos i us enviarem les dades del compte', body)
+        self.assertNotIn('Girarem', body)
+
+    def test_receipt_transfer_iban_follows_company_bank_updates(self):
+        payment_mode = self._payment_mode(
+            'Receipt transfer refresh test', 'account.account_payment_method_manual_in'
+        )
+        self.invoice.write({'payment_mode_id': payment_mode.id, 'partner_bank_id': False})
+        self.assertEqual(self.invoice.afa_receipt_transfer_iban, self.company_bank.acc_number)
+
+        self.company_bank.acc_number = 'ES6621000418401234567891'
+        self.assertEqual(self.invoice.afa_receipt_transfer_iban, self.company_bank.acc_number)
+        self.assertIn('ES66', self.invoice.afa_receipt_transfer_iban)
+
+        self.company_bank.active = False
+        self.assertFalse(self.invoice.afa_receipt_transfer_iban)
 
     def test_valid_mandate_exposes_masked_payer_account_and_bank(self):
         mandate = self.env['account.banking.mandate'].create(

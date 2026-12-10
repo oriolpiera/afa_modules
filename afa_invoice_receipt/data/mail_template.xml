@@ -24,6 +24,17 @@
                         <t t-if="object.afa_receipt_payer_bank">de <t t-out="object.afa_receipt_payer_bank"/> </t>
                         <strong t-out="object.afa_receipt_payer_iban"/>.
                     </t>
+                    <t t-elif="not object.afa_receipt_direct_debit">
+                        <br/><br/>
+                        <t t-if="object.afa_receipt_transfer_iban">
+                            Per pagar, feu una transferència a
+                            <strong t-out="object.afa_receipt_transfer_iban"/> amb el concepte
+                            <strong t-out="object.name or object.payment_reference or ''"/>.
+                        </t>
+                        <t t-else="">
+                            Per pagar, si us plau, contacteu-nos i us enviarem les dades del compte.
+                        </t>
+                    </t>
                     <t t-else="">
                         <br/><br/>
                         No tenim un compte bancari on girar-vos el rebut. Si us plau, envieu-nos les dades
