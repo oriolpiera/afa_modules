@@ -68,17 +68,10 @@ class AccountMove(models.Model):
             raise ValidationError(
                 _('A service invoice cannot change its payer or billing identity.')
             )
-        if (
-            billed.filtered(lambda move: move.state != 'draft')
-            and {
-                'journal_id',
-                'payment_mode_id',
-            }
-            & vals.keys()
-        ):
-            raise ValidationError(
-                _('Posted service invoices cannot change their journal or payment mode.')
-            )
+        if billed.filtered(lambda move: move.state != 'draft') and 'journal_id' in vals:
+            raise ValidationError(_('Posted service invoices cannot change their journal.'))
+        if 'payment_mode_id' in vals:
+            self._afa_service_check_payment_mode_change(billed, vals['payment_mode_id'])
         if (
             vals.get('state')
             and vals['state'] != 'cancel'
@@ -94,6 +87,74 @@ class AccountMove(models.Model):
             )
             charges.with_context(_afa_cancel_service_invoice=True).write({'active': False})
         return result
+
+    def _afa_service_check_payment_mode_change(self, billed, payment_mode_id):
+        """Allow re-routing a posted service invoice to another payment mode.
+
+        Use case: a direct debit came back and the family will pay by
+        transfer instead of being debited again. Journals stay locked, and
+        the swap is refused when the invoice is paid, its balance still
+        lives in an active debit order, the mode belongs to another company,
+        or it would collide with the billing group uniqueness index.
+        """
+        posted = billed.filtered(lambda move: move.state != 'draft')
+        if not posted:
+            return
+        if posted.filtered(lambda move: move.state != 'posted'):
+            raise ValidationError(_('Canceled service invoices cannot change their payment mode.'))
+        mode = self.env['account.payment.mode'].browse(payment_mode_id or False)
+        payment_lines = self.env.get('account.payment.line')
+        for move in posted:
+            if not move.amount_residual:
+                raise ValidationError(
+                    _('Fully paid service invoices cannot change their payment mode.')
+                )
+            if mode and mode.company_id != move.company_id:
+                raise ValidationError(_('The payment mode must belong to the invoice company.'))
+            if payment_lines is not None:
+                receivables = move.line_ids.filtered(
+                    lambda line: (
+                        line.account_id.account_type == 'asset_receivable'
+                        and line.amount_residual > 0
+                        and not line.reconciled
+                    )
+                )
+                domain = [
+                    ('move_line_id', 'in', receivables.ids),
+                    ('state', '!=', 'cancel'),
+                ]
+                if 'afa_returned' in payment_lines._fields:
+                    domain.append(('afa_returned', '=', False))
+                if receivables and payment_lines.sudo().search_count(domain):
+                    raise ValidationError(
+                        _(
+                            'Service invoices with the remaining balance in an active debit '
+                            'order cannot change their payment mode; wait for the return first.'
+                        )
+                    )
+            family = move.sudo().afa_service_family_id
+            if not family:
+                continue
+            conflict_domain = [
+                ('afa_service_family_id', '=', family.id),
+                ('afa_service_month', '=', move.afa_service_month),
+                ('partner_id', '=', move.partner_id.id),
+                ('journal_id', '=', move.journal_id.id),
+                ('payment_mode_id', '=', mode.id if mode else False),
+                ('state', '!=', 'cancel'),
+                ('id', '!=', move.id),
+            ]
+            if move.afa_service_billing_type:
+                conflict_domain.append(
+                    ('afa_service_billing_type', '=', move.afa_service_billing_type)
+                )
+            if self.env['account.move'].sudo().search_count(conflict_domain):
+                raise ValidationError(
+                    _(
+                        'Another service invoice for the same family and month already '
+                        'uses that payment mode.'
+                    )
+                )
 
     def unlink(self):
         service_invoices = self.filtered('afa_service_month')

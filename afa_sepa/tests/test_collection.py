@@ -1384,3 +1384,65 @@ class TestAfaSepa(TransactionCase):
         order.payment_line_ids.action_record_return()
 
         self.assertTrue(self.family.is_member)
+
+    def test_service_invoice_payment_mode_locked_until_debit_returned(self):
+        transfer_mode = self.env['account.payment.mode'].create(
+            {
+                'name': 'AFA manual transfer',
+                'company_id': self.env.company.id,
+                'bank_account_link': 'variable',
+                'payment_method_id': self.env.ref('account.account_payment_method_manual_in').id,
+            }
+        )
+        sale_journal = self.env['account.journal'].search(
+            [('type', '=', 'sale'), ('company_id', '=', self.env.company.id)], limit=1
+        )
+        self.assertTrue(sale_journal)
+        service_invoice = (
+            self.env['account.move']
+            .with_context(_afa_generate_service_invoices=True)
+            .create(
+                {
+                    'move_type': 'out_invoice',
+                    'partner_id': self.invoice.partner_id.id,
+                    'journal_id': sale_journal.id,
+                    'invoice_line_ids': [
+                        (0, 0, {'name': 'Extracurricular month', 'quantity': 1, 'price_unit': 120})
+                    ],
+                }
+            )
+        )
+        service_invoice.write(
+            {
+                'afa_service_family_id': self.family.id,
+                'afa_service_month': '2026-10-01',
+                'afa_service_billing_type': 'service',
+            }
+        )
+        service_invoice.currency_id = self.env.ref('base.EUR')
+        service_invoice.action_post()
+
+        wizard = self.env['afa.sepa.wizard'].create(
+            {
+                'invoice_ids': [(6, 0, service_invoice.ids)],
+                'payment_mode_id': self.mode.id,
+                'journal_id': self.journal.id,
+            }
+        )
+        wizard.action_preview()
+        order = self.env['account.payment.order'].browse(wizard.action_prepare()['res_id'])
+        self.assertTrue(order.payment_line_ids)
+
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            service_invoice.payment_mode_id = transfer_mode
+        self.assertFalse(service_invoice.payment_mode_id)
+        order.draft2open()
+        order.open2generated()
+        order.generated2uploaded()
+        line = order.payment_line_ids.ensure_one()
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            service_invoice.payment_mode_id = transfer_mode
+        line.action_record_return()
+
+        service_invoice.payment_mode_id = transfer_mode
+        self.assertEqual(service_invoice.payment_mode_id, transfer_mode)

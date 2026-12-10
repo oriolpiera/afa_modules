@@ -544,3 +544,110 @@ class TestServiceSubscription(TransactionCase):
         self.assertEqual(invoice.afa_service_charge_ids.price, 45)
         invoice.button_cancel()
         self.assertFalse(invoice.with_context(active_test=False).afa_service_charge_ids.active)
+
+    def _posted_service_invoice(self):
+        self._subscribe()
+        wizard = self._preview()
+        invoice = self.env['account.move'].browse(wizard.action_generate()['domain'][0][2][0])
+        invoice.action_post()
+        return invoice
+
+    def test_posted_service_invoice_can_switch_payment_mode(self):
+        invoice = self._posted_service_invoice()
+        transfer_mode = self.payment_mode.copy({'name': 'AFA Manual Transfer'})
+
+        invoice.payment_mode_id = transfer_mode
+
+        self.assertEqual(invoice.payment_mode_id, transfer_mode)
+        self.assertEqual(invoice.journal_id, self.invoice_journal)
+
+    def test_posted_service_invoice_journal_stays_locked(self):
+        invoice = self._posted_service_invoice()
+        other_journal = self.invoice_journal.copy({'name': 'Locked Sales', 'code': 'SVLK'})
+
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            invoice.journal_id = other_journal
+        self.assertEqual(invoice.journal_id, self.invoice_journal)
+
+    def test_paid_service_invoice_cannot_switch_payment_mode(self):
+        invoice = self._posted_service_invoice()
+        cash_account = self.env['account.account'].search(
+            [('account_type', '=', 'asset_cash')], limit=1
+        )
+        cash_journal = self.env['account.journal'].create(
+            {
+                'name': 'Service Test Cash',
+                'code': 'SVCC',
+                'type': 'cash',
+                'default_account_id': cash_account.id,
+            }
+        )
+        register = (
+            self.env['account.payment.register']
+            .with_context(active_model='account.move', active_ids=invoice.ids)
+            .create({'journal_id': cash_journal.id})
+        )
+        register.action_create_payments()
+        self.assertEqual(invoice.payment_state, 'paid')
+
+        transfer_mode = self.payment_mode.copy({'name': 'AFA Late Transfer'})
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            invoice.payment_mode_id = transfer_mode
+        self.assertEqual(invoice.payment_mode_id, self.payment_mode)
+
+    def test_payment_mode_switch_conflicts_with_sibling_invoice(self):
+        invoice = self._posted_service_invoice()
+        transfer_mode = self.payment_mode.copy({'name': 'AFA Transfer Target'})
+        self.env['account.move'].with_context(_afa_generate_service_invoices=True).create(
+            {
+                'move_type': 'out_invoice',
+                'partner_id': self.family.billing_partner_id.id,
+                'journal_id': self.invoice_journal.id,
+                'payment_mode_id': transfer_mode.id,
+                'afa_service_family_id': self.family.id,
+                'afa_service_month': '2026-10-01',
+                'afa_service_billing_type': 'service',
+                'invoice_line_ids': [
+                    (0, 0, {'name': 'Extra charge', 'quantity': 1, 'price_unit': 10})
+                ],
+            }
+        )
+
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            invoice.payment_mode_id = transfer_mode
+        self.assertEqual(invoice.payment_mode_id, self.payment_mode)
+
+    def test_payment_mode_switch_requires_invoice_company(self):
+        invoice = self._posted_service_invoice()
+        other_company = self.env['res.company'].create({'name': 'Other AFA Company'})
+        other_mode = self.payment_mode.copy(
+            {'name': 'Other Company Mode', 'company_id': other_company.id}
+        )
+
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            invoice.payment_mode_id = other_mode
+        self.assertEqual(invoice.payment_mode_id, self.payment_mode)
+
+    def test_accountant_without_family_group_can_switch_payment_mode(self):
+        invoice = self._posted_service_invoice()
+        accountant = self.env['res.users'].create(
+            {
+                'name': 'Plain Accountant',
+                'login': 'plain-accountant',
+                'group_ids': [
+                    (
+                        6,
+                        0,
+                        [
+                            self.env.ref('account.group_account_user').id,
+                            self.env.ref('account.group_account_manager').id,
+                        ],
+                    )
+                ],
+            }
+        )
+        transfer_mode = self.payment_mode.copy({'name': 'Accountant Transfer'})
+
+        invoice.with_user(accountant).payment_mode_id = transfer_mode
+
+        self.assertEqual(invoice.payment_mode_id, transfer_mode)

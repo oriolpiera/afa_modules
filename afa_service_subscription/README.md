@@ -62,6 +62,11 @@ journal, and payment mode. This module is independent of annual membership dues.
   reversing/reconciliation first.
 - If a future month was already invoiced, cancel its invoice before recording
   a withdrawal effective in that month or earlier.
+- Posted invoices may switch to another inbound payment mode (for example
+  after a returned direct debit) while they are not fully paid, their
+  remaining balance is not in an active debit order, and no sibling invoice
+  for the same family, month, recipient, journal, and billing type already
+  uses the target mode. Journals stay locked after posting.
 - Posted unpaid EUR invoices can be collected by `afa_sepa` when the payer has a
   valid mandate and its other eligibility requirements are met.
 
