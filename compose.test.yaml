@@ -43,6 +43,8 @@ services:
       - ./afa_membership_webform:/mnt/extra-addons/afa_membership_webform:ro
       - ./afa_voting:/mnt/extra-addons/afa_voting:ro
       - ./afa_sepa_return_fee:/mnt/extra-addons/afa_sepa_return_fee:ro
+      - ./afa_whatsapp:/mnt/extra-addons/afa_whatsapp:ro
+      - ./.cybro-whatsapp/whatsapp_mail_messaging:/mnt/extra-addons/whatsapp_mail_messaging:ro
       - ./.oca-bank-payment/account_payment_mode:/mnt/extra-addons/account_payment_mode:ro
       - ./.oca-bank-payment/account_payment_order:/mnt/extra-addons/account_payment_order:ro
       - ./.oca-bank-payment/account_banking_pain_base:/mnt/extra-addons/account_banking_pain_base:ro

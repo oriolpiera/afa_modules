@@ -234,3 +234,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Vendor Cybrosys whatsapp_mail_messaging (patchat, ve de /opt/afa/.cybro-whatsapp)
+.cybro-whatsapp/
