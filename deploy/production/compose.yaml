@@ -7,6 +7,7 @@ x-odoo-common: &odoo-common
     HOST: db
     USER: odoo
     PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    PYTHONPATH: /mnt/python-libs
   volumes:
     - ./afa_modules:/mnt/afa:ro
     - ./.oca-account-reconcile:/mnt/oca-reconcile:ro
@@ -16,6 +17,8 @@ x-odoo-common: &odoo-common
     - ./.oca-l10n-spain:/mnt/oca-spain:ro
     - ./.oca-mis-builder:/mnt/oca-mis-builder:ro
     - ./.oca-web:/mnt/oca-web:ro
+    - ./.oca-server-tools:/mnt/oca-server-tools:ro
+    - ./python-libs:/mnt/python-libs:ro
     - ./odoo.conf:/etc/odoo/odoo.conf:ro
     - ./set_admin_password.py:/tmp/set_admin_password.py:ro
     - odoo_data:/var/lib/odoo
