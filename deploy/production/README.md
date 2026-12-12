@@ -94,8 +94,13 @@ server's `odoo.conf`, never in Git.
    git -C .oca-server-tools checkout FETCH_HEAD
    mkdir -p python-libs
    docker run --rm --user 0:0 -v "$PWD/python-libs:/mnt/python-libs" \
-     --entrypoint pip3 odoo:19.0 install --target /mnt/python-libs "sentry-sdk==2.22.0"
+     --entrypoint pip3 odoo:19.0 install --target /mnt/python-libs \
+     "sentry-sdk==2.22.0" packaging
    ```
+
+   `packaging` is required too: Odoo parses the `sentry` manifest's version
+   specifier (`sentry_sdk>=2.0.0,<=2.22.0`) with it, and the official image
+   does not ship it, so `-i sentry` fails without it.
 
    The image defaults to `USER odoo`, so `--user 0:0` is what lets this
    one-off write into the bind mount; `--target` still creates world-readable
@@ -114,7 +119,7 @@ server's `odoo.conf`, never in Git.
    sentry_dsn = https://<key>@o<org-id>.ingest.sentry.io/<project-id>
    sentry_enabled = true
    sentry_logging_level = warn
-   sentry_exclude_loggers = werkzeug
+   sentry_exclude_loggers = werkzeug,odoo.tests.common,py.warnings
    sentry_ignore_exceptions = odoo.exceptions.AccessDenied,
        odoo.exceptions.AccessError,odoo.exceptions.MissingError,
        odoo.exceptions.RedirectWarning,odoo.exceptions.UserError,
