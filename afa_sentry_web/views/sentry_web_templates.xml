@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="web_layout_sentry" name="AFA Sentry browser bootstrap" inherit_id="web.layout">
+        <xpath expr="//head/script[@id='web.layout.odooscript']" position="after">
+            <t t-set="afa_sentry_params" t-value="request.env['ir.config_parameter'].sudo()"/>
+            <t t-set="afa_sentry_dsn" t-value="afa_sentry_params.get_param('afa_sentry_web.dsn') or ''"/>
+            <t t-if="afa_sentry_dsn">
+                <script id="afa-sentry-bootstrap" type="text/javascript"
+                        t-att-data-dsn="afa_sentry_dsn"
+                        t-att-data-environment="afa_sentry_params.get_param('afa_sentry_web.environment', 'production')"
+                        t-att-data-release="afa_sentry_params.get_param('afa_sentry_web.release') or ''"
+                        t-att-data-traces="afa_sentry_params.get_param('afa_sentry_web.traces_sample_rate') or '0.1'"
+                        t-att-data-sdk="afa_sentry_params.get_param('afa_sentry_web.sdk_version') or '11.27.0'">
+                    (function () {
+                        var el = document.currentScript;
+                        if (!el || !el.dataset || !el.dataset.dsn) { return; }
+                        var cfg = el.dataset;
+                        var early = [];
+                        function bufferEvent(ev) {
+                            if (early.length &lt; 20) { early.push(ev); }
+                        }
+                        window.addEventListener("error", bufferEvent, true);
+                        window.addEventListener("unhandledrejection", bufferEvent, true);
+                        var sdk = document.createElement("script");
+                        sdk.src = "https://browser.sentry-cdn.com/" + (cfg.sdk || "11.27.0") + "/bundle.min.js";
+                        sdk.crossOrigin = "anonymous";
+                        sdk.onload = function () {
+                            Sentry.init({
+                                dsn: cfg.dsn,
+                                environment: cfg.environment || "production",
+                                release: cfg.release || undefined,
+                                tracesSampleRate: parseFloat(cfg.traces) || 0,
+                                sendDefaultPii: true,
+                                integrations: [Sentry.captureConsoleIntegration({ levels: ["error"] })]
+                            });
+                            window.removeEventListener("error", bufferEvent, true);
+                            window.removeEventListener("unhandledrejection", bufferEvent, true);
+                            for (var i = 0; i &lt; early.length; i++) {
+                                var ev = early[i];
+                                if (ev.type === "unhandledrejection") {
+                                    Sentry.captureException(ev.reason || new Error(String(ev.reason)));
+                                } else if (ev.error) {
+                                    Sentry.captureException(ev.error);
+                                } else if (ev.message) {
+                                    Sentry.captureMessage(ev.message, "error");
+                                }
+                            }
+                            early.length = 0;
+                            function attachUser() {
+                                var si = window.odoo ? window.odoo.session_info : null;
+                                if (si &amp;&amp; si.uid) {
+                                    Sentry.setUser({ id: String(si.uid), username: si.username || undefined });
+                                }
+                            }
+                            if (document.readyState === "complete") { attachUser(); }
+                            else { window.addEventListener("load", attachUser); }
+                        };
+                        document.head.appendChild(sdk);
+                    })();
+                </script>
+            </t>
+        </xpath>
+    </template>
+</odoo>
