@@ -26,6 +26,11 @@ class TestAfaSentryWeb(HttpCase):
             self.assertIn('data-environment="ci"', page.text)
             self.assertIn('browser.sentry-cdn.com/', page.text)
             self.assertIn('captureConsoleIntegration', page.text)
+            # CDN bundle v11 does not export captureConsoleIntegration on the
+            # Sentry global; init must not reference it synchronously (it broke
+            # Sentry.init in production until issue #127). Lazy wiring required.
+            self.assertIn('lazyLoadIntegration', page.text)
+            self.assertIn('addIntegration', page.text)
             # Regression guard for the pre-SDK user ordering fix: the buffer is
             # flushed only after resolveUser() runs, and resolveUser falls back
             # to the inline __session_info__ so identity is present early.
