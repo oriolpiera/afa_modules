@@ -175,8 +175,19 @@ Sentry project (`afa-web-frontend`) covers them via the `afa_sentry_web` addon.
 The addon is a template-only module: it injects a bootstrap into `web.layout`
 that loads the Sentry Browser SDK from the CDN, buffers pre-SDK `error` and
 `unhandledrejection` events, then reports them (plus console errors, via
-`captureConsoleIntegration`). It depends only on `web` and is installed with
-the other AFA addons. Enable it purely with `ir.config_parameter` values;
+`captureConsoleIntegration`). It depends only on `web` and is part of the
+fresh-database `--init` list. On the existing `afa_prod` database, install it
+first — the parameters do nothing without the module — following the backup
+gate, then set it up:
+
+```sh
+docker compose stop odoo
+docker compose run --rm --no-deps odoo --config=/etc/odoo/odoo.conf \
+  -d afa_prod -i afa_sentry_web --stop-after-init --workers=0 --max-cron-threads=1
+docker compose up -d odoo
+```
+
+Enable it purely with `ir.config_parameter` values;
 with no DSN set it renders nothing:
 
 ```sql
