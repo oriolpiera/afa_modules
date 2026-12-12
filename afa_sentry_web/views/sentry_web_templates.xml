@@ -30,9 +30,29 @@
                                 environment: cfg.environment || "production",
                                 release: cfg.release || undefined,
                                 tracesSampleRate: parseFloat(cfg.traces) || 0,
-                                sendDefaultPii: true,
-                                integrations: [Sentry.captureConsoleIntegration({ levels: ["error"] })]
+                                sendDefaultPii: true
                             });
+                            // Additional integrations are lazy chunks in the CDN bundles
+                            // (v8+): window.Sentry has no captureConsoleIntegration export
+                            // in bundle.min.js, so add it after init, tolerating both worlds.
+                            function wireConsoleCapture() {
+                                if (typeof Sentry.captureConsoleIntegration === "function") {
+                                    Sentry.addIntegration(Sentry.captureConsoleIntegration({ levels: ["error"] }));
+                                    return;
+                                }
+                                if (typeof Sentry.lazyLoadIntegration === "function") {
+                                    Sentry.lazyLoadIntegration("captureConsoleIntegration").then(function (factory) {
+                                        if (factory) {
+                                            Sentry.addIntegration(factory({ levels: ["error"] }));
+                                        }
+                                    }, function () {
+                                        // Chunk unavailable (offline, ad-blocked CDN):
+                                        // degrade silently instead of raising a
+                                        // new unhandled rejection on the page.
+                                    });
+                                }
+                            }
+                            wireConsoleCapture();
                             window.removeEventListener("error", bufferEvent, true);
                             window.removeEventListener("unhandledrejection", bufferEvent, true);
                             // Attach the user BEFORE replaying buffered errors so those
