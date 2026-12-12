@@ -41,5 +41,5 @@
     <menuitem id="menu_afa_acollida_billing" name="Acollida Monthly Billing"
               parent="afa_family.menu_afa_family_collections"
               action="action_afa_acollida_billing"
-              groups="afa_family.group_family_manager" sequence="30"/>
+              groups="afa_family.group_family_manager" sequence="20"/>
 </odoo>

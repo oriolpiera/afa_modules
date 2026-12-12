@@ -1,7 +1,7 @@
 # School year terms and non-teaching days
 
 Install `afa_school_calendar` after the membership addon. It extends the
-existing **AFA Families → Configuration → School Years** records with a
+existing **AFA → Configuration → School Years** records with a
 **Terms** page where a family manager lists the teaching terms of that school
 year, for example:
 
@@ -19,7 +19,7 @@ year are never touched. Re-run the button after editing terms or year dates.
 **Remove Generated Days** deletes just the generated days.
 
 The school's five or six elective holidays inside a term are manual: open
-**AFA Families → Configuration → School Calendar Days**, create the day, and
+**AFA → School → School Calendar Days**, create the day, and
 leave the school year field empty. Generated days carry the school year for
 traceability and filter under the **Generated** search filter.
 

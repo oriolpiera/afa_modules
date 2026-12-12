@@ -85,6 +85,6 @@
     </record>
 
     <menuitem id="menu_afa_extracurricular" name="Extracurriculars"
-        parent="afa_family.menu_afa_family_root" action="action_afa_extracurricular"
-        groups="afa_family.group_family_manager" sequence="20"/>
+        parent="afa_family.menu_afa_school" action="action_afa_extracurricular"
+        groups="afa_family.group_family_manager" sequence="40"/>
 </odoo>

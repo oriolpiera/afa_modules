@@ -10,7 +10,7 @@ portal or web self-registration.
 ## Configure
 
 1. Install `afa_extracurricular` and give staff the **AFA Family Manager** group.
-2. Open **AFA Families → Extracurriculars** and create an activity. It is a
+2. Open **AFA → School → Extracurriculars** and create an activity. It is a
    monthly service, so choose the school year, the execution period as complete
    months (for example October 1 to May 31), a saleable product and the monthly
    member/non-member prices. Set the **informative enrollment period** (for
@@ -43,7 +43,7 @@ the addon manifest and are not included in normal installations.
 
 ## Import enrollments
 
-Family managers can use **AFA Families → Configuration → Import Enrollments**
+Family managers can use **AFA → Data Import → Import Enrollments**
 to load a CSV with one row per student and activity. The required columns are
 `curs,nen,extraescolar,grup`; `telefon` is optional and shown for review only.
 For example:
@@ -66,7 +66,7 @@ subscription flow remains responsible for family, join-window, and billing rules
 ## Bill
 
 Use the monthly billing review from `afa_service_subscription`: refresh a month in
-**AFA Families → Collections → Monthly Service Billing**. Charge only months
+**AFA → Billing Runs → Monthly Service Billing**. Charge only months
 inside the activity's execution period, using the family's member tariff for
 that month, and generate one draft invoice per family and month. Repeating the
 preview and confirmation never duplicates charges. The addon does not track

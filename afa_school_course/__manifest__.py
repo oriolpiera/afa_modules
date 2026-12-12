@@ -1,7 +1,7 @@
 {
     'name': 'AFA School Courses',
     'author': 'Oriol Piera',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'summary': 'School course ladder and annual student promotion',
     'category': 'Services',
     'license': 'LGPL-3',

@@ -12,11 +12,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: afa_family
-#: model:ir.ui.menu,name:afa_family.menu_afa_family_root
-msgid "AFA Families"
-msgstr "Famílies de l'AFA"
-
-#. module: afa_family
 #: model:ir.model,name:afa_family.model_afa_family
 #: model:ir.model.fields,field_description:afa_family.field_res_partner__afa_family_id
 #: model:ir.model.fields,field_description:afa_family.field_res_users__afa_family_id
@@ -71,14 +66,14 @@ msgid "Billing Guardian"
 msgstr "Tutor/a de facturació"
 
 #. module: afa_family
+#: model:ir.ui.menu,name:afa_family.menu_afa_family_collections
+msgid "Billing Runs"
+msgstr "Execucions de facturació"
+
+#. module: afa_family
 #: model_terms:ir.ui.view,arch_db:afa_family.view_afa_family_member_add_wizard_form
 msgid "Cancel"
 msgstr "Cancel·la"
-
-#. module: afa_family
-#: model:ir.ui.menu,name:afa_family.menu_afa_family_collections
-msgid "Collections"
-msgstr "Cobraments"
 
 #. module: afa_family
 #: model:ir.ui.menu,name:afa_family.menu_afa_family_configuration
@@ -101,6 +96,11 @@ msgstr "Creat per"
 #: model:ir.model.fields,field_description:afa_family.field_afa_family_member_add_wizard__create_date
 msgid "Created on"
 msgstr "Creat el"
+
+#. module: afa_family
+#: model:ir.ui.menu,name:afa_family.menu_afa_data_import
+msgid "Data Import"
+msgstr "Importació de dades"
 
 #. module: afa_family
 #: model:ir.model.fields,field_description:afa_family.field_afa_family__display_name
@@ -158,6 +158,22 @@ msgstr "Nom"
 #: model:ir.model.fields,field_description:afa_family.field_afa_family_member_add_wizard__role
 msgid "Role"
 msgstr "Rol"
+
+#. module: afa_family
+#: model:ir.ui.menu,name:afa_family.menu_afa_school
+msgid "School"
+msgstr "Escola"
+
+#. module: afa_family
+#: model:ir.ui.menu,name:afa_family.menu_afa_services
+msgid "Services"
+msgstr "Serveis"
+
+#. module: afa_family
+#: model:ir.actions.act_window,name:afa_family.action_afa_family_settings
+#: model:ir.ui.menu,name:afa_family.menu_afa_family_settings
+msgid "Settings"
+msgstr "Configuració"
 
 #. module: afa_family
 #: model:ir.model.fields.selection,name:afa_family.selection__afa_family_member_add_wizard__role__student

@@ -8,7 +8,7 @@ journal, and payment mode. This module is independent of annual membership dues.
 
 1. Give staff the **AFA Family Manager** group. Generating invoices also requires
    **Accounting** access. Install `afa_service_subscription`.
-2. Create a school year under **AFA Families → Configuration → School Years**,
+2. Create a school year under **AFA → Configuration → School Years**,
    then open **Monthly Services**. Select a saleable service product, complete-month
    start/end dates, member/non-member monthly prices (before tax), the sales journal,
    and the inbound payment mode. The product or its category determines the income
@@ -21,7 +21,7 @@ journal, and payment mode. This module is independent of annual membership dues.
    window is open. Use **Request Withdrawal** on the subscription to select an open
    leave window. Dates are recorded when the staff action occurs. A withdrawal
    effective in January bills December but not January.
-5. Under **AFA Families → Collections → Monthly Service Billing**, select the
+5. Under **AFA → Billing Runs → Monthly Service Billing**, select the
    first day of a month and click
    **Refresh Preview**. Review student, service, family, payer, membership tariff,
    base tariff, family amount, sponsor amount, and any exclusion reason. Uncheck

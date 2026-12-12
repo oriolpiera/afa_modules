@@ -1,7 +1,7 @@
 {
     'name': 'AFA Extracurriculars',
     'author': 'Oriol Piera',
-    'version': '19.0.3.0.0',
+    'version': '19.0.3.1.0',
     'summary': 'Extracurricular groups, schedules and student enrollments',
     'category': 'Services',
     'license': 'LGPL-3',

@@ -14,7 +14,7 @@ Voting Results User** only to internal users who may view aggregate results.
 Voting managers can additionally inspect invitations and identifiable votes.
 
 Create a draft, add at least two options, select participating families in the
-Participants tab or open **AFA Families → Families** and use **Add to Voting** on
+Participants tab or open **AFA → Families** and use **Add to Voting** on
 a family list's **Actions** menu to select several families and choose a draft
 voting. Set the start and end times, then
 publish. Publishing creates invitations and queues
@@ -49,7 +49,7 @@ rate, and aggregate counts and percentages per option. Managers can export a
 participant-status CSV and an aggregate-results CSV. Individual votes and
 invitation records are restricted to voting managers.
 
-The voting menu is nested under **AFA Families**. The backend interface has a
+The voting menu is nested under **AFA**. The backend interface has a
 Catalan (`ca_ES`) translation.
 
 ## Tests
