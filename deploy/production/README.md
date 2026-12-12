@@ -21,6 +21,11 @@ The Compose file is installed as `/opt/afa/compose.yaml`; paths in it expect:
   `e8e7e927c2c5553cf10a60129293cc6b9a7c5fc8`.
 - `/opt/afa/.oca-server-tools`: OCA/server-tools 19.0 at
   `644fc31fabbd9ad5e1ca098a9f8c561c9604d24a` (provides the `sentry` module).
+- `/opt/afa/.cybro-whatsapp`: vendorized checkout of the proprietary Cybrosys
+  `whatsapp_mail_messaging`, patched locally and therefore intentionally not
+  in Git (see `.gitignore`). `afa_whatsapp` depends on it, so the mount must
+  stay in sync with production; refresh the copy manually when the vendor
+  ships updates.
 - `/opt/afa/Caddyfile`, `/opt/afa/odoo.conf`, and `/opt/afa/.env`.
 - `/opt/afa/backups`: private local backup directory.
 - `/opt/afa/python-libs`: pip target directory holding the `sentry-sdk`
@@ -34,8 +39,8 @@ holds the database and master passwords; keep it root-owned and readable only
 by the Odoo container's group. Its `addons_path` must include
 `/mnt/oca-payment`, `/mnt/oca-account-payment`, `/mnt/oca-reconcile`,
 `/mnt/oca-import`, `/mnt/oca-spain`, `/mnt/oca-mis-builder`, `/mnt/oca-web`,
-and `/mnt/oca-server-tools`, matching the Compose mounts. Neither file belongs
-in Git or a backup shared publicly.
+`/mnt/cybro-whatsapp`, and `/mnt/oca-server-tools`, matching the Compose
+mounts. Neither file belongs in Git or a backup shared publicly.
 
 ## Initial startup
 
