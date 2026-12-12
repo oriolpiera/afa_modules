@@ -17,6 +17,7 @@ x-odoo-common: &odoo-common
     - ./.oca-l10n-spain:/mnt/oca-spain:ro
     - ./.oca-mis-builder:/mnt/oca-mis-builder:ro
     - ./.oca-web:/mnt/oca-web:ro
+    - ./.cybro-whatsapp:/mnt/cybro-whatsapp:ro
     - ./.oca-server-tools:/mnt/oca-server-tools:ro
     - ./python-libs:/mnt/python-libs:ro
     - ./odoo.conf:/etc/odoo/odoo.conf:ro
