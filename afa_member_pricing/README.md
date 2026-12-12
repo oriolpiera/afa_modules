@@ -12,7 +12,7 @@ duplicate products or override the native product/variant/category rule engine.
    promotional code. The non-member pricelist can be selectable.
 2. Add native pricelist items for products, variants, categories, or services.
    Other products use Odoo's standard fallback price.
-3. Under Settings → AFA Pricing, assign both pricelists to the company. Both
+3. Under **Settings → AFA** (Family Pricelists), assign both pricelists to the company. Both
    must be configured together; an unconfigured company uses standard Odoo
    pricing. The family billing guardian must be linked to `afa.family`.
 

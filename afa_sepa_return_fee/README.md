@@ -5,8 +5,8 @@ against that debit. If the fee is still pending when Acollida or extracurricular
 billing generates a family invoice, this addon adds it as a separate invoice
 line, without taxes. The line identifies the original invoice.
 
-The fee amount is configured per company under **Accounting → Settings → AFA
-SEPA**. The default is 4.00 in the company's currency; setting it to zero disables
+The fee amount is configured per company under **Settings → AFA** (Returned
+Direct Debits). The default is 4.00 in the company's currency; setting it to zero disables
 new fees. The amount is snapshotted when a return is recorded, so changing the
 setting does not alter already-recorded fees.
 

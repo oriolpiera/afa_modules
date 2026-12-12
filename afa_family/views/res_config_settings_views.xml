@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Single settings anchor shared by all AFA addons. Each module injects
+         its own <block> into //app[@name='afa'] instead of declaring a
+         separate <app>, so AFA options render as one "AFA" section in
+         res.config.settings. afa_family is the hub dependency (loaded first). -->
+    <record id="view_res_config_settings_afa_hub" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.afa.hub</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="AFA" name="afa"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

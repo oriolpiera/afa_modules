@@ -1,7 +1,7 @@
 {
     'name': 'AFA SEPA Collections',
     'author': 'Oriol Piera',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.3.1',
     'summary': 'Family-linked SEPA Core direct debit orders',
     'category': 'Accounting',
     'license': 'AGPL-3',
