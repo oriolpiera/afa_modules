@@ -35,6 +35,19 @@
                             });
                             window.removeEventListener("error", bufferEvent, true);
                             window.removeEventListener("unhandledrejection", bufferEvent, true);
+                            // Attach the user BEFORE replaying buffered errors so those
+                            // events carry identity. session_info is populated late, so
+                            // fall back to __session_info__ set inline in the head.
+                            function resolveUser() {
+                                var o = window.odoo;
+                                var si = o ? (o.session_info || o.__session_info__) : null;
+                                if (si &amp;&amp; si.uid) {
+                                    Sentry.setUser({ id: String(si.uid), username: si.username || undefined });
+                                    return true;
+                                }
+                                return false;
+                            }
+                            var haveUser = resolveUser();
                             for (var i = 0; i &lt; early.length; i++) {
                                 var ev = early[i];
                                 if (ev.type === "unhandledrejection") {
@@ -46,14 +59,11 @@
                                 }
                             }
                             early.length = 0;
-                            function attachUser() {
-                                var si = window.odoo ? window.odoo.session_info : null;
-                                if (si &amp;&amp; si.uid) {
-                                    Sentry.setUser({ id: String(si.uid), username: si.username || undefined });
-                                }
+                            // If the user was unknown at init, retry once the page is loaded.
+                            if (!haveUser) {
+                                if (document.readyState === "complete") { resolveUser(); }
+                                else { window.addEventListener("load", resolveUser); }
                             }
-                            if (document.readyState === "complete") { attachUser(); }
-                            else { window.addEventListener("load", attachUser); }
                         };
                         document.head.appendChild(sdk);
                     })();

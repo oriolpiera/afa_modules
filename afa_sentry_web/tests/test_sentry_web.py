@@ -26,6 +26,13 @@ class TestAfaSentryWeb(HttpCase):
             self.assertIn('data-environment="ci"', page.text)
             self.assertIn('browser.sentry-cdn.com/', page.text)
             self.assertIn('captureConsoleIntegration', page.text)
+            # Regression guard for the pre-SDK user ordering fix: the buffer is
+            # flushed only after resolveUser() runs, and resolveUser falls back
+            # to the inline __session_info__ so identity is present early.
+            self.assertIn('__session_info__', page.text)
+            resolve_at = page.text.index('var haveUser = resolveUser()')
+            replay_at = page.text.index('for (var i = 0; i < early.length')
+            self.assertLess(resolve_at, replay_at)
         finally:
             params.set_param('afa_sentry_web.dsn', '')
             params.set_param('afa_sentry_web.sdk_version', '')
