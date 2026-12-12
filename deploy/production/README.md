@@ -165,6 +165,34 @@ Notes:
   `[sentry]` section at each deploy, and link the Sentry GitHub app to
   `oriolpiera/afa_modules`, to get suspect-commit attribution.
 
+### Frontend (browser) errors
+
+`afa_website`, `afa_membership_webform`, and `afa_attendance_kiosk_pwa` render
+pages through `web.layout` / `website.layout`. The server-side `sentry` module
+cannot see client-side JavaScript or OWL errors, so a separate Browser-JavaScript
+Sentry project (`afa-web-frontend`) covers them via the `afa_sentry_web` addon.
+
+The addon is a template-only module: it injects a bootstrap into `web.layout`
+that loads the Sentry Browser SDK from the CDN, buffers pre-SDK `error` and
+`unhandledrejection` events, then reports them (plus console errors, via
+`captureConsoleIntegration`). It depends only on `web` and is installed with
+the other AFA addons. Enable it purely with `ir.config_parameter` values;
+with no DSN set it renders nothing:
+
+```sql
+-- Settings > Technical > System Parameters (or via odoo shell)
+-- afa_sentry_web.dsn          = https://<key>@o<org-id>.ingest.de.sentry.io/<project-id>
+-- afa_sentry_web.environment  = production            (optional)
+-- afa_sentry_web.release      = <deployed afa_modules SHA>  (optional)
+-- afa_sentry_web.traces_sample_rate = 0.1             (optional)
+-- afa_sentry_web.sdk_version  = 11.27.0               (pin the CDN bundle)
+```
+
+Like the backend, `sendDefaultPii` is on: browser events include the logged-in
+`session_info` user and IP. Control exposure with Sentry-side Data Scrubbing and
+retention. The DSN is public (client-side) so it is safe in the rendered HTML,
+but keep it out of Git; set it only through the database parameters.
+
 ## Backups and operations
 
 The backup service writes a PostgreSQL custom-format dump and a filestore
