@@ -67,7 +67,7 @@
     </record>
 
     <menuitem id="menu_afa_acollida_import" name="Import Fixed Fees"
-              parent="afa_family.menu_afa_family_configuration"
+              parent="afa_family.menu_afa_data_import"
               action="action_afa_acollida_import"
-              groups="afa_family.group_family_manager" sequence="31"/>
+              groups="afa_family.group_family_manager" sequence="30"/>
 </odoo>

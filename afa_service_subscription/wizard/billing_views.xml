@@ -40,5 +40,5 @@
     </record>
     <menuitem id="menu_afa_service_billing" name="Monthly Service Billing"
         parent="afa_family.menu_afa_family_collections" action="action_afa_service_billing"
-        groups="afa_family.group_family_manager" sequence="20"/>
+        groups="afa_family.group_family_manager" sequence="10"/>
 </odoo>

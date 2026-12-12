@@ -65,14 +65,39 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_afa_family_root" name="AFA Families"
+    <!-- Menu hub for every AFA module. Children live in their owning
+         module and must use sequence steps of 10 to keep a stable order:
+         Families 10, Family Period Links 20, Membership Applications 30,
+         School 40, Services 50, Votings 60, Billing Runs 70,
+         Data Import 80, Configuration 90. -->
+    <menuitem id="menu_afa_family_root" name="AFA"
               groups="afa_family.group_family_manager" sequence="50"/>
     <menuitem id="menu_afa_family" name="Families" parent="menu_afa_family_root"
               action="action_afa_family" groups="afa_family.group_family_manager" sequence="10"/>
-    <menuitem id="menu_afa_family_collections" name="Collections"
+    <menuitem id="menu_afa_school" name="School"
+              parent="menu_afa_family_root" groups="afa_family.group_family_manager"
+              sequence="40"/>
+    <menuitem id="menu_afa_services" name="Services"
+              parent="menu_afa_family_root" groups="afa_family.group_family_manager"
+              sequence="50"/>
+    <menuitem id="menu_afa_family_collections" name="Billing Runs"
+              parent="menu_afa_family_root" groups="afa_family.group_family_manager"
+              sequence="70"/>
+    <menuitem id="menu_afa_data_import" name="Data Import"
               parent="menu_afa_family_root" groups="afa_family.group_family_manager"
               sequence="80"/>
     <menuitem id="menu_afa_family_configuration" name="Configuration"
               parent="menu_afa_family_root" groups="afa_family.group_family_manager"
               sequence="90"/>
+
+    <record id="action_afa_family_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="path">afa_settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'bin_size': False}</field>
+    </record>
+    <menuitem id="menu_afa_family_settings" name="Settings"
+              parent="menu_afa_family_configuration" action="action_afa_family_settings"
+              groups="base.group_system" sequence="10"/>
 </odoo>

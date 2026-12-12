@@ -1,7 +1,7 @@
 # Initial family load
 
 Install `afa_family_import` after the family, school course and SEPA addons. It
-adds **AFA Families → Configuration → Load Families**, a family-manager-only
+adds **AFA → Data Import → Load Families**, a family-manager-only
 assistant that creates complete families from a CSV or Excel file for the AFA's
 initial school-year load.
 

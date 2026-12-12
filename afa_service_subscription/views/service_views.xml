@@ -71,9 +71,9 @@
         <field name="name">Service Subscriptions</field><field name="res_model">afa.service.subscription</field>
         <field name="view_mode">list,form</field>
     </record>
-    <menuitem id="menu_afa_service" name="Monthly Services" parent="afa_family.menu_afa_family_root"
-        action="action_afa_service" groups="afa_family.group_family_manager"/>
+    <menuitem id="menu_afa_service" name="Monthly Services" parent="afa_family.menu_afa_services"
+        action="action_afa_service" groups="afa_family.group_family_manager" sequence="10"/>
     <menuitem id="menu_afa_service_subscription" name="Service Subscriptions"
-        parent="afa_family.menu_afa_family_root" action="action_afa_service_subscription"
-        groups="afa_family.group_family_manager"/>
+        parent="afa_family.menu_afa_services" action="action_afa_service_subscription"
+        groups="afa_family.group_family_manager" sequence="20"/>
 </odoo>

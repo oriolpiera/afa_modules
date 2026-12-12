@@ -6,12 +6,12 @@ the imported amount for each student and month. Odoo does not recalculate the fe
 ## Quick path
 
 1. Install `afa_acollida` and give operators the **AFA Family Manager** group.
-2. Under **AFA Families → Configuration → Acollida Billing Setup**, create one
+2. Under **AFA → Configuration → Acollida Billing Setup**, create one
    configuration for the school year. Select its school-year period, saleable
    Acollida product, sales journal, inbound payment mode, and company.
 3. Open **Import Fixed Fees**, select the configuration, upload the current `.xlsx`
    workbook or a UTF-8 `.csv`, and preview it. Confirm once row errors are resolved.
-4. Under **AFA Families → Collections → Acollida Monthly Billing**, select the
+4. Under **AFA → Billing Runs → Acollida Monthly Billing**, select the
    first day of a month, refresh the preview, and generate draft invoices.
 
 ## Workbook fields

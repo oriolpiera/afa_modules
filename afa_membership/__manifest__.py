@@ -1,7 +1,7 @@
 {
     'name': 'AFA Membership',
     'author': 'Oriol Piera',
-    'version': '19.0.3.0.0',
+    'version': '19.0.3.1.0',
     'summary': 'Family membership intention and school-year dues',
     'category': 'Services',
     'license': 'LGPL-3',

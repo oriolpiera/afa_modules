@@ -60,7 +60,7 @@
         <field name="search_view_id" ref="view_school_calendar_leaves_search"/>
     </record>
     <menuitem id="menu_school_calendar_leaves" name="School Calendar Days"
-              parent="afa_family.menu_afa_family_configuration"
+              parent="afa_family.menu_afa_school"
               action="action_school_calendar_leaves"
-              groups="afa_family.group_family_manager" sequence="31"/>
+              groups="afa_family.group_family_manager" sequence="50"/>
 </odoo>

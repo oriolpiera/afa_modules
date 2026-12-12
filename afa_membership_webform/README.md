@@ -15,7 +15,7 @@ mandate after confirming the bank accepts the electronic authorization process.
 The application records the explicit authorization timestamp and terms version.
 Rejected submissions create no family or contact records.
 
-Configure the school's course ladder in **AFA Families → Configuration → School
+Configure the school's course ladder in **AFA → School → School
 Courses** before publishing the form; the course selector uses those records.
 
 Application records, including DNI, student birth dates, and IBAN, are available

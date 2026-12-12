@@ -121,5 +121,5 @@
     <menuitem id="menu_membership_applications" name="Membership Applications"
               parent="afa_family.menu_afa_family_root"
               action="action_membership_applications"
-              groups="afa_family.group_family_manager" sequence="20"/>
+              groups="afa_family.group_family_manager" sequence="30"/>
 </odoo>
