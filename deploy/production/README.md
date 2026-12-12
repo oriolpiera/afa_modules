@@ -83,7 +83,9 @@ server's `odoo.conf`, never in Git.
 
 1. Fetch the pinned OCA/server-tools checkout and install `sentry-sdk` into
    the mounted `python-libs` directory (version pinned to the range declared
-   in the `sentry` module manifest):
+   in the `sentry` module manifest). The install runs in a one-off container
+   with a writable bind mount; the long-lived services keep the directory
+   mounted read-only, so do not replace the `:ro` mount with this one:
 
    ```sh
    cd /opt/afa
@@ -91,9 +93,16 @@ server's `odoo.conf`, never in Git.
    git -C .oca-server-tools fetch --depth 1 origin 644fc31fabbd9ad5e1ca098a9f8c561c9604d24a
    git -C .oca-server-tools checkout FETCH_HEAD
    mkdir -p python-libs
-   docker compose run --rm --no-deps odoo \
-     pip3 install --target /mnt/python-libs "sentry-sdk==2.22.0"
+   docker run --rm --user 0:0 -v "$PWD/python-libs:/mnt/python-libs" \
+     --entrypoint pip3 odoo:19.0 install --target /mnt/python-libs "sentry-sdk==2.22.0"
    ```
+
+   The image defaults to `USER odoo`, so `--user 0:0` is what lets this
+   one-off write into the bind mount; `--target` still creates world-readable
+   files (755/644) that the runtime's unprivileged `odoo` user can import
+   over the read-only mount. `--entrypoint pip3` bypasses the Odoo wrapper
+   script, and using the same image as the stack keeps the interpreter
+   version aligned.
 
 2. Add to `/opt/afa/odoo.conf` (the DSN comes from Sentry → project
    `afa_modules` → Settings → Client Keys):
@@ -141,6 +150,10 @@ server's `odoo.conf`, never in Git.
 
 Notes:
 
+- `PYTHONPATH` entries take precedence over the image's `site-packages`, so
+  any dependency `pip --target` pulls into `/mnt/python-libs` shadows the
+  version bundled in `odoo:19.0`. The exact `sentry-sdk==2.22.0` pin keeps
+  that surface deterministic; re-check `ls python-libs` after upgrades.
 - A missing or failing server-wide module does not stop Odoo; it logs
   `Failed to load server-wide module` and keeps serving. If events stop
   arriving, check `docker compose logs odoo | grep -i sentry` first.
