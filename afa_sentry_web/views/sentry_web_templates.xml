@@ -45,6 +45,10 @@
                                         if (factory) {
                                             Sentry.addIntegration(factory({ levels: ["error"] }));
                                         }
+                                    }, function () {
+                                        // Chunk unavailable (offline, ad-blocked CDN):
+                                        // degrade silently instead of raising a
+                                        // new unhandled rejection on the page.
                                     });
                                 }
                             }
