@@ -1,8 +1,8 @@
 # Production deployment
 
 This stack runs Odoo 19 Community, PostgreSQL 18, Caddy-managed HTTPS, and daily
-local backups. It is separate from `compose.test.yaml` and must not use its
-development credentials.
+local backups, and reports server-side errors to Sentry. It is separate from
+`compose.test.yaml` and must not use its development credentials.
 
 ## Server layout
 
@@ -19,8 +19,13 @@ The Compose file is installed as `/opt/afa/compose.yaml`; paths in it expect:
   `521be3733122c64cc19ec4f5aac5c49e1198f92b`.
 - `/opt/afa/.oca-mis-builder`: OCA/mis-builder 19.0 at
   `e8e7e927c2c5553cf10a60129293cc6b9a7c5fc8`.
+- `/opt/afa/.oca-server-tools`: OCA/server-tools 19.0 at
+  `644fc31fabbd9ad5e1ca098a9f8c561c9604d24a` (provides the `sentry` module).
 - `/opt/afa/Caddyfile`, `/opt/afa/odoo.conf`, and `/opt/afa/.env`.
 - `/opt/afa/backups`: private local backup directory.
+- `/opt/afa/python-libs`: pip target directory holding the `sentry-sdk`
+  package. It is mounted read-only at `/mnt/python-libs` and added to
+  `PYTHONPATH` by the Compose file.
 
 The `.env` file contains `DOMAIN` and random `POSTGRES_PASSWORD`,
 `ODOO_MASTER_PASSWORD`, and `ODOO_LOGIN_PASSWORD` values and must be mode
@@ -28,9 +33,9 @@ The `.env` file contains `DOMAIN` and random `POSTGRES_PASSWORD`,
 holds the database and master passwords; keep it root-owned and readable only
 by the Odoo container's group. Its `addons_path` must include
 `/mnt/oca-payment`, `/mnt/oca-account-payment`, `/mnt/oca-reconcile`,
-`/mnt/oca-import`, `/mnt/oca-spain`, `/mnt/oca-mis-builder`, and `/mnt/oca-web`,
-matching the Compose mounts. Neither file belongs in Git or a backup shared
-publicly.
+`/mnt/oca-import`, `/mnt/oca-spain`, `/mnt/oca-mis-builder`, `/mnt/oca-web`,
+and `/mnt/oca-server-tools`, matching the Compose mounts. Neither file belongs
+in Git or a backup shared publicly.
 
 ## Initial startup
 
@@ -68,6 +73,97 @@ publicly.
 
    Caddy obtains and renews the TLS certificate automatically. Verify
    `https://<hostname>/web/login` and the certificate from outside the server.
+
+## Sentry error monitoring
+
+Server-side errors are reported to the `afa_modules` Sentry project via the OCA
+`sentry` module, loaded as a server-wide module so it intercepts all Odoo
+logging at WARNING level and above in any database. The DSN lives only in the
+server's `odoo.conf`, never in Git.
+
+1. Fetch the pinned OCA/server-tools checkout and install `sentry-sdk` into
+   the mounted `python-libs` directory (version pinned to the range declared
+   in the `sentry` module manifest). The install runs in a one-off container
+   with a writable bind mount; the long-lived services keep the directory
+   mounted read-only, so do not replace the `:ro` mount with this one:
+
+   ```sh
+   cd /opt/afa
+   git clone --depth 1 --branch 19.0 https://github.com/OCA/server-tools .oca-server-tools
+   git -C .oca-server-tools fetch --depth 1 origin 644fc31fabbd9ad5e1ca098a9f8c561c9604d24a
+   git -C .oca-server-tools checkout FETCH_HEAD
+   mkdir -p python-libs
+   docker run --rm --user 0:0 -v "$PWD/python-libs:/mnt/python-libs" \
+     --entrypoint pip3 odoo:19.0 install --target /mnt/python-libs "sentry-sdk==2.22.0"
+   ```
+
+   The image defaults to `USER odoo`, so `--user 0:0` is what lets this
+   one-off write into the bind mount; `--target` still creates world-readable
+   files (755/644) that the runtime's unprivileged `odoo` user can import
+   over the read-only mount. `--entrypoint pip3` bypasses the Odoo wrapper
+   script, and using the same image as the stack keeps the interpreter
+   version aligned.
+
+2. Add to `/opt/afa/odoo.conf` (the DSN comes from Sentry → project
+   `afa_modules` → Settings → Client Keys):
+
+   ```ini
+   server_wide_modules = web,phone_validation,sentry
+
+   [sentry]
+   sentry_dsn = https://<key>@o<org-id>.ingest.sentry.io/<project-id>
+   sentry_enabled = true
+   sentry_logging_level = warn
+   sentry_exclude_loggers = werkzeug
+   sentry_ignore_exceptions = odoo.exceptions.AccessDenied,
+       odoo.exceptions.AccessError,odoo.exceptions.MissingError,
+       odoo.exceptions.RedirectWarning,odoo.exceptions.UserError,
+       odoo.exceptions.ValidationError,odoo.exceptions.except_orm
+   sentry_include_context = true
+   sentry_environment = production
+   sentry_startup_message = true
+   sentry_send_default_pii = true
+   ```
+
+   `sentry_send_default_pii = true` is an explicit team decision: events
+   include the affected user and IP address, and local variables stay enabled
+   (`with_locals` defaults to true) so stack frames show record values.
+   Manage the exposure on the Sentry side with Data Scrubbing and a short
+   event retention period for the organization.
+
+3. Recreate the service so the new mounts, `PYTHONPATH`, and config apply:
+
+   ```sh
+   docker compose up -d odoo
+   ```
+
+4. Install the module in the database: in Apps, clear the Apps filter and
+   search for `sentry`, then install it.
+
+5. Verify: with `sentry_startup_message = true`, restarting Odoo sends a
+   startup event. To test error capture end to end:
+
+   ```sh
+   echo 'import logging; logging.getLogger("sentry_smoke").error("sentry smoke test")' \
+     | docker compose run --rm --no-deps -T odoo odoo shell --config=/etc/odoo/odoo.conf -d afa_prod
+   ```
+
+Notes:
+
+- `PYTHONPATH` entries take precedence over the image's `site-packages`, so
+  any dependency `pip --target` pulls into `/mnt/python-libs` shadows the
+  version bundled in `odoo:19.0`. The exact `sentry-sdk==2.22.0` pin keeps
+  that surface deterministic; re-check `ls python-libs` after upgrades.
+- A missing or failing server-wide module does not stop Odoo; it logs
+  `Failed to load server-wide module` and keeps serving. If events stop
+  arriving, check `docker compose logs odoo | grep -i sentry` first.
+- Per-request transaction tracing is currently limited on Odoo 18/19
+  (OCA/server-tools issue #3376: no scope is created per HTTP request). The
+  reliable value is log-based error capture plus `sentry_include_context`
+  request/user data.
+- Optional: set `sentry_release = <deployed afa_modules SHA>` in the
+  `[sentry]` section at each deploy, and link the Sentry GitHub app to
+  `oriolpiera/afa_modules`, to get suspect-commit attribution.
 
 ## Backups and operations
 
