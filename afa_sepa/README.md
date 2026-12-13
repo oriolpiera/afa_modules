@@ -33,6 +33,44 @@ not determine the direct-debit version.
    After a return, recheck eligibility to prepare a replacement order; the
    wizard will open that new order rather than the uploaded one.
 
+## Family provisioning
+
+`afa_sepa` also owns the **family intake sequence**, because a family is only
+collectable once its payer, IBAN and mandate exist in the right order. Both intake
+flows — the initial load assistant in [`afa_family_import`](../afa_family_import/README.md)
+and the reviewed public form in
+[`afa_membership_webform`](../afa_membership_webform/README.md) — call
+`afa.family.afa_provision_family()` instead of creating records themselves, so the
+sequence has one implementation and a third intake path is a caller, not a copy.
+
+One call provisions one family: the billing guardian is created or matched first and
+left unassigned, because `afa.family` links its billing guardian only after the
+family exists; then the family; then the remaining guardians and students, each
+linked as it is created; then a bank account for every person whose intake carries
+an IBAN, reusing the account already on that contact; then the mandate on the payer's
+account. Concurrent intake of the same family name, or of the same guardian ID, is
+serialised with a transaction-scoped advisory lock. A caller that must inspect the
+name first takes the same lock through `afa_existing_family()`.
+
+The mandate state is a policy, not a coincidence, and it is named after the evidence
+each flow holds:
+
+| Intake evidence | Mandate state | Why |
+| --- | --- | --- |
+| `wet_signature` | `valid` | The load assistant carries the date a paper mandate was signed, so the association already holds usable authorization. |
+| `electronic` | `draft` | The public form records an authorization ticked on a web page. A family manager validates it once the bank accepts that process. |
+
+Anything else about the intake stays with the flow that collected it: whether a
+repeat is skipped, reported per row, or refused, and which fields a person's contact
+record ends up with. An intake may only set plain contact columns — relational values
+are refused, because the guardian lookup needs elevated rights that a bank-account or
+category command would inherit.
+
+The entry points are `@api.private`. Odoo exposes every *public* model method over
+RPC without checking access rights, and access to `afa.family` is restricted by
+`ir.model.access` alone: marking the seam private is what keeps a portal user from
+provisioning families. It is an addon-to-addon interface, not a browser one.
+
 ## Families with multiple payer IBANs
 
 Most families need no additional setup: when exactly one usable mandate exists,

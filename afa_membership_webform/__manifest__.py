@@ -1,7 +1,7 @@
 {
     'name': 'AFA Membership Web Form',
     'author': 'Oriol Piera',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.1',
     'summary': 'Public member registration requests with manager review',
     'category': 'Website',
     'license': 'AGPL-3',

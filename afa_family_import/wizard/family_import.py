@@ -86,83 +86,53 @@ class AfaFamilyImportWizard(models.TransientModel):
 
     def _create_family_group(self, group):
         family_name = group[0].family_name
-        self._lock_family_name(family_name)
         try:
             with self.env.cr.savepoint():
-                if self._family_exists(family_name):
+                if self.env['afa.family'].afa_existing_family(family_name):
                     group.write({'action': 'skip', 'error': '', 'is_payer': False})
                     return
-                self._create_family(group)
+                self.env['afa.family'].afa_provision_family(self._intake(group))
         except (UserError, IntegrityError) as error:
             self.env.invalidate_all()
             line_model = self.env['afa.family.import.line']
             line_model.browse(group.ids).write({'action': 'error', 'error': self._message(error)})
 
-    def _lock_family_name(self, name):
-        """Hold the family name until the transaction ends, so concurrent loads queue."""
-        self.env.cr.execute('SELECT pg_advisory_xact_lock(hashtext(%s))', [name])
-
-    def _family_exists(self, name):
-        return bool(
-            self.env['afa.family'].with_context(active_test=False).search([('name', '=', name)])
-        )
-
-    def _create_family(self, group):
-        partner_model = self.env['res.partner']
+    def _intake(self, group):
+        """Turn a validated family group into a provisioning intake spec."""
         payer_line = group.filtered('is_payer')
-        payer = partner_model.create(
-            {
-                'name': payer_line.name,
-                'email': payer_line.email or False,
-                'phone': payer_line.phone or False,
-                'afa_family_role': 'guardian',
-            }
-        )
-        family = self.env['afa.family'].create(
-            {
-                'name': payer_line.family_name,
-                'billing_partner_id': payer.id,
-                'manual_member': file_format.parse_bool(payer_line.membership_intent),
-            }
-        )
-        partners = {payer_line.id: payer}
-        for line in group - payer_line:
-            values = {
-                'name': line.name,
-                'email': line.email or False,
-                'phone': line.phone or False,
-                'afa_family_id': family.id,
-                'afa_family_role': line.role,
-            }
-            if line.course_id:
-                values['afa_course_id'] = line.course_id.id
-            partners[line.id] = partner_model.create(values)
-        for line in group:
-            if line.iban:
-                self._create_bank_and_mandate(line, partners[line.id])
+        return {
+            'family_name': payer_line.family_name,
+            'member': file_format.parse_bool(payer_line.membership_intent),
+            'payer': self._person(payer_line),
+            'members': [self._person(line) for line in group - payer_line],
+            'mandate': self._mandate(payer_line),
+        }
 
-    def _create_bank_and_mandate(self, line, partner):
-        bank = (
-            self.env['res.partner.bank']
-            .sudo()
-            .create({'acc_number': line.iban, 'partner_id': partner.id})
-        )
-        if not line.is_payer or not self.create_mandates:
-            return
-        signature = self._signature_date(line.mandate_date)
+    @staticmethod
+    def _person(line):
+        values = {
+            'name': line.name,
+            'role': line.role,
+            'email': line.email,
+            'phone': line.phone,
+            'iban': line.iban,
+        }
+        if line.course_id:
+            values['afa_course_id'] = line.course_id.id
+        return values
+
+    def _mandate(self, payer_line):
+        if not self.create_mandates or not payer_line.iban:
+            return None
+        signature = self._signature_date(payer_line.mandate_date)
         if not signature:
-            return
-        self.env['account.banking.mandate'].sudo().create(
-            {
-                'partner_bank_id': bank.id,
-                'company_id': self.company_id.id,
-                'format': 'sepa',
-                'type': 'recurrent',
-                'scheme': 'CORE',
-                'signature_date': signature,
-                'state': 'valid',
-            }
-        )
+            return None
+        # A load carries the date the paper mandate was signed, so it is usable as it stands.
+        return {
+            'evidence': 'wet_signature',
+            'signature_date': signature,
+            'company_id': self.company_id.id,
+        }
 
     def _validate(self):
         self.ensure_one()
