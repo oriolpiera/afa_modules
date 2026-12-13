@@ -1,123 +1,203 @@
-# afa_modules
+# Mòduls AFA per a Odoo Community
 
-## Odoo 19 local test stack
+Conjunt de mòduls lliures per gestionar una AFA (Associació de Famílies
+d'Alumnes) amb **Odoo 19 Community**: famílies i socis, quotes anuals,
+acollida, activitats extraescolars, facturació, domiciliacions bancàries SEPA
+i comunicació amb les famílies.
 
-The development-only stack in `compose.test.yaml` runs PostgreSQL 18 and Odoo 19
-with `afa_family`, `afa_account_reconcile`, `afa_membership`, `afa_member_pricing`, `afa_sepa`,
-`afa_sepa_return_fee`,
-`afa_apparel_shop`, `afa_service_subscription`, `afa_school_course`, `afa_extracurricular`,
-`afa_family_import`, `afa_acollida`, `afa_attendance_kiosk_pwa`, and
-`afa_website`, and `afa_voting` mounted from
-this checkout. It does not change the separate Odoo 16 stack. Docker Engine and
-Compose are required.
+El projecte és a producció activa a l'AFA Escola La Bòbila: els 20 mòduls
+d'aquest repositori es fan servir cada dia per gestionar l'associació. No és
+un producte tancat ni una aplicació d'instal·lar-i-oblidar: cal una
+infraestructura Odoo i algú que se'n faci càrrec (vegeu
+[Instal·lació](docs/instalacio.md)).
 
-Fetch the pinned OCA 19.0 revisions used by the local test stack:
+## Què podeu gestionar?
+
+- **[Famílies, tutors i alumnes](afa_family/README.md)** — un fitxer per
+  família, rol de tutor o alumne, i un tutor de referència per a la facturació.
+- **[Quotes i socis](afa_membership/README.md)** — curs escolar de juliol a
+  juny, quota anual per família amb suplement per fill addicional, i estatus
+  de sòcia que afecta tots els preus.
+- **[Preus de sòcia](afa_member_pricing/README.md)** — tarifa de sòcia o no
+  sòcia aplicada automàticament a les vendes i a la botiga web.
+- **[Serveis mensuals](afa_service_subscription/README.md)** — inscripcions
+  d'alumnes a serveis amb finestres d'alta i baixa, i factura mensual agrupada
+  per família.
+- **[Acollida](afa_acollida/README.md)** — importació del full de càlcul de
+  quotes fixes mensuals i generació de factures per família.
+- **[Activitats extraescolars](afa_extracurricular/README.md)** — activitats,
+  grups amb horari setmanal, inscripcions, descomptes per sessions
+  cancel·lades i beques del Consell Comarcal.
+- **[Cursos escolars](afa_school_course/README.md)** — escala de cursos (i3 a
+  4t d'ESO) amb promoció i graduació anual en bloc.
+- **[Calendari escolar](afa_school_calendar/README.md)** — trimestres del curs
+  i generació automàtica de dies no lectius.
+- **[Cobraments SEPA](afa_sepa/README.md)** — remeses de dèbits directe SEPA
+  Core (`pain.008`), importació de devolucions i suspensió de la
+  condició de sòcia.
+- **[Rebuts de factura](afa_invoice_receipt/README.md)** — factures presentades
+  com a rebut amb instruccions de pagament (domiciliació o transferència).
+- **[Conciliació bancària](afa_account_reconcile/README.md)** — el pagador de
+  cada factura és sempre el tutor de pagament de la família.
+- **[Alta inicial de famílies](afa_family_import/README.md)** — càrrega per
+  CSV/Excel de famílies, IBAN i mandats SEPA per començar de zero.
+- **[Formulari d'alta web](afa_membership_webform/README.md)** — peticions
+  d'alta de sòcia des del lloc web amb revisió prèvia de la junta.
+- **[Botiga de roba](afa_apparel_shop/README.md)** — samarretes i jaquetes amb
+  transferència bancària, reserva d'estoc de set dies i recollida a l'escola.
+- **[Votacions](afa_voting/README.md)** — votacions a les famílies amb enllaços
+  privats i resultats agregats.
+- **[Kiosc de presència](afa_attendance_kiosk_pwa/README.rst)**,
+  **[monitoratge d'errors](afa_sentry_web/README.md)**,
+  **[plantilles de WhatsApp](afa_whatsapp/README.md)** i
+  **[lloc web de l'associació](afa_website/README.md)**: complements opcionals.
+
+## Guies de procés
+
+Els mòduls són eines; el que una junta d'AFA gestiona són processos. Aquestes
+guies expliquen el cicle complet pas a pas i enllacen amb la documentació
+tècnica de cada mòdul quan cal aprofundir:
+
+1. [Posar en marxa una AFA](docs/guides/01-posar-en-marxa-una-afa.md)
+2. [Preparar un curs escolar](docs/guides/02-preparar-un-curs-escolar.md)
+3. [Gestionar els cobraments](docs/guides/03-gestionar-cobraments.md)
+4. [Gestionar les activitats](docs/guides/04-gestionar-activitats.md)
+
+## Provar-ho
+
+Amb Docker podeu aixecar una instància de proves amb dades fictícies en
+uns minuts. La guia completa és a [Provar el projecte](docs/provar.md); el
+resum:
 
 ```sh
-git clone --branch 19.0 https://github.com/OCA/account-reconcile.git .oca-account-reconcile
-git -C .oca-account-reconcile checkout 8fc48a4beff3203241c0f61c4d3bc15631f75a4d
-git clone --branch 19.0 https://github.com/OCA/bank-payment.git .oca-bank-payment
-git -C .oca-bank-payment checkout fdd5d4040b235a4c688b2aec30611d57dd246b64
-git clone --branch 19.0 https://github.com/OCA/account-payment.git .oca-account-payment
-git -C .oca-account-payment checkout 376d01852a9c4b689683e697abc1488432459590
-```
-
-The checkouts are ignored by Git; CI fetches the same revisions.
-
-```sh
+git clone https://github.com/oriolpiera/afa_modules
+cd afa_modules
+./tools/fetch-oca-deps.sh   # dependències OCA amb les revisions fixades
 docker compose -f compose.test.yaml up -d db
-docker compose -f compose.test.yaml run --rm odoo -d afa_family_test -i afa_family --test-enable --test-tags /afa_family --stop-after-init --log-level=test --db_host=db --db_user=odoo --db_password=odoo
+docker compose -f compose.test.yaml run --rm odoo \
+  -d afa_demo \
+  -i afa_family,afa_membership,afa_member_pricing,afa_service_subscription,afa_school_course,afa_school_calendar,afa_extracurricular,afa_acollida,afa_sepa,afa_sepa_return_fee,afa_invoice_receipt,afa_account_reconcile,afa_family_import \
+  --with-demo --stop-after-init --log-level=warn \
+  --db_host=db --db_user=odoo --db_password=odoo
 docker compose -f compose.test.yaml up -d odoo
 ```
 
-Open http://127.0.0.1:8079 after Odoo starts. For subsequent test runs against
-the same database, replace `-i afa_family` with `-u afa_family`. Stop the stack
-with `docker compose -f compose.test.yaml down` (the test data volumes persist).
-This stack uses local development credentials; do not expose it to the network.
-Select database `afa_family_test` and sign in to Odoo with `admin` / `admin`.
-The `odoo` / `odoo` values in the Compose file authenticate Odoo to PostgreSQL;
-they are not an Odoo web account.
+Obriu `http://127.0.0.1:8079`, trieu la base de dades `afa_demo` i entreu amb
+`admin` / `admin`. És un entorn de proves amb credencials de desenvolupament:
+no l'exposeu mai a la xarxa ni hi poseu dades reals.
 
-If you ran this stack on PostgreSQL 16 before the upgrade to 18, the old cluster
-stays at the volume root but PostgreSQL 18 looks in a versioned subdirectory, so
-those databases are no longer listed. Back them up, or reset the test volumes
-with `docker compose -f compose.test.yaml down -v` and reinstall.
+## Instal·lar-ho en producció
 
-## Demo data and CI
+Per a una AFA que ja ha decidit fer servir els mòduls:
+[Guia d'instal·lació](docs/instalacio.md) — infraestructura, HTTPS, correu,
+còpies de seguretat i actualitzacions — i, molt important,
+[Dades personals i menors](docs/dades-personals.md): el programari gestiona
+dades de menors, famílies i comptes bancaris, i les responsabilitats legals
+són de l'associació, no d'aquest repositori.
 
-`afa_family` defines fictitious families and contacts under its manifest `demo` key;
-`afa_extracurricular` also supplies a current-year billing example. Demo records
-are not loaded in normal installations. Install them into a fresh database:
+## Catàleg de mòduls
 
-```sh
-docker compose -f compose.test.yaml run --rm odoo -d afa_addons_demo_example -i afa_family,afa_account_reconcile,afa_membership,afa_member_pricing,afa_apparel_shop,afa_sepa,afa_sepa_return_fee,afa_service_subscription,afa_school_course,afa_extracurricular,afa_family_import,afa_acollida,afa_attendance_kiosk_pwa --with-demo --stop-after-init --log-level=warn --db_host=db --db_user=odoo --db_password=odoo
-```
+Els 20 mòduls són a la producció de l'AFA Escola La Bòbila. La classificació
+agrupa els mòduls per funcionalitat i indica què necessita cadascun; aquesta
+taula es genera a partir dels manifests amb `python3 tools/module_catalog.py`.
 
-Use a new database for each fresh install. The `.github/workflows/odoo-tests.yml`
-workflow runs demo-compatible tests in one database and membership, SEPA,
-extracurricular, and Acollida billing tests in another without demo fixtures.
-The demo-enabled group explicitly runs `TestExtracurricularDemo` while avoiding
-the full extracurricular transactional test class against shared demo records.
-The workflow targets PRs to `main` and pushes to `main`, with read-only
-repository permission; it runs the AFA addon tests, not the full
-upstream Odoo suite. Odoo can log test failures while returning a successful
-process exit status, so CI also checks its result summary and expected test
-markers. Local tests do not constitute remote CI evidence; check the PR's
-Actions status.
-See [AFA Membership](afa_membership/README.md) for family membership intention,
-period, dues invoice, return, and access rules. `afa_family` can still be installed alone.
-See [AFA Accounting Reconciliation](afa_account_reconcile/README.md) for the
-billing-guardian partner filter in bank reconciliation.
-See [AFA Member Pricing](afa_member_pricing/README.md) for sales and web pricing setup.
-See [AFA Apparel Shop](afa_apparel_shop/README.md) for apparel variants, inventory,
-school pickup, bank transfers, and seven-day stock reservations.
-See [AFA SEPA Collections](afa_sepa/README.md) for setup, bank validation, and returns.
-See [AFA SEPA Return Fee Billing](afa_sepa_return_fee/README.md) for recovery
-of returned-debit fees through Acollida and extracurricular invoices.
-See [AFA Membership Web Form](afa_membership_webform/README.md) for public member
-registration requests, review, and SEPA authorization.
-See [AFA Invoice Receipts](afa_invoice_receipt/README.md) for customer receipt PDFs,
-SEPA account display, and transfer instructions.
-See [Monthly Service Subscriptions](afa_service_subscription/README.md) for service
-windows, staff enrollment, monthly review, and family invoicing.
-See [School Courses](afa_school_course/README.md) for the course ladder, the
-quick course setup assistant, and the once-per-year bulk promotion and
-graduation workflow.
-See [Extracurriculars](afa_extracurricular/README.md) for activity groups,
-weekly schedules, staff student enrollment, and family scholarships billed to
-the Consell Comarcal.
-See [Initial Family Load](afa_family_import/README.md) for the CSV/Excel load of
-families, guardians, students, IBANs and SEPA mandates.
-See [Acollida Fixed Fees](afa_acollida/README.md) for importing monthly fixed-user
-fees and generating family invoices.
-See [Attendance Kiosk PWA](afa_attendance_kiosk_pwa/README.rst) for installing the
-Odoo 19 attendance kiosk as a standalone Android web app.
-See [AFA Voting](afa_voting/README.md) for family ballots, private email invitations,
-and aggregate results.
+### Nucli: famílies, socis i serveis
 
-## Operational tools
+| Mòdul | Què fa | Dependències |
+| --- | --- | --- |
+| [afa_family](afa_family/README.md) | Famílies, tutors i alumnes amb tutor de pagament | `base`, `contacts`, `base_setup` |
+| [afa_membership](afa_membership/README.md) | Curs escolar, quota anual per família i estatus de sòcia | `afa_family`, `account`, `product` |
+| [afa_member_pricing](afa_member_pricing/README.md) | Llistes de preus de sòcia a vendes i web | `afa_membership`, `sale`, `website_sale` |
+| [afa_service_subscription](afa_service_subscription/README.md) | Subscripcions mensuals de serveis i factura per família | `afa_membership`, `account_payment_mode` (OCA) |
+| [afa_school_course](afa_school_course/README.md) | Escala de cursos i promoció anual | `afa_service_subscription` |
+| [afa_school_calendar](afa_school_calendar/README.md) | Trimestres i dies no lectius automàtics | `afa_membership`, `resource` |
 
-See [Bank Statement Synchronization](ops/bank_sync/README.md) for external
-configuration, read-only checks, dry-runs, and guarded applies. Never commit the
-private environment file or runtime state.
+### Acollida i activitats
 
-## Pull request previews
+| Mòdul | Què fa | Dependències |
+| --- | --- | --- |
+| [afa_acollida](afa_acollida/README.md) | Importar i facturar quotes fixes d'acollida | `afa_service_subscription`, `afa_school_course` |
+| [afa_extracurricular](afa_extracurricular/README.md) | Activitats, grups, horaris, beques | `afa_service_subscription`, `afa_school_course` |
 
-The `.github/workflows/preview.yml` workflow starts a disposable Odoo 19 preview
-for same-repository pull requests targeting `main` that carry the `preview`
-label. It uses the development
-Compose stack, installs all AFA addons with demo data declared by
-`afa_extracurricular`, configures a current-month billing example, and exposes
-Odoo through a temporary Cloudflare Quick Tunnel. It remains available for one
-hour after becoming ready; new commits and PR closure cancel the previous run.
-Adding the `preview` label to an open PR starts a preview immediately.
-Open the workflow run's summary to find the URL.
+### Gestió econòmica i cobraments
 
-Before enabling the workflow, add a repository Actions secret named
-`AFA_PREVIEW_PASSWORD`. The preview gateway uses it for HTTP Basic
-Authentication (username `preview`); the Odoo login is `admin` / `admin`.
-Choose a strong, single-line password; reviewers need it to access the preview.
-Fork-originated PR previews are skipped because GitHub does not provide
-repository secrets to those workflows. The Quick Tunnel URL is public, so the
-preview must contain only synthetic data. Do not enter real family, student,
-payment, or other production data.
+| Mòdul | Què fa | Dependències |
+| --- | --- | --- |
+| [afa_sepa](afa_sepa/README.md) | Remeses SEPA Core i devolucions | `afa_service_subscription`, `mail`, `account_banking_sepa_direct_debit` (OCA), `account_payment_return_import_iso20022` (OCA) |
+| [afa_sepa_return_fee](afa_sepa_return_fee/README.md) | Recàrrec de devolució a la factura següent | `afa_sepa`, `afa_acollida`, `afa_extracurricular` |
+| [afa_invoice_receipt](afa_invoice_receipt/README.md) | Factures en format rebut amb instruccions de pagament | `afa_sepa` |
+| [afa_account_reconcile](afa_account_reconcile/README.md) | Conciliació bancària amb el tutor de pagament | `afa_family`, `account_statement_base` (OCA), `account_reconcile_oca` (OCA) |
+
+### Dades i altes
+
+| Mòdul | Què fa | Dependències |
+| --- | --- | --- |
+| [afa_family_import](afa_family_import/README.md) | Càrrega inicial CSV/Excel de famílies i mandats | `afa_family`, `afa_school_course`, `afa_sepa` |
+| [afa_membership_webform](afa_membership_webform/README.md) | Formulari web d'alta de sòcia amb revisió | `afa_website`, `afa_family`, `afa_membership`, `afa_school_course`, `afa_sepa`, `website` |
+
+### Botiga, web i comunicació
+
+| Mòdul | Què fa | Dependències |
+| --- | --- | --- |
+| [afa_apparel_shop](afa_apparel_shop/README.md) | Botiga de roba amb transferència i recollida a l'escola | `afa_member_pricing`, `payment_custom`, `website_sale_stock` |
+| [afa_website](afa_website/README.md) | Lloc web de l'AFA Escola La Bòbila; plantilla per adaptar | `website` |
+| [afa_whatsapp](afa_whatsapp/README.md) | Plantilles de WhatsApp configurables | ⚠️ `whatsapp_mail_messaging` (Cybrosys, propietari) |
+
+### Participació i operació
+
+| Mòdul | Què fa | Dependències |
+| --- | --- | --- |
+| [afa_voting](afa_voting/README.md) | Votacions amb invitació privada i resultats agregats | `base`, `mail`, `website`, `afa_family` |
+| [afa_attendance_kiosk_pwa](afa_attendance_kiosk_pwa/README.rst) | Kiosc de fitxatge com a PWA instal·lable | `hr_attendance` |
+| [afa_sentry_web](afa_sentry_web/README.md) | Errors del navegador a Sentry | `web` |
+
+### Notes d'adaptació
+
+- **Específic d'una instal·lació**: `afa_website` conté el contingut i la marca
+  de l'Escola La Bòbila; us serveix de plantilla, però l'haureu d'adaptar. El
+  mateix cal revisar per a `afa_membership_webform`, que en depèn.
+- **Dependència propietària**: `afa_whatsapp` requereix el mòdul de Cybrosys,
+  que no és programari lliure i no és en aquest repositori.
+- **Integració tècnica**: `afa_sentry_web` només té sentit si ja feu servir
+  Sentry per al monitoratge.
+- Les comandes de botiga (`afa_apparel_shop`), les votacions i el quiosc de
+  presència són funcions que cada AFA ha de valorar si necessita.
+
+## Requisits
+
+- **Odoo 19 Community**. No es dona suport a altres versions.
+- Aquest repositori (`afa_modules`) al `addons_path`.
+- Per als cobraments i la conciliació, repositoris OCA 19.0 a les revisions
+  fixades: `bank-payment`, `account-payment` i `account-reconcile` per al nucli
+  de facturació; a producció també `bank-statement-import`, `l10n-spain`,
+  `mis-builder`, `web` i `server-tools`. `tools/fetch-oca-deps.sh` prepara els
+  tres primers per a les proves; [docs/instalacio.md](docs/instalacio.md)
+  detalla la llista completa.
+- PostgreSQL 18 (el de les proves), i a producció: domini propi, HTTPS amb
+  Caddy, servidor de correu sortint i còpies de seguretat.
+
+## Estat del projecte
+
+- **Producció**: els 20 mòduls funcionen amb dades reals a l'AFA Escola La
+  Bòbila.
+- **Proves**: GitHub Actions executa els tests dels addons a cada Pull Request
+  i a `main`, amb dues bases de dades (amb i sense dades de demostració).
+- **Vista prèvia**: els PR amb l'etiqueta `preview` aixequen un Odoo temporal
+  amb dades fictícies accessible per URL.
+- **Limitacions conegudes**: només Odoo 19 Community; els menors no tenen un
+  camp d'edat propi (els alumnes sempre es tracten com a dades protegides);
+  la coherència del fitxer `pain.008` amb el banc s'ha de verificar amb
+  l'entitat de cada AFA; les interfícies d'alguns mòduls només tenen
+  traducció al català (`ca_ES`) o anglesa.
+- **Llicència**: l'arxiu `LICENSE` de l'arrel és GPL-3.0, mentre que els
+  manifests dels mòduls declaren LGPL-3 o AGPL-3. Fins que no s'alineïn,
+  la llicència efectiva de cada mòdul és la del seu `__manifest__.py`.
+
+## Contribuir
+
+- Entorn de desenvolupament, proves i CI: [CONTRIBUTING.md](CONTRIBUTING.md).
+- Cada mòdul documenta el seu abast, configuració i proves al `README` de la
+  seva carpeta.
+- Si voleu adaptar els mòduls a la vostra AFA, comenceu per les guies de
+  procés i aplaneu el camí explicant on s'encalla la documentació: és la
+  millor contribució possible ara mateix.
