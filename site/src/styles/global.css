@@ -217,6 +217,11 @@ a:hover {
   margin-top: 2rem;
 }
 
+.hero-shot {
+  margin-top: 3rem;
+  max-width: 56rem;
+}
+
 .btn {
   display: inline-block;
   font-weight: 650;
@@ -367,6 +372,10 @@ section.tinted {
 
 .feature .body li {
   margin-bottom: 0.35em;
+}
+
+.feature-shot {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 48rem) {
