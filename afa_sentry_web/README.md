@@ -1,32 +1,33 @@
 # AFA Sentry Web Frontend
 
-Captura errors de JavaScript/OWL del navegador i els envia al projecte Sentry
-`afa-web-frontend`. Complementa el mòdul `sentry` d'OCA (errors de servidor):
-aquest només veu el que arriba al backend, mentre que aquest addon cobreix el
-que trenca al costat del client (formularis del web, webform d'inscripció,
-kiosk d'assistència PWA).
+Captures browser JavaScript/OWL errors and sends them to the
+`afa-web-frontend` Sentry project. It complements the OCA `sentry` module
+(server-side errors): that one only sees what reaches the backend, while
+this addon covers what breaks on the client side (website forms, the
+membership signup webform, the PWA attendance kiosk).
 
-## Funcionament
+## How it works
 
-S'injecta un bootstrap al `web.layout` que carrega el Browser SDK de Sentry
-des del CDN (versió pinejada, actualitzable per paràmetre), inicialitza
-`Sentry.init` i reenvia els errors ocorreguts abans que el bundle es carregui
-(cua mínima d'`error`/`unhandledrejection`). Si `window.odoo.session_info`
-existeix, hi associa l'usuari.
+A bootstrap is injected into `web.layout` that loads the Sentry Browser SDK
+from the CDN (pinned version, updatable via parameter), runs `Sentry.init`
+and replays errors that happened before the bundle loaded (a minimal
+`error`/`unhandledrejection` queue). If `window.odoo.session_info` exists,
+the user is attached to events.
 
-Cobertura: qualsevol pàgina renderitzada amb `web.layout`, `web.frontend_layout`
-o `website.layout` — inclou el lloc públic, el webform, el kiosk PWA i les
-pàgines de login/portal.
+Coverage: any page rendered with `web.layout`, `web.frontend_layout` or
+`website.layout` — including the public site, the signup webform, the PWA
+kiosk and the login/portal pages.
 
-## Configuració
+## Configuration
 
-Tot passa per `ir.config_parameter`; sense DSN, el mòdul no canvia res:
+Everything goes through `ir.config_parameter`; without a DSN the module
+changes nothing:
 
-- `afa_sentry_web.dsn`: DSN del projecte Sentry. Buit = desactivat.
-- `afa_sentry_web.environment`: etiquetat d'entorn als events (default `production`).
-- `afa_sentry_web.release`: opcional, SHA de `afa_modules` desplegat.
-- `afa_sentry_web.traces_sample_rate`: mostra de traces, default `0.1` (0 per desactivar).
-- `afa_sentry_web.sdk_version`: versió pinejada del bundle CDN (default `11.27.0`).
+- `afa_sentry_web.dsn`: Sentry project DSN. Empty = disabled.
+- `afa_sentry_web.environment`: environment tag on events (default `production`).
+- `afa_sentry_web.release`: optional, deployed `afa_modules` SHA.
+- `afa_sentry_web.traces_sample_rate`: trace sampling, default `0.1` (0 to disable).
+- `afa_sentry_web.sdk_version`: pinned CDN bundle version (default `11.27.0`).
 
-`sendDefaultPii` està activat (decisió d'equip, igual que al backend); la
-privacitat es gestiona amb Data Scrubbing i retenció a Sentry.
+`sendDefaultPii` is enabled (team decision, same as on the backend);
+privacy is handled with Data Scrubbing and retention settings in Sentry.
