@@ -33,19 +33,16 @@ Abans d'importar famílies cal l'escala de cursos:
 Detalls i excepcions (escales personalitzades, reordenacions):
 [afa_school_course](../../afa_school_course/README.md).
 
-## 3. Crear el curs escolar i la quota anual
+## 3. Crear el curs escolar i els productes de quota
 
 1. **AFA → Configuration → School Years**: creeu el curs, p. ex. **2026/27**
    de l'1 de juliol de 2026 al 30 de juny de 2027.
 2. Creeu els productes de quota: un producte base (p. ex. 35 €) i un de fill
    addicional (p. ex. 10 €), vendibles i amb el compte d'ingressos correcte.
-3. **AFA → Family Period Links**: enllaceu el curs escolar amb el producte de
-   quota i activeu **Create Dues Invoice**. Cada factura de quota es divideix en
-   una línia base i un suplement per cada alumne actiu a partir del segon.
 
-Les regles de condició de sòcia (intenció de fer-se sòcia, suspensió per
-devolució, notes de crèdit que la revoquen) són a
-[afa_membership](../../afa_membership/README.md).
+Els enllaços de quota per família (Family Period Links) es creen al pas 5,
+**després** de donar d'alta les famílies: cada enllaç necessita una família
+existent.
 
 ## 4. Donar d'alta les famílies
 
@@ -70,7 +67,9 @@ Detalls: [afa_family_import](../../afa_family_import/README.md).
 Des del menú **AFA → Families** creeu la família amb el tutor de pagament (es
 pot marcar a la pestanya de tutors sense desar abans) i afegiu tutors i alumnes
 existents amb **Add Existing** per no duplicar contactes. Els alumnes es
-creen al costat del seu curs. Base:
+creen al costat del seu curs. Marqueu **Intends to Be a Member** a la família
+si vol ser sòcia: crear o pagar la quota no activa aquesta opció per si sola.
+Base:
 [afa_family](../../afa_family/README.md).
 
 ### Opció C — Altes web contínua
@@ -79,7 +78,23 @@ Si teniu el lloc web muntat, el [formulari d'alta](../../afa_membership_webform/
 substitueix el Google Form: la junta revisa cada sol·licitud (DNI, IBAN,
 autorització SEPA) i l'aprovació crea contactes i mandat esborrany.
 
-## 5. Configurar la domiciliació bancària
+## 5. Crear els enllaços de quota i facturar-les
+
+Amb les famílies donades d'alta (i la intenció de sòcia marcada, via la
+columna `membership_intent` de la importació o el formulari, o manualment):
+
+1. **AFA → Family Period Links**: per a cada família sòcia, un enllaç amb el
+   curs escolar del pas 3 i el producte de quota. Si la família tindrà més d'un
+   alumne actiu, seleccioneu també l'**Additional Child Product**: sense ell, el
+   botó **Create Dues Invoice** roman ocult.
+2. Activeu **Create Dues Invoice**. Cada factura de quota es divideix en una
+   línia base i un suplement per cada alumne actiu a partir del segon.
+
+Les regles de condició de sòcia (intenció de fer-se sòcia, suspensió per
+devolució, notes de crèdit que la revoquen) són a
+[afa_membership](../../afa_membership/README.md).
+
+## 6. Configurar la domiciliació bancària
 
 1. **Compte creditor SEPA**: el banc us l'ha d'haver assignat. Anoteu el
    *Creditor Identifier* a l'empresa o al mode de pagament.
@@ -95,10 +110,13 @@ autorització SEPA) i l'aprovació crea contactes i mandat esborrany.
 Configuració completa i verificació local:
 [afa_sepa](../../afa_sepa/README.md).
 
-## 6. Abans de facturar res
+## 7. Abans de facturar res
 
 - Valideu la generació de la remesa **en una base de proves**: genereu l'XML i
   reviseu-lo (la validació XSD no significa que el banc l'accepti).
+- Abans d'activar el correu de devolucions, adapteu la plantilla
+  `afa_sepa.mail_template_return_notification`: conté un IBAN fix i el nom de
+  l'AFA Escola La Bòbila. Poseu-hi el compte i el nom de la vostra associació.
 - Verifiqueu el correu sortint: els avisos de devolució i els rebuts van per
   correu i necessiten adreces vàlides a les famílies.
 - Llegiu [Dades personals i menors](../dades-personals.md): esteu a punt de
