@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Single settings anchor shared by all AFA addons. Each module injects
-         its own <block> into //app[@name='afa'] instead of declaring a
-         separate <app>, so AFA options render as one "AFA" section in
-         res.config.settings. afa_family is the hub dependency (loaded first). -->
+    <!-- Single settings anchor shared by all AFA addons. Each module adds its
+         <block> by inheriting THIS view, so the anchor app is always present
+         in the parent chain. afa_family owns it as the AFA hub. -->
     <record id="view_res_config_settings_afa_hub" model="ir.ui.view">
         <field name="name">res.config.settings.view.form.afa.hub</field>
         <field name="model">res.config.settings</field>
         <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
+                <!-- All AFA settings extensions MUST inherit THIS view (not
+                     base_setup) so Odoo renders the app before any block
+                     xpath runs. Sibling views are merged by (priority, id),
+                     and on existing databases the module views keep older
+                     ids than this hub, which would make //app[@name='afa']
+                     fail on upgrade. -->
                 <app string="AFA" name="afa"/>
             </xpath>
         </field>
