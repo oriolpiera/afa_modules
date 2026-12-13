@@ -53,7 +53,8 @@ jobs:
         with:
           path: site
           node-version: 24
-          package-manager: pnpm@latest
+          # package-manager is detected from site/pnpm-lock.yaml and the
+          # packageManager field; specifying it here as well is a conflict.
 
   deploy:
     if: github.event_name != 'pull_request'
