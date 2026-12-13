@@ -23,6 +23,8 @@ jobs:
         run: |
           python3 tools/check_rpc_surface.py --self-test
           python3 tools/check_rpc_surface.py --quiet
+      - name: Check the Catalan module docs mirror the addon READMEs
+        run: python3 tools/check_docs_ca.py
       - name: Run demo-compatible addon tests
         run: |
           set -o pipefail

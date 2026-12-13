@@ -168,5 +168,10 @@ d'entorn privat ni l'estat d'execució.
 - La documentació per a persones usuàries (README, `docs/`) és en català; el
   codi, els missatges de commit i la documentació tècnica dels addons romanen
   en anglès.
+- `docs/moduls/<addon>.md` és la traducció en català, per a les AFA, del
+  `README` tècnic de cada addon. L'original en anglès és la font de veritat;
+  quan canviï un `README` d'addon, actualitzeu-ne en el mateix PR la versió
+  catalana. `python3 tools/check_docs_ca.py` (a CI) verifica que cada addon en
+  tingui pàgina, que enllaci al seu `README` i que cap enllaç quedi trencat.
 - Les dades de demo han de ser sempre fictícies i declarades a la clau `demo` del
   manifest.
