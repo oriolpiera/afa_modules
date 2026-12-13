@@ -4,7 +4,7 @@
     'version': '19.0.1.1.1',
     'summary': 'Family voting with private invitations and aggregate results',
     'category': 'Services',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'depends': ['base', 'mail', 'website', 'afa_family'],
     'data': [
         'security/voting_groups.xml',

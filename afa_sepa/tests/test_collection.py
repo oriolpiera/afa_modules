@@ -318,6 +318,11 @@ class TestAfaSepa(TransactionCase):
         self.assertEqual(mail.email_to, 'payer@example.test')
         self.assertIn(self.invoice.name, mail.body_html)
         self.assertIn('4.0', mail.body_html)
+        # The email must advertise the company's own account, never a foreign AFA's.
+        self.assertNotIn('Bòbila', mail.body_html)
+        self.assertNotIn('2100 4816 7122 0001 8353', mail.body_html)
+        self.assertIn('AFA SEPA test company', mail.body_html)
+        self.assertIn('ES52', mail.body_html)
         self.assertEqual(self.invoice.afa_membership_id.returned_dues_invoice_id, self.invoice)
         self.assertFalse(self.family.is_member)
         with self.assertRaises(UserError):

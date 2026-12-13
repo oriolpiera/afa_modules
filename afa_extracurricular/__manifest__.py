@@ -4,7 +4,7 @@
     'version': '19.0.3.1.0',
     'summary': 'Extracurricular groups, schedules and student enrollments',
     'category': 'Services',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'depends': ['afa_service_subscription', 'afa_school_course'],
     'data': [
         'security/ir.model.access.csv',

@@ -24,16 +24,11 @@ preparar-les:
 ./tools/fetch-oca-deps.sh
 ```
 
-El script equival a executar manualment:
-
-```sh
-git clone --branch 19.0 https://github.com/OCA/account-reconcile.git .oca-account-reconcile
-git -C .oca-account-reconcile checkout 8fc48a4beff3203241c0f61c4d3bc15631f75a4d
-git clone --branch 19.0 https://github.com/OCA/bank-payment.git .oca-bank-payment
-git -C .oca-bank-payment checkout fdd5d4040b235a4c688b2aec30611d57dd246b64
-git clone --branch 19.0 https://github.com/OCA/account-payment.git .oca-account-payment
-git -C .oca-account-payment checkout 376d01852a9c4b689683e697abc1488432459590
-```
+Les revisions exactes d'aquestes còpies OCA són a [`deps.lock`](deps.lock): n'és
+l'única font de veritat, compartida per `tools/fetch-oca-deps.sh`, la CI
+(`odoo-tests.yml` i `preview.yml`), aquest document i el manual de producció. El
+script clona cada repositori a la branca `19.0` i el deixa al commit fixat; amb
+`--all` hi afegeix també els grups que només calen a producció.
 
 Les còpies OCA estan ignorades per Git; la CI descarrega les mateixes
 revisions. Per a muntatges de producció calen repositoris addicionals que es

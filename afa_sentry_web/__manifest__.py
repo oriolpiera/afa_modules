@@ -5,7 +5,7 @@
     'category': 'Tools',
     'author': 'Oriol Piera',
     'website': 'https://github.com/oriolpiera/afa_modules',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'depends': ['web'],
     'data': [
         'views/sentry_web_templates.xml',

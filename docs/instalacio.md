@@ -34,13 +34,32 @@ una persona responsable tècnic.
   amb `-i` quan es vol el format de rebut als PDF.
 - **Web i botiga** (opcional): `afa_website` (plantilla de l'Escola La Bòbila
   que cal personalitzar), `afa_apparel_shop`, `afa_voting`.
-- **Dependències OCA 19.0 amb revisions fixades**: `bank-payment`,
-  `account-payment`, `account-reconcile`, `bank-statement-import`,
-  `l10n-spain`, `web`, `mis-builder`, `server-tools` (per al mòdul `sentry`) i,
-  si es vol WhatsApp, el `whatsapp_mail_messaging` propietari de Cybrosys.
+- **Dependències externes amb revisions fixades**: les revisions exactes (branca
+  i commit) de cada còpia OCA (`bank-payment`, `account-payment`,
+  `account-reconcile`, `bank-statement-import`, `l10n-spain`, `web`,
+  `mis-builder` i `server-tools`, aquest darrer per al mòdul `sentry`) són a
+  [`deps.lock`](../deps.lock): n'és l'única font de veritat, compartida per
+  `tools/fetch-oca-deps.sh`, la CI i aquest manual. La integració de
+  WhatsApp (`whatsapp_mail_messaging` de Cybrosys) és **propietària i opcional**:
+  no es distribueix ni es baixa sola; sense aquest xec no instal·leu
+  `afa_whatsapp`.
 - **Reporting opcional**: `mis_builder` + `l10n_es_mis_report` per a comptes
   anuals, i `ops/bank_sync` per importar extractes (CFGS/N43) en mode
   només-lectura amb aplicacions cauteloses.
+
+## Quina versió instal·lar
+
+- **Llicència**: tots els mòduls són **AGPL-3.0** (vegeu `LICENSE` i
+  `__manifest__.py`).
+- **Fixeu una versió**: desplegueu sempre un *tag* de les
+  [releases](../../releases), no `main` a l'atzar. El *checkout* del tag i les
+  revisions d'`deps.lock` junts defineixen exactament què s'instal·la, de manera
+  que dues instal·lacions del mateix *tag* queden idèntiques.
+- **Actualitzar**: baixeu el nou *tag*, ajuntiu les còpies OCA noves si
+  `deps.lock` ha canviat, i apliqueu `-u <addons>` seguint el flux de
+  [`deploy/production/README.md`](../deploy/production/README.md) (primer una
+  còpia de seguretat verificada). La diferència entre `--init` (instal·lació
+  nova) i `-u` (actualització) també hi és documentada.
 
 ## Passos resum (detall a deploy/production)
 

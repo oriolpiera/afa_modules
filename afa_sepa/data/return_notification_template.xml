@@ -50,9 +50,9 @@
                     </strong>
                     s'inclourà com a línia separada en un proper rebut d'Acollida o d'extraescolars.
 	    	</p>
-		<p>Siusplau, feu un ingrés per valor de <strong><t t-out="object.total_returned_amount"/></strong> al compte de l'AFA (ES81 2100 4816 7122 0001 8353).</p>
+		<p t-if="object.creditor_iban">Siusplau, feu un ingrés per valor de <strong><t t-out="object.total_returned_amount"/></strong> al compte de l'AFA (<t t-out="object.creditor_iban"/>).</p>
                 <p>Si necessiteu aclariments, poseu-vos en contacte amb l'AFA.</p>
-                <p>AFA Escola La Bòbila</p>
+                <p t-out="object.creditor_name or ''"/>
             </div>
         </field>
     </record>
