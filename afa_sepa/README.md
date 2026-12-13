@@ -62,7 +62,14 @@ each flow holds:
 
 Anything else about the intake stays with the flow that collected it: whether a
 repeat is skipped, reported per row, or refused, and which fields a person's contact
-record ends up with.
+record ends up with. An intake may only set plain contact columns — relational values
+are refused, because the guardian lookup needs elevated rights that a bank-account or
+category command would inherit.
+
+The entry points are `@api.private`. Odoo exposes every *public* model method over
+RPC without checking access rights, and access to `afa.family` is restricted by
+`ir.model.access` alone: marking the seam private is what keeps a portal user from
+provisioning families. It is an addon-to-addon interface, not a browser one.
 
 ## Families with multiple payer IBANs
 

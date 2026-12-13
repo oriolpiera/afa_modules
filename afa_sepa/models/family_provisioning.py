@@ -14,13 +14,20 @@ Policy that belongs to this module:
 
 * the ordering above, and the fact that one call provisions one family atomically;
 * the advisory locks that serialise concurrent intake of the same family name or guardian ID;
-* the SEPA mandate shape (Core, recurrent) and the state it is created with.
+* the SEPA mandate shape (Core, recurrent) and the state it is created with;
+* the fields an intake may put on a contact.
 
 Policy that stays with the caller:
 
 * whether an intake is rejected, skipped, or reported per row (the load assistant skips family
   names that already exist, the web form creates the family even when the name is repeated);
 * how the intake data was collected and validated.
+
+The entry points are marked ``@api.private`` on purpose. Odoo serves every *public* model method
+over RPC without checking access rights (``odoo.service.model.get_public_method``), and access to
+``afa.family`` is limited to family managers by ``ir.model.access`` alone: a public provisioning
+method would therefore be callable by any authenticated user, including a portal one, with
+arguments of their own choosing. This seam is for addons to call, not for a browser.
 """
 
 import re
@@ -57,6 +64,7 @@ def normalize_iban(value):
 class AfaFamily(models.Model):
     _inherit = 'afa.family'
 
+    @api.private
     @api.model
     def afa_lock_family_name(self, name):
         """Hold one family name until the transaction ends, so concurrent intake queues.
@@ -70,6 +78,7 @@ class AfaFamily(models.Model):
             'SELECT pg_advisory_xact_lock(hashtext(%s))', ['afa.family|' + (name or '')]
         )
 
+    @api.private
     @api.model
     def afa_existing_family(self, name):
         """Return the family already provisioned under ``name``, archived included.
@@ -79,6 +88,7 @@ class AfaFamily(models.Model):
         self.afa_lock_family_name(name)
         return self.with_context(active_test=False).search([('name', '=', name)], limit=1)
 
+    @api.private
     @api.model
     def afa_provision_family(self, intake):
         """Provision one family from an intake spec and return it.
@@ -98,10 +108,10 @@ class AfaFamily(models.Model):
             }
 
         A *person* is a dict with ``name``, optional ``role`` (``guardian`` or ``student``; the
-        payer is always a guardian), optional ``iban`` and ``bank_holder_name``, plus any
-        ``res.partner`` field such as ``email``, ``phone``, ``street``, ``vat``,
-        ``afa_course_id`` or a birthdate field added by another addon. Falsy values are
-        dropped, so a caller does not have to clean its own rows.
+        payer is always a guardian), optional ``iban`` and ``bank_holder_name``, plus any plain
+        ``res.partner`` column such as ``email``, ``phone``, ``street``, ``vat``,
+        ``afa_course_id`` or a birthdate field added by another addon. Falsy values are dropped,
+        so a caller does not have to clean its own rows; relational values are rejected.
 
         A guardian that carries a ``vat`` reuses the unassigned contact holding that ID instead
         of creating a duplicate. Anyone with an ``iban`` gets a bank account, reusing the one
@@ -250,7 +260,21 @@ class AfaFamily(models.Model):
             )
         )
 
-    @staticmethod
-    def _partner_values(spec):
-        """Keep the intake entries that are plain contact fields, and drop the empty ones."""
-        return {key: value for key, value in spec.items() if key not in _INTAKE_KEYS and value}
+    def _partner_values(self, spec):
+        """Keep the intake entries that are plain contact fields, and drop the empty ones.
+
+        Unknown names and relational collections are refused rather than ignored: an intake
+        describes the person standing in front of it, and a one2many or many2many value would be
+        a command rewriting records the contact merely points at, under the elevated rights the
+        guardian lookup needs.
+        """
+        columns = self.env['res.partner']._fields
+        values = {}
+        for key, value in spec.items():
+            if key in _INTAKE_KEYS or not value:
+                continue
+            field = columns.get(key)
+            if field is None or field.type in ('one2many', 'many2many', 'reference'):
+                raise UserError(_('Family intake cannot set the contact field "%s".') % key)
+            values[key] = value
+        return values
