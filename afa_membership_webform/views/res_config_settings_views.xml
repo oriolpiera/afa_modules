@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_res_config_settings_afa_webform" model="ir.ui.view">
+        <field name="name">res.config.settings.afa.webform</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='afa']" position="inside">
+                <block title="Membership Web Form">
+                    <setting
+                        string="Mandate terms version"
+                        company_dependent="1"
+                        help="Version label stamped on each mandate consent recorded through the web form. Bump it when the legal texts change."
+                    >
+                        <field name="afa_mandate_terms_version" placeholder="2026-11"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

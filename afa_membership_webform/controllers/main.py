@@ -5,7 +5,6 @@ from odoo import _, fields, http
 from odoo.http import request
 
 from ..models.membership_application import (
-    MANDATE_TERMS_VERSION,
     _normalize_guardian_id,
     _valid_guardian_id,
 )
@@ -72,7 +71,9 @@ class AfaMembershipWebformController(http.Controller):
             'iban': submitted_values['iban'] if mandate_accepted else False,
             'mandate_accepted': mandate_accepted,
             'mandate_accepted_at': (fields.Datetime.now() if mandate_accepted else False),
-            'mandate_terms_version': (MANDATE_TERMS_VERSION if mandate_accepted else False),
+            'mandate_terms_version': (
+                request.website.company_id.afa_mandate_terms_version if mandate_accepted else False
+            ),
             'student_ids': [
                 (
                     0,

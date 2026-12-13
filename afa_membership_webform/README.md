@@ -13,6 +13,8 @@ recurrent SEPA Core mandate. The mandate can cover membership dues and any
 contracted Acollida or extracurricular services. A manager must validate the
 mandate after confirming the bank accepts the electronic authorization process.
 The application records the explicit authorization timestamp and terms version.
+The stamped version label is configured per company under **Settings → AFA**
+(Membership Web Form); bump it whenever the mandate texts change.
 Rejected submissions create no family or contact records.
 
 Configure the school's course ladder in **AFA → School → School
