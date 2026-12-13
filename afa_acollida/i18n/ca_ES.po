@@ -160,6 +160,11 @@ msgid "Filename"
 msgstr "Nom del fitxer"
 
 #. module: afa_acollida
+#: model_terms:ir.ui.view,arch_db:afa_acollida.view_afa_acollida_config_form
+msgid "Fixed-Fee Tariffs"
+msgstr "Tarifes de quota fixa"
+
+#. module: afa_acollida
 #: model_terms:ir.ui.view,arch_db:afa_acollida.view_afa_acollida_billing_form
 msgid "Generate Draft Invoices"
 msgstr "Genera les factures esborrany"
@@ -384,6 +389,16 @@ msgstr "Nom de l'alumne/a"
 #: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_import_line__tranche
 msgid "Tranche"
 msgstr "Tram"
+
+#. module: afa_acollida
+#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche1_price
+msgid "Tranche 1 Base Price"
+msgstr "Preu base del Tram 1"
+
+#. module: afa_acollida
+#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche2_price
+msgid "Tranche 2 Base Price"
+msgstr "Preu base del Tram 2"
 
 #. module: afa_acollida
 #: model_terms:ir.ui.view,arch_db:afa_acollida.view_afa_acollida_import_wizard_form
