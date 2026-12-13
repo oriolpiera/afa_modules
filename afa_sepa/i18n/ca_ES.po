@@ -12,6 +12,54 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: afa_sepa
+#: model_terms:ir.ui.view,arch_db:afa_sepa.view_afa_sepa_return_fee_form
+msgid "Cancel Fee"
+msgstr "Cancel·la el recàrrec"
+
+
+
+
+
+
+#. module: afa_sepa
+#: model_terms:ir.ui.view,arch_db:afa_sepa.view_res_config_settings_afa_sepa
+msgid "Return fee"
+msgstr "Recàrrec de devolució"
+
+#. module: afa_sepa
+#: model_terms:ir.ui.view,arch_db:afa_sepa.view_res_config_settings_afa_sepa
+msgid "Return fee account"
+msgstr "Compte del recàrrec de devolució"
+
+
+#. module: afa_sepa
+#: model_terms:ir.ui.view,arch_db:afa_sepa.view_res_config_settings_afa_sepa
+msgid "Returned Direct Debits"
+msgstr "Domiciliacions retornades"
+
+#. module: afa_sepa
+#: model_terms:ir.ui.view,arch_db:afa_sepa.view_afa_sepa_return_fee_list
+msgid "Returned Invoice"
+msgstr "Factura retornada"
+
+#. module: afa_sepa
+#: model_terms:ir.ui.view,arch_db:afa_sepa.view_afa_sepa_family_mandate_rules
+msgid "SEPA Mandates"
+msgstr "Mandats SEPA"
+
+#. module: afa_sepa
+#: model:ir.ui.menu,name:afa_sepa.menu_afa_sepa_return_fee
+#: model:ir.actions.act_window,name:afa_sepa.action_afa_sepa_return_fee
+msgid "SEPA Return Fees"
+msgstr "Recàrrecs de devolució SEPA"
+
+#. module: afa_sepa
+#: model_terms:ir.ui.view,arch_db:afa_sepa.view_afa_sepa_return_fee_form
+msgid "Set Pending Again"
+msgstr "Torna a marcar com a pendent"
+
+
+#. module: afa_sepa
 #: model_terms:ir.ui.view,arch_db:afa_sepa.view_afa_sepa_family_form
 #: model_terms:ir.ui.view,arch_db:afa_sepa.view_afa_sepa_invoice_form
 msgid "AFA Debits"
@@ -37,10 +85,6 @@ msgstr "Comprova si és apte"
 msgid "Close"
 msgstr "Tanca"
 
-#. module: afa_sepa
-#: model:ir.model.fields,field_description:afa_sepa.field_afa_sepa_wizard__company_id
-msgid "Company"
-msgstr "Empresa"
 
 #. module: afa_sepa
 #: model_terms:ir.ui.view,arch_db:afa_sepa.view_afa_sepa_wizard_form
@@ -154,3 +198,66 @@ msgstr "Registra la devolució"
 #: model:ir.model.fields,field_description:afa_sepa.field_afa_sepa_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "Assistent"
+
+#. module: afa_sepa
+#: model:ir.model.fields,field_description:afa_sepa.field_afa_sepa_return_fee__family_id
+msgid "Family"
+msgstr "Família"
+
+#. module: afa_sepa
+#: model:ir.model.fields,field_description:afa_sepa.field_afa_sepa_return_fee__partner_id
+msgid "Payer"
+msgstr "Pagador/a"
+
+#. module: afa_sepa
+#: model:ir.model.fields,field_description:afa_sepa.field_afa_sepa_return_fee__company_id
+msgid "Company"
+msgstr "Empresa"
+
+#. module: afa_sepa
+#: model:ir.model.fields,field_description:afa_sepa.field_afa_sepa_return_fee__currency_id
+msgid "Currency"
+msgstr "Moneda"
+
+#. module: afa_sepa
+#: model:ir.model.fields,field_description:afa_sepa.field_afa_sepa_return_fee__returned_date
+msgid "Returned Date"
+msgstr "Data de retorn"
+
+#. module: afa_sepa
+#: model:ir.model.fields,field_description:afa_sepa.field_afa_sepa_return_fee__amount
+msgid "Amount"
+msgstr "Import"
+
+#. module: afa_sepa
+#: model:ir.model.fields,field_description:afa_sepa.field_afa_sepa_return_fee__invoice_line_id
+msgid "Fee Invoice Line"
+msgstr "Línia de factura del recàrrec"
+
+#. module: afa_sepa
+#: model:ir.model.fields,field_description:afa_sepa.field_afa_sepa_return_fee__state
+msgid "Status"
+msgstr "Estat"
+
+#. module: afa_sepa
+#: model:ir.model.fields,field_description:afa_sepa.field_afa_sepa_return_fee__cancel_date
+msgid "Cancellation Date"
+msgstr "Data de cancel·lació"
+
+#. module: afa_sepa
+#: model:ir.model.fields.selection,name:afa_sepa.selection__afa_sepa_return_fee__state__pending
+#: model_terms:ir.ui.view,arch_db:afa_sepa.view_afa_sepa_return_fee_search
+msgid "Pending"
+msgstr "Pendent"
+
+#. module: afa_sepa
+#: model:ir.model.fields.selection,name:afa_sepa.selection__afa_sepa_return_fee__state__invoiced
+#: model_terms:ir.ui.view,arch_db:afa_sepa.view_afa_sepa_return_fee_search
+msgid "Invoiced"
+msgstr "Facturat"
+
+#. module: afa_sepa
+#: model:ir.model.fields.selection,name:afa_sepa.selection__afa_sepa_return_fee__state__cancelled
+#: model_terms:ir.ui.view,arch_db:afa_sepa.view_afa_sepa_return_fee_search
+msgid "Cancelled"
+msgstr "Cancel·lat"

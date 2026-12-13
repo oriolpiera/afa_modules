@@ -13,6 +13,11 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: afa_voting
+#: model_terms:ir.ui.view,arch_db:afa_voting.view_afa_voting_form
+msgid "Active"
+msgstr "Actiu"
+
+#. module: afa_voting
 #: model:mail.template,body_html:afa_voting.mail_template_voting_invitation
 msgid ""
 "<div style=\"margin: 0; padding: 0;\">\n"

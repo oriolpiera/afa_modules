@@ -17,14 +17,27 @@ class AfaSepaReturnFee(models.Model):
         store=True,
         readonly=True,
     )
-    family_id = fields.Many2one('afa.family', required=True, ondelete='restrict', index=True)
-    partner_id = fields.Many2one('res.partner', required=True, ondelete='restrict', index=True)
-    company_id = fields.Many2one('res.company', required=True, ondelete='restrict', index=True)
-    currency_id = fields.Many2one('res.currency', required=True)
-    returned_date = fields.Date(required=True, default=fields.Date.context_today, index=True)
-    amount = fields.Monetary(required=True, currency_field='currency_id')
+    family_id = fields.Many2one(
+        'afa.family', required=True, ondelete='restrict', index=True, string='Family'
+    )
+    partner_id = fields.Many2one(
+        'res.partner', required=True, ondelete='restrict', index=True, string='Payer'
+    )
+    company_id = fields.Many2one(
+        'res.company', required=True, ondelete='restrict', index=True, string='Company'
+    )
+    currency_id = fields.Many2one('res.currency', required=True, string='Currency')
+    returned_date = fields.Date(
+        required=True, default=fields.Date.context_today, index=True, string='Returned Date'
+    )
+    amount = fields.Monetary(required=True, currency_field='currency_id', string='Amount')
     invoice_line_id = fields.Many2one(
-        'account.move.line', ondelete='set null', readonly=True, copy=False, tracking=True
+        'account.move.line',
+        ondelete='set null',
+        readonly=True,
+        copy=False,
+        tracking=True,
+        string='Fee Invoice Line',
     )
     state = fields.Selection(
         [('pending', 'Pending'), ('invoiced', 'Invoiced'), ('cancelled', 'Cancelled')],
@@ -32,8 +45,9 @@ class AfaSepaReturnFee(models.Model):
         store=True,
         index=True,
         tracking=True,
+        string='Status',
     )
-    cancel_date = fields.Date(readonly=True, copy=False, tracking=True)
+    cancel_date = fields.Date(readonly=True, copy=False, tracking=True, string='Cancellation Date')
 
     def init(self):
         self.env.cr.execute(
