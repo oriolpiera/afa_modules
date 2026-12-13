@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import { u, repo } from '../links';
+---
+
+<Base
+  title="El projecte · Gestió AFA"
+  description="Programari lliure AGPL-3.0 per a AFA, nascut de l'experiència real de gestionar una associació de famílies sobre Odoo Community."
+>
+  <div class="page-intro">
+    <div class="wrap">
+      <span class="eyebrow">Sobre el projecte</span>
+      <h2>Una eina lliure, construïda des de l'experiència real</h2>
+      <p class="lede">
+        Això no és un producte fet per vendre a les AFA: és el programari amb
+        què una AFA concreta —l'Escola La Bòbila— es gestiona cada dia,
+        publicat perquè qualsevol associació el pugui fer servir, adaptar i
+        millorar.
+      </p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="grid">
+        <div class="card">
+          <h3>Programari lliure</h3>
+          <p>
+            Els vint mòduls es publiquen amb llicència AGPL-3.0. El podeu
+            llegir, modificar i compartir, i les millores tornen a la comunitat.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Sobre Odoo Community</h3>
+          <p>
+            Tot són complements d'Odoo 19 Community, la versió lliure d'un ERP
+            madur i mantenit per una gran comunitat internacional.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Provat amb dades reals</h3>
+          <p>
+            No és un prototip: cada factura, cada remesa SEPA i cada votació
+            dels últims anys s'han fet amb aquest sistema a la Bòbila.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Documentat per adaptar</h3>
+          <p>
+            Cada mòdul documenta el seu abast, i quatre guies de procés
+            expliquen el cicle complet d'un curs escolar pas a pas.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tinted">
+    <div class="wrap">
+      <div class="two-col">
+        <div>
+          <h2>Què necessiteu per fer-ho vostre</h2>
+          <ul class="checklist">
+            <li>Un servidor o allotjament propi amb Odoo 19 Community i PostgreSQL.</li>
+            <li>Una persona amb coneixements tècnics per instal·lar-lo i mantenir-lo.</li>
+            <li>Voluntat d'adaptar els mòduls a la realitat de la vostra AFA.</li>
+          </ul>
+          <p>
+            La <a href={repo('blob/main/docs/instalacio.md')}>guia d'instal·lació</a>{" "}
+            detalla la infraestructura, l'HTTPS, el correu, les còpies de
+            seguretat i les actualitzacions.
+          </p>
+        </div>
+        <div>
+          <h2>El que no és</h2>
+          <ul class="checklist cross">
+            <li>No és un servei gestionat: ningú fa de suport ni d'hosting per vostra part.</li>
+            <li>No s'instal·la i oblida: un ERP demana atenció continuada.</li>
+            <li>No cobreix tota la vida de l'escola: cobreix la vida de l'associació.</li>
+          </ul>
+          <div class="callout honest">
+            <p>
+              Si la vostra AFA busca una solució immediata sense ningú que se
+             'n faci càrrec, aquest no és el camí. Si teniu —o podeu
+              trobar— qui el mantingui, és un programa fet per gent que ha
+              viscut exactament el mateix que vosaltres.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Comunitat</span>
+        <h2>Adoptar, adaptar, contribuir</h2>
+        <p>
+          L'objectiu no és només que més AFA facin servir el programari: és que
+          el puguin fer créixer. Si ho adapteu a la vostra associació, expliqueu
+          on s'encalla la documentació: és la millor contribució possible ara
+          mateix.
+        </p>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={repo('')}>Repositori a GitHub</a>
+        <a class="btn btn-ghost" href={repo('blob/main/CONTRIBUTING.md')}>Com contribuir</a>
+        <a class="btn btn-ghost" href={u('/provar/')}>Provar la demo</a>
+      </div>
+    </div>
+  </section>
+</Base>

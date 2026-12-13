@@ -1,0 +1,566 @@
+/* Gestió AFA — product site styles. No framework, no client JS. */
+
+:root {
+  --ink: #14262a;
+  --ink-soft: #4b6165;
+  --paper: #fbfaf6;
+  --surface: #ffffff;
+  --line: #dfe6e2;
+  --brand: #0f5e5b;
+  --brand-deep: #0a3f3d;
+  --brand-tint: #e7f0ee;
+  --accent: #d97b29;
+  --accent-soft: #fbeedd;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(20 38 42 / 0.06), 0 8px 24px rgb(20 38 42 / 0.06);
+  --content: 68rem;
+  --measure: 42rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.5em;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+}
+
+h2 {
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1.175rem;
+  font-weight: 650;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  background: var(--surface);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+}
+
+.wrap {
+  max-width: var(--content);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.measure {
+  max-width: var(--measure);
+}
+
+/* ---------- header ---------- */
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-block: 0.75rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand-mark {
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.55rem;
+  border-radius: 8px;
+}
+
+.brand-name {
+  font-size: 1.05rem;
+}
+
+.nav {
+  display: flex;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.nav a {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-weight: 550;
+  font-size: 0.95rem;
+}
+
+.nav a:hover {
+  color: var(--brand);
+  background: var(--brand-tint);
+  text-decoration: none;
+}
+
+.nav a.active {
+  color: var(--brand-deep);
+  background: var(--brand-tint);
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  background:
+    radial-gradient(60rem 24rem at 85% -10%, var(--brand-tint), transparent 70%),
+    var(--paper);
+  padding-block: 4.5rem 3.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+  background: var(--brand-tint);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  margin-bottom: 1.25rem;
+}
+
+.hero h1 {
+  max-width: 22ch;
+}
+
+.hero .lede {
+  max-width: 46ch;
+  font-size: 1.2rem;
+  color: var(--ink-soft);
+}
+
+.cta-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+}
+
+.btn {
+  display: inline-block;
+  font-weight: 650;
+  padding: 0.7rem 1.3rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--brand-deep);
+}
+
+.btn-ghost {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.btn-ghost:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+/* ---------- sections ---------- */
+
+section {
+  padding-block: 3.25rem;
+}
+
+section.tinted {
+  background: var(--surface);
+  border-block: 1px solid var(--line);
+}
+
+.section-head {
+  max-width: 46ch;
+  margin-bottom: 2rem;
+}
+
+.section-head .kicker {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.card h3 {
+  margin-bottom: 0.35em;
+}
+
+.card p {
+  color: var(--ink-soft);
+  font-size: 0.975rem;
+  margin-bottom: 0;
+}
+
+.card .icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 10px;
+  background: var(--brand-tint);
+  color: var(--brand-deep);
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.chips li a,
+.chips li span {
+  display: inline-block;
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+  font-size: 0.78rem;
+  background: var(--brand-tint);
+  color: var(--brand-deep);
+  border-radius: 6px;
+  padding: 0.15rem 0.5rem;
+}
+
+.chips li a:hover {
+  background: var(--brand);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* ---------- feature blocks ---------- */
+
+.feature {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  padding-block: 2.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.feature:first-of-type {
+  border-top: 0;
+  padding-top: 0.5rem;
+}
+
+.feature h2 {
+  font-size: 1.45rem;
+}
+
+.feature .body {
+  color: var(--ink-soft);
+}
+
+.feature .body ul {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.feature .body li {
+  margin-bottom: 0.35em;
+}
+
+@media (max-width: 48rem) {
+  .feature {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+}
+
+/* ---------- process steps ---------- */
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.steps li {
+  counter-increment: step;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  position: relative;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+}
+
+.steps h3 {
+  font-size: 1.075rem;
+}
+
+.steps p {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- callouts ---------- */
+
+.callout {
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-block: 1.5rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.callout.honest {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.callout.note {
+  border-left: 4px solid var(--brand);
+  background: var(--brand-tint);
+}
+
+.callout p:last-child {
+  margin-bottom: 0;
+}
+
+pre {
+  background: var(--brand-deep);
+  color: #e6f2f0;
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+code {
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+  font-size: 0.9em;
+}
+
+p code,
+li code,
+td code {
+  background: var(--brand-tint);
+  color: var(--brand-deep);
+  border-radius: 6px;
+  padding: 0.1rem 0.4rem;
+}
+
+/* ---------- tables ---------- */
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+th {
+  color: var(--ink-soft);
+  font-weight: 650;
+}
+
+/* ---------- page intro ---------- */
+
+.page-intro {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding-block: 3rem;
+}
+
+.page-intro .lede {
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+  max-width: 46ch;
+}
+
+/* ---------- footer ---------- */
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  padding-block: 2rem;
+  margin-top: 3rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.site-footer p {
+  margin-bottom: 0.5em;
+  max-width: 60ch;
+}
+
+.footer-links a {
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- misc ---------- */
+
+.two-col {
+  display: grid;
+  gap: 1.25rem 2.5rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 48rem) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.checklist {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+
+.checklist li {
+  padding-left: 1.75rem;
+  position: relative;
+  margin-bottom: 0.6rem;
+}
+
+.checklist li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--brand);
+  font-weight: 800;
+}
+
+.checklist.cross li::before {
+  content: '—';
+  color: var(--accent);
+}

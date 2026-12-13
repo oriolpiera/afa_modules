@@ -1,0 +1,170 @@
+---
+import Base from '../layouts/Base.astro';
+import { u, repo } from '../links';
+
+interface Area {
+  icon: string;
+  title: string;
+  intro: string;
+  points: string[];
+  // doc: path inside the repo for the module's README; defaults to README.md.
+  modules: { name: string; what: string; doc?: string }[];
+}
+
+const areas: Area[] = [
+  {
+    icon: '👨‍👩‍👧',
+    title: 'Famílies, tutors i socis',
+    intro:
+      'El cor del sistema: un fitxer per família amb els tutors i els alumnes, i un tutor de referència per a la facturació.',
+    points: [
+      'Quotes anuals per família amb suplement per fill addicional.',
+      'Estatus de sòcia que afecta automàticament tots els preus.',
+      'Escala de cursos escolars amb promoció i graduació anual en bloc.',
+      'Alta inicial de famílies per CSV o Excel, incloent-hi IBAN i mandats SEPA.',
+    ],
+    modules: [
+      { name: 'afa_family', what: 'Famílies, tutors i alumnes' },
+      { name: 'afa_membership', what: 'Quotes anuals i socis' },
+      { name: 'afa_member_pricing', what: 'Tarifes de sòcia' },
+      { name: 'afa_school_course', what: 'Cursos escolars' },
+      { name: 'afa_family_import', what: 'Importació inicial' },
+    ],
+  },
+  {
+    icon: '🎨',
+    title: 'Acollida i activitats extraescolars',
+    intro:
+      'Les inscripcions dels alumnes als serveis de l\'associació, amb els seus horaris, grups i preus.',
+    points: [
+      'Serveis mensuals amb finestres d\'alta i baixa controlades.',
+      'Acollida amb importació del full de quotes fixes i factures per família.',
+      'Activitats amb grups, horaris setmanals, descomptes per sessions cancel·lades i beques.',
+      'Factura mensual agrupada per família: una sola línia per llar, no dotze.',
+    ],
+    modules: [
+      { name: 'afa_service_subscription', what: 'Serveis mensuals' },
+      { name: 'afa_acollida', what: 'Acollida' },
+      { name: 'afa_extracurricular', what: 'Extraescolars' },
+      { name: 'afa_school_calendar', what: 'Calendari i trimestres' },
+    ],
+  },
+  {
+    icon: '🏦',
+    title: 'Gestió econòmica i cobraments',
+    intro:
+      'De la factura al banc, i del banc de tornada al llibre, sense doble feina ni fulls de control paral·lels.',
+    points: [
+      'Remeses de dèbit directe SEPA Core (pain.008) i importació de devolucions.',
+      'Recàrrec de devolució afegit automàticament a la factura següent.',
+      'Factures presentades com a rebut amb instruccions de pagament.',
+      'Conciliació bancària que reconeix cada pagador com el tutor de pagament de la família.',
+    ],
+    modules: [
+      { name: 'afa_sepa', what: 'Remeses SEPA' },
+      { name: 'afa_sepa_return_fee', what: 'Recàrrecs de devolució' },
+      { name: 'afa_invoice_receipt', what: 'Rebuts de factura' },
+      { name: 'afa_account_reconcile', what: 'Conciliació bancària' },
+    ],
+  },
+  {
+    icon: '🗳️',
+    title: 'Participació i comunicació',
+    intro:
+      'Eines perquè la junta pugui prendre decisions amb les famílies i comunicar-se sense eines externes.',
+    points: [
+      'Votacions amb enllaços privats per família i resultats agregats.',
+      'Formulari web d\'alta de sòcia amb revisió prèvia de la junta.',
+      'Lloc web de l\'associació com a plantilla adaptable.',
+      'Plantilles de WhatsApp configurables per comunicar-se amb les famílies.',
+    ],
+    modules: [
+      { name: 'afa_voting', what: 'Votacions' },
+      { name: 'afa_membership_webform', what: 'Alta web de sòcia' },
+      { name: 'afa_website', what: 'Lloc web de l\'AFA' },
+      { name: 'afa_whatsapp', what: 'Plantilles de WhatsApp' },
+    ],
+  },
+  {
+    icon: '👕',
+    title: 'Botiga de roba',
+    intro:
+      'Una botiga web senzilla per vendre samarretes i jaquetes de l\'escola sense fulls de comanda.',
+    points: [
+      'Pagament per transferència bancària.',
+      'Reserva d\'estoc durant set dies.',
+      'Recollida a l\'escola, sense gestions addicionals.',
+      'Preus de sòcia i no sòcia aplicats automàticament.',
+    ],
+    modules: [{ name: 'afa_apparel_shop', what: 'Botiga de roba' }],
+  },
+  {
+    icon: '🛠️',
+    title: 'Operació i complements',
+    intro:
+      'Complements que cada AFA valora segons el seu context; cap és imprescindible per començar.',
+    points: [
+      'Kiosc de fitxatge de presència com a PWA instal·lable.',
+      'Monitoratge d\'errors del navegador amb Sentry.',
+    ],
+    modules: [
+      { name: 'afa_attendance_kiosk_pwa', what: 'Kiosc de presència', doc: 'blob/main/afa_attendance_kiosk_pwa/README.rst' },
+      { name: 'afa_sentry_web', what: 'Errors a Sentry' },
+    ],
+  },
+];
+---
+
+<Base
+  title="Funcionalitats · Gestió AFA"
+  description="Sis àrees funcionals per gestionar una AFA: famílies i socis, activitats, cobraments SEPA, participació, botiga i operació."
+>
+  <div class="page-intro">
+    <div class="wrap">
+      <span class="eyebrow">Funcionalitats</span>
+      <h2>Vint mòduls, sis àrees de feina real</h2>
+      <p class="lede">
+        Cada àrea agrupa els mòduls que resolen una tasca concreta de la vida
+        d'una AFA. Tots són programari lliure i funcionen en producció des de
+        fa anys a l'Escola La Bòbila.
+      </p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      {areas.map((area) => (
+        <article class="feature">
+          <div>
+            <h2>{area.icon} {area.title}</h2>
+            <p class="body">{area.intro}</p>
+            <ul class="chips">
+              {area.modules.map((m) => (
+                <li>
+                  <a href={repo(m.doc ?? `blob/main/${m.name}/README.md`)} title={m.what}>{m.name}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="body">
+            <ul>
+              {area.points.map((p) => <li>{p}</li>)}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="tinted">
+    <div class="wrap">
+      <div class="callout note">
+        <p>
+          <strong>Aviat:</strong> captures reals de cada àrea obtingudes de la
+          instància de demostració amb dades fictícies. Mentrestant, pots veure-ho
+          amb les teves pròpies mans: <a href={u('/provar/')}>prova la demo</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
