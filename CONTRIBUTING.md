@@ -127,9 +127,10 @@ altres dades reals.
   taula editorial en català; compareu-la amb l'inventari quan afegiu o canvieu
   un mòdul perquè les dependències no es desviïn.
 - `python3 tools/check_rpc_surface.py` — llista els mètodes de model que Odoo exposa per
-  RPC sense cap comprovació de permisos (`--json` per a sortida estructurada; surt amb codi
-  distint de zero si troba fuites). La regla que aplica és a la secció següent i a
-  [AGENTS.md](AGENTS.md).
+  RPC sense cap comprovació de permisos. `--json` dona una sortida estructurada i `--quiet`
+  només els comptadors; surt amb codi distint de zero si troba fuites. `--self-test` comprova
+  el propi classifier, per exemple que un comentari no compti mai com a comprovació de permisos.
+  La regla és a la secció següent i a [AGENTS.md](AGENTS.md).
 
 ## Mètodes de model i RPC
 

@@ -41,6 +41,7 @@ Rules for new or changed model methods:
 
 ```sh
 python3 tools/check_rpc_surface.py          # exit 1 when a leak is found
+python3 tools/check_rpc_surface.py --self-test  # the classifier itself
 python3 tools/check_rpc_surface.py --json   # machine-readable
 ```
 
