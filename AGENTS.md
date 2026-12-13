@@ -45,8 +45,13 @@ Rules for new or changed model methods:
    views owned by other modules. Add a guard instead.
 4. **`sudo()` inside a public method is the dangerous combination**: the method acts with elevated
    rights on ids the caller picks. If both are present, one of them has to go.
-5. Record-returning methods are not exempt. `self.env['model'].search(...)` under `sudo()` leaks
-   data even when nothing is written.
+5. Record-returning methods are not exempt, but read the mechanism precisely: in Odoo 19 a plain field
+   read by a caller who lacks access raises (`fetch → check_access('read')`), so an unprivileged caller
+   of `afa.family.is_member_on()` gets `AccessError`, not an answer. The exposure is a method that
+   reads or writes through `sudo()` or `cr.execute()` — there the wall is gone, and the caller's ids
+   drive it. That is what makes `sudo()` inside a public method the combination to eliminate (rule 4),
+   and why `@api.private` still matters for methods that should never be reachable at all: it does not
+   depend on a field happening to be restricted today.
 
 ## Verify
 
