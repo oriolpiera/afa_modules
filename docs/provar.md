@@ -29,7 +29,7 @@ make demo
 2. baixa les còpies OCA amb les revisions fixades amb
    [`tools/fetch-oca-deps.sh`](../tools/fetch-oca-deps.sh), o reutilitza les que ja hi són;
 3. arrenca PostgreSQL i, si no existeix, crea la base de dades `afa_demo` amb els
-   13 addons d'ús diari i les dades fictícies (famílies Cedar i Maple,
+   13 addons d'ús diari i les dades fictícies (famílies Serra i Puig,
    activitat d'escacs, facturació del curs actual);
 4. arrenca l'Odoo i espera que respongui.
 
@@ -72,8 +72,8 @@ cd afa_modules
 docker compose -f compose.test.yaml up -d db
 ```
 
-Creeu una base de dades de demostració amb les dades fictícies (famílies Cedar
-i Maple, activitat d'escacs, facturació del curs actual):
+Creeu una base de dades de demostració amb les dades fictícies (famílies Serra
+i Puig, activitat d'escacs, facturació del curs actual):
 
 ```sh
 docker compose -f compose.test.yaml run --rm odoo \

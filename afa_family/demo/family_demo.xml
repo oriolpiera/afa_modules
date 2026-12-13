@@ -1,53 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Each initial guardian starts unassigned; family creation links the payer. -->
-    <record id="demo_cedar_payer" model="res.partner">
-        <field name="name">Cedar Example Guardian One</field>
+    <record id="demo_serra_payer" model="res.partner">
+        <field name="name">Jordi Serra Vidal</field>
 	<field name="afa_family_role">guardian</field>
-	<field name="email">a@a.com</field>
+	<field name="email">jordi.serra@example.com</field>
     </record>
-    <record id="demo_family_cedar" model="afa.family">
-        <field name="name">Cedar Example Family</field>
-        <field name="billing_partner_id" ref="demo_cedar_payer"/>
+    <record id="demo_family_serra" model="afa.family">
+        <field name="name">Família Serra Font</field>
+        <field name="billing_partner_id" ref="demo_serra_payer"/>
     </record>
-    <record id="demo_cedar_guardian" model="res.partner">
-        <field name="name">Cedar Example Guardian Two</field>
+    <record id="demo_serra_guardian" model="res.partner">
+        <field name="name">Marta Font Casals</field>
         <field name="afa_family_role">guardian</field>
-        <field name="afa_family_id" ref="demo_family_cedar"/>
+        <field name="afa_family_id" ref="demo_family_serra"/>
     </record>
-    <record id="demo_cedar_student_1" model="res.partner">
-        <field name="name">Cedar Example Student One</field>
+    <record id="demo_serra_student_1" model="res.partner">
+        <field name="name">Laia Serra Font</field>
         <field name="afa_family_role">student</field>
-        <field name="afa_family_id" ref="demo_family_cedar"/>
+        <field name="afa_family_id" ref="demo_family_serra"/>
     </record>
-    <record id="demo_cedar_student_2" model="res.partner">
-        <field name="name">Cedar Example Student Two</field>
+    <record id="demo_serra_student_2" model="res.partner">
+        <field name="name">Ferran Serra Font</field>
         <field name="afa_family_role">student</field>
-        <field name="afa_family_id" ref="demo_family_cedar"/>
+        <field name="afa_family_id" ref="demo_family_serra"/>
     </record>
 
-    <record id="demo_maple_payer" model="res.partner">
-        <field name="name">Maple Example Guardian One</field>
+    <record id="demo_puig_payer" model="res.partner">
+        <field name="name">Núria Puig Camps</field>
         <field name="afa_family_role">guardian</field>
-	<field name="email">b@b.com</field>
+	<field name="email">nuria.puig@example.com</field>
     </record>
-    <record id="demo_family_maple" model="afa.family">
-        <field name="name">Maple Example Family</field>
-        <field name="billing_partner_id" ref="demo_maple_payer"/>
+    <record id="demo_family_puig" model="afa.family">
+        <field name="name">Família Puig Bosch</field>
+        <field name="billing_partner_id" ref="demo_puig_payer"/>
     </record>
-    <record id="demo_maple_guardian" model="res.partner">
-        <field name="name">Maple Example Guardian Two</field>
+    <record id="demo_puig_guardian" model="res.partner">
+        <field name="name">Pere Bosch Roure</field>
         <field name="afa_family_role">guardian</field>
-        <field name="afa_family_id" ref="demo_family_maple"/>
+        <field name="afa_family_id" ref="demo_family_puig"/>
     </record>
-    <record id="demo_maple_student_1" model="res.partner">
-        <field name="name">Maple Example Student One</field>
+    <record id="demo_puig_student_1" model="res.partner">
+        <field name="name">Emma Bosch Puig</field>
         <field name="afa_family_role">student</field>
-        <field name="afa_family_id" ref="demo_family_maple"/>
+        <field name="afa_family_id" ref="demo_family_puig"/>
     </record>
-    <record id="demo_maple_student_2" model="res.partner">
-        <field name="name">Maple Example Student Two</field>
+    <record id="demo_puig_student_2" model="res.partner">
+        <field name="name">Jan Bosch Puig</field>
         <field name="afa_family_role">student</field>
-        <field name="afa_family_id" ref="demo_family_maple"/>
+        <field name="afa_family_id" ref="demo_family_puig"/>
     </record>
 </odoo>

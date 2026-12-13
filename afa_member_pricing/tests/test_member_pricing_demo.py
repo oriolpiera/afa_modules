@@ -21,9 +21,9 @@ class TestMemberPricingDemo(TransactionCase):
         self.assertFalse(member.selectable or member.code)
         self.assertEqual(member.website_id, nonmember.website_id)
 
-        guardian = self.env.ref('afa_family.demo_cedar_payer')
-        outsider = self.env.ref('afa_family.demo_maple_payer')
-        self.env.ref('afa_family.demo_family_cedar').manual_member = True
+        guardian = self.env.ref('afa_family.demo_serra_payer')
+        outsider = self.env.ref('afa_family.demo_puig_payer')
+        self.env.ref('afa_family.demo_family_serra').manual_member = True
 
         for product, member_price, nonmember_price, sizes in (
             (tracksuit, 30, 35, {'2', '4', '6', '8', '10', '12', 'S', 'M', 'L'}),
@@ -77,7 +77,7 @@ class TestMemberPricingWebsite(HttpCase):
                 self.fail('AFA pricing demo records are required for this test run')
             self.skipTest('AFA pricing demo records were not loaded')
 
-        self.env.ref('afa_family.demo_family_cedar').manual_member = True
+        self.env.ref('afa_family.demo_family_serra').manual_member = True
         login = 'afa-pricing-website-guardian'
         password = 'test-website-guardian'
         self.env['res.users'].create(
@@ -85,7 +85,7 @@ class TestMemberPricingWebsite(HttpCase):
                 'name': 'AFA Demo Guardian',
                 'login': login,
                 'password': password,
-                'partner_id': self.env.ref('afa_family.demo_cedar_payer').id,
+                'partner_id': self.env.ref('afa_family.demo_serra_payer').id,
                 'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])],
             }
         )

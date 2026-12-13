@@ -84,14 +84,14 @@
     </record>
 
     <record id="demo_member_pricelist" model="product.pricelist">
-        <field name="name">AFA Members (Demo)</field>
+        <field name="name">Preu famílies sòcies (Demo)</field>
         <field name="company_id" ref="base.main_company"/>
         <field name="currency_id" ref="base.EUR"/>
         <field name="website_id" ref="website.default_website"/>
         <field name="selectable" eval="False"/>
     </record>
     <record id="demo_nonmember_pricelist" model="product.pricelist">
-        <field name="name">AFA Non-members (Demo)</field>
+        <field name="name">Preu famílies no sòcies (Demo)</field>
         <field name="company_id" ref="base.main_company"/>
         <field name="currency_id" ref="base.EUR"/>
         <field name="website_id" ref="website.default_website"/>

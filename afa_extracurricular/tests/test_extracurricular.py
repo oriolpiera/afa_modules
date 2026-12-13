@@ -982,15 +982,15 @@ class TestExtracurricular(TransactionCase):
 
 class TestExtracurricularDemo(TransactionCase):
     def test_demo_activity_has_a_current_canceled_session_and_enrollment(self):
-        service = self.env.ref('afa_extracurricular.demo_chess_club', raise_if_not_found=False)
+        service = self.env.ref('afa_extracurricular.demo_escacs_club', raise_if_not_found=False)
         if not service:
             if os.environ.get('AFA_EXPECT_DEMO') == '1':
                 self.fail('Extracurricular demo records are required for this test run')
             self.skipTest('Extracurricular demo records were not loaded')
 
-        group = self.env.ref('afa_extracurricular.demo_chess_group')
-        absence = self.env.ref('afa_extracurricular.demo_chess_canceled_session')
-        enrollment = self.env.ref('afa_extracurricular.demo_chess_enrollment')
+        group = self.env.ref('afa_extracurricular.demo_escacs_group')
+        absence = self.env.ref('afa_extracurricular.demo_escacs_canceled_session')
+        enrollment = self.env.ref('afa_extracurricular.demo_escacs_enrollment')
 
         self.assertEqual(group.service_id, service)
         self.assertEqual(absence.group_id, group)
