@@ -1,24 +1,67 @@
 #!/usr/bin/env bash
-# Fetch the pinned OCA 19.0 revisions used by the local test stack and CI.
-# Keep these commits in sync with .github/workflows/odoo-tests.yml.
+# Fetch the pinned external addon dependencies (OCA 19.0 checkouts).
+#
+# Revisions live in deps.lock, the single source of truth shared by this script,
+# the CI workflows (odoo-tests.yml, preview.yml), CONTRIBUTING.md and the
+# production runbook. Change a revision there and nowhere else.
+#
+# Usage:
+#   tools/fetch-oca-deps.sh          # tier "test"  -> what the local stack and CI need
+#   tools/fetch-oca-deps.sh --all     # tiers test + prod -> the full production set
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+LOCKFILE="deps.lock"
+TIERS='["test"]'
+case "${1:-}" in
+  --all) TIERS='["test", "prod"]' ;;
+  -h|--help)
+    sed -n '2,10p' "$0"
+    exit 0
+    ;;
+  "") ;;
+  *)
+    echo "Unknown option: $1 (use --all or --help)" >&2
+    exit 2
+    ;;
+esac
+
+[ -f "$LOCKFILE" ] || {
+  echo "Missing $LOCKFILE" >&2
+  exit 1
+}
+
 fetch() {
-  local repo="$1" dir="$2" commit="$3"
+  local repo="$1" dir="$2" branch="$3" commit="$4"
   if [ ! -d "$dir/.git" ]; then
-    echo "Cloning OCA/$repo (19.0) into $dir..."
-    git clone --branch 19.0 --depth 200 "https://github.com/OCA/${repo}.git" "$dir"
+    echo "Cloning $repo ($branch) into $dir..."
+    git clone --branch "$branch" --depth 200 "https://github.com/${repo}.git" "$dir"
   fi
   echo "Checking out $dir at $commit..."
-  git -C "$dir" fetch --quiet origin "$commit" 2>/dev/null || git -C "$dir" fetch --quiet origin 19.0
+  git -C "$dir" fetch --quiet origin "$commit" 2>/dev/null ||
+    git -C "$dir" fetch --quiet origin "$branch"
   git -C "$dir" checkout --quiet "$commit"
 }
 
-fetch account-reconcile .oca-account-reconcile 8fc48a4beff3203241c0f61c4d3bc15631f75a4d
-fetch bank-payment .oca-bank-payment fdd5d4040b235a4c688b2aec30611d57dd246b64
-fetch account-payment .oca-account-payment 376d01852a9c4b689683e697abc1488432459590
+entries() {
+  python3 - "$LOCKFILE" "$TIERS" <<'PY'
+import json
+import sys
+
+lock, tiers = sys.argv[1], json.loads(sys.argv[2])
+with open(lock, encoding="utf-8") as fh:
+    deps = json.load(fh)["dependencies"]
+for dep in deps:
+    if dep["tier"] in tiers:
+        print(dep["repo"], dep["dir"], dep["branch"], dep["commit"], sep="\t")
+PY
+}
+
+while IFS=$'\t' read -r repo dir branch commit; do
+  [ -n "$repo" ] || continue
+  fetch "$repo" "$dir" "$branch" "$commit"
+done < <(entries)
 
 echo
 echo "OCA dependencies ready for compose.test.yaml."

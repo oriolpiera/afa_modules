@@ -4,7 +4,7 @@
     'version': '19.0.3.1.2',
     'summary': 'Family membership intention and school-year dues',
     'category': 'Services',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'depends': ['afa_family', 'account', 'product'],
     'data': [
         'security/ir.model.access.csv',

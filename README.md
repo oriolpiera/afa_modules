@@ -191,9 +191,12 @@ contrastar-la i detectar desviacions.
   la coherència del fitxer `pain.008` amb el banc s'ha de verificar amb
   l'entitat de cada AFA; les interfícies d'alguns mòduls només tenen
   traducció al català (`ca_ES`) o anglesa.
-- **Llicència**: l'arxiu `LICENSE` de l'arrel és GPL-3.0, mentre que els
-  manifests dels mòduls declaren LGPL-3 o AGPL-3. Fins que no s'alineïn,
-  la llicència efectiva de cada mòdul és la del seu `__manifest__.py`.
+- **Llicència**: els vint mòduls i l'arxiu `LICENSE` de l'arrel són **AGPL-3.0**,
+  així que la llicència declarada a cada `__manifest__.py` coincideix amb la del
+  repositori. La integració de WhatsApp (`afa_whatsapp`) és **opcional** i depèn
+  del mòdul propietari `whatsapp_mail_messaging` de Cybrosys, que no es
+  distribueix ni es descarrega automàticament: cal auto-proveir-se'l (vegeu
+  [`deps.lock`](deps.lock)).
 
 ## Contribuir
 

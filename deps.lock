@@ -1,0 +1,104 @@
+{
+  "_comment": "Single source of truth for the external addon dependencies (OCA 19.0 checkouts and the proprietary vendor module). Shared by tools/fetch-oca-deps.sh, .github/workflows/odoo-tests.yml, .github/workflows/preview.yml, CONTRIBUTING.md and deploy/production. Change a revision here and nowhere else.",
+  "odoo_version": "19.0",
+  "dependencies": [
+    {
+      "name": "account-reconcile",
+      "repo": "OCA/account-reconcile",
+      "dir": ".oca-account-reconcile",
+      "branch": "19.0",
+      "commit": "8fc48a4beff3203241c0f61c4d3bc15631f75a4d",
+      "tier": "test",
+      "provides": ["account_statement_base", "account_reconcile_oca"]
+    },
+    {
+      "name": "bank-payment",
+      "repo": "OCA/bank-payment",
+      "dir": ".oca-bank-payment",
+      "branch": "19.0",
+      "commit": "fdd5d4040b235a4c688b2aec30611d57dd246b64",
+      "tier": "test",
+      "provides": [
+        "account_payment_mode",
+        "account_payment_order",
+        "account_banking_pain_base",
+        "account_banking_mandate",
+        "account_banking_sepa_direct_debit"
+      ]
+    },
+    {
+      "name": "account-payment",
+      "repo": "OCA/account-payment",
+      "dir": ".oca-account-payment",
+      "branch": "19.0",
+      "commit": "376d01852a9c4b689683e697abc1488432459590",
+      "tier": "test",
+      "provides": [
+        "account_payment_return",
+        "account_payment_return_import",
+        "account_payment_return_import_iso20022"
+      ]
+    },
+    {
+      "name": "bank-statement-import",
+      "repo": "OCA/bank-statement-import",
+      "dir": ".oca-bank-statement-import",
+      "branch": "19.0",
+      "commit": "65316c38d7a5586456bc751d8939b84f1cf0bc2e",
+      "tier": "prod",
+      "provides": [
+        "account_statement_import_base",
+        "account_statement_import_file",
+        "account_statement_import_sheet_file",
+        "account_statement_import_sheet_file_xls",
+        "account_statement_import_sheet_file_xlsx"
+      ]
+    },
+    {
+      "name": "l10n-spain",
+      "repo": "OCA/l10n-spain",
+      "dir": ".oca-l10n-spain",
+      "branch": "19.0",
+      "commit": "f04d5c17e2e4929ba466bfd73e2628991bef4d4f",
+      "tier": "prod",
+      "provides": ["l10n_es_account_statement_import_n43"]
+    },
+    {
+      "name": "web",
+      "repo": "OCA/web",
+      "dir": ".oca-web",
+      "branch": "19.0",
+      "commit": "521be3733122c64cc19ec4f5aac5c49e1198f92b",
+      "tier": "prod",
+      "provides": []
+    },
+    {
+      "name": "mis-builder",
+      "repo": "OCA/mis-builder",
+      "dir": ".oca-mis-builder",
+      "branch": "19.0",
+      "commit": "e8e7e927c2c5553cf10a60129293cc6b9a7c5fc8",
+      "tier": "prod",
+      "provides": ["mis_builder"]
+    },
+    {
+      "name": "server-tools",
+      "repo": "OCA/server-tools",
+      "dir": ".oca-server-tools",
+      "branch": "19.0",
+      "commit": "644fc31fabbd9ad5e1ca098a9f8c561c9604d24a",
+      "tier": "prod",
+      "provides": ["sentry"]
+    }
+  ],
+  "proprietary": [
+    {
+      "name": "whatsapp_mail_messaging",
+      "vendor": "Cybrosys",
+      "dir": ".cybro-whatsapp/whatsapp_mail_messaging",
+      "tier": "optional",
+      "free_software": false,
+      "note": "Proprietary, not distributed or fetched automatically. afa_whatsapp is an optional, self-provided integration; without this checkout afa_whatsapp cannot be installed."
+    }
+  ]
+}

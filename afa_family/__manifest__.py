@@ -4,7 +4,7 @@
     'version': '19.0.1.3.0',
     'summary': 'Family membership and designated guardian for billing',
     'category': 'Services',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'depends': ['base', 'contacts', 'base_setup'],
     'data': [
         'security/family_groups.xml',

@@ -4,7 +4,7 @@
     'version': '19.0.1.2.0',
     'summary': 'A welcoming public website for AFA Escola La Bòbila',
     'category': 'Website',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'depends': ['website'],
     'data': [
         'views/homepage.xml',

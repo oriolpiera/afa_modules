@@ -9,23 +9,26 @@ local backups, and reports server-side errors to Sentry. It is separate from
 The Compose file is installed as `/opt/afa/compose.yaml`; paths in it expect:
 
 - `/opt/afa/afa_modules`: a clean checkout of the intended `afa_modules` branch.
-- `/opt/afa/.oca-bank-payment`: OCA bank-payment 19.0 at
-  `fdd5d4040b235a4c688b2aec30611d57dd246b64`.
-- `/opt/afa/.oca-account-payment`: OCA account-payment 19.0 at
-  `376d01852a9c4b689683e697abc1488432459590`.
-- `/opt/afa/.oca-account-reconcile`, `/opt/afa/.oca-bank-statement-import`,
-  `/opt/afa/.oca-l10n-spain`, and `/opt/afa/.oca-web`: matching OCA 19.0
-  repositories. The web checkout is pinned to
-  `521be3733122c64cc19ec4f5aac5c49e1198f92b`.
-- `/opt/afa/.oca-mis-builder`: OCA/mis-builder 19.0 at
-  `e8e7e927c2c5553cf10a60129293cc6b9a7c5fc8`.
-- `/opt/afa/.oca-server-tools`: OCA/server-tools 19.0 at
-  `644fc31fabbd9ad5e1ca098a9f8c561c9604d24a` (provides the `sentry` module).
+- OCA 19.0 checkouts, each at the pinned revision recorded in
+  [`deps.lock`](../../deps.lock) — the single source of truth for every external
+  dependency (shared with `tools/fetch-oca-deps.sh` and the CI workflows). Fetch
+  the `--all` tier from a dev checkout and copy the directories, or clone each
+  repo at the `commit` listed in `deps.lock`:
+  - `/opt/afa/.oca-bank-payment`: OCA/bank-payment (SEPA payment order/mandate).
+  - `/opt/afa/.oca-account-payment`: OCA/account-payment (payment returns).
+  - `/opt/afa/.oca-account-reconcile`: OCA/account-reconcile (`account_reconcile_oca`,
+    `account_statement_base`).
+  - `/opt/afa/.oca-bank-statement-import`: OCA/bank-statement-import (extract imports).
+  - `/opt/afa/.oca-l10n-spain`: OCA/l10n-spain (`l10n_es_account_statement_import_n43`).
+  - `/opt/afa/.oca-web`: OCA/web.
+  - `/opt/afa/.oca-mis-builder`: OCA/mis-builder (`mis_builder`).
+  - `/opt/afa/.oca-server-tools`: OCA/server-tools (provides the `sentry` module).
 - `/opt/afa/.cybro-whatsapp`: vendorized checkout of the proprietary Cybrosys
   `whatsapp_mail_messaging`, patched locally and therefore intentionally not
   in Git (see `.gitignore`). `afa_whatsapp` depends on it, so the mount must
   stay in sync with production; refresh the copy manually when the vendor
-  ships updates.
+  ships updates. The integration is **optional**: without it, leave the mount
+  empty and do not install `afa_whatsapp`.
 - `/opt/afa/Caddyfile`, `/opt/afa/odoo.conf`, and `/opt/afa/.env`.
 - `/opt/afa/backups`: private local backup directory.
 - `/opt/afa/python-libs`: pip target directory holding the `sentry-sdk`
@@ -94,8 +97,9 @@ server's `odoo.conf`, never in Git.
 
    ```sh
    cd /opt/afa
+   SHA=$(python3 -c "import json;print(next(d['commit'] for d in json.load(open('afa_modules/deps.lock'))['dependencies'] if d['name']=='server-tools'))")
    git clone --depth 1 --branch 19.0 https://github.com/OCA/server-tools .oca-server-tools
-   git -C .oca-server-tools fetch --depth 1 origin 644fc31fabbd9ad5e1ca098a9f8c561c9604d24a
+   git -C .oca-server-tools fetch --depth 1 origin "$SHA"
    git -C .oca-server-tools checkout FETCH_HEAD
    mkdir -p python-libs
    docker run --rm --user 0:0 -v "$PWD/python-libs:/mnt/python-libs" \

@@ -4,7 +4,7 @@
     'version': '19.0.1.1.0',
     'summary': 'School course ladder and annual student promotion',
     'category': 'Services',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'depends': ['afa_service_subscription'],
     'data': [
         'security/ir.model.access.csv',

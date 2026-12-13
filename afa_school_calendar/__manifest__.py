@@ -4,7 +4,7 @@
     'version': '19.0.1.1.2',
     'summary': 'School year terms and automatic non-teaching days',
     'category': 'Services',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'depends': ['afa_membership', 'resource'],
     'data': [
         'security/ir.model.access.csv',

@@ -33,3 +33,16 @@ class ResCompany(models.Model):
     def _check_afa_sepa_return_fee_amount(self):
         if any(company.afa_sepa_return_fee_amount < 0 for company in self):
             raise ValidationError(_('The SEPA return fee cannot be negative.'))
+
+    def _afa_sepa_creditor_iban(self):
+        """IBAN of the company's primary bank account, or an empty string.
+
+        Mirrors ``_afa_whatsapp_iban``: the first registered account by
+        sequence. The return-notification email uses it so each AFA advertises
+        its own account for the manual transfer instead of a hard-coded one.
+        """
+        self.ensure_one()
+        bank = self.partner_id.bank_ids.filtered(
+            lambda account: account.acc_number and account.active
+        )
+        return bank.sorted('sequence')[:1].acc_number or ''

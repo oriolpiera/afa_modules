@@ -4,7 +4,7 @@
     'version': '19.0.1.3.2',
     'summary': 'Reserve website stock for AFA bank-transfer orders',
     'category': 'Sales',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'depends': ['afa_member_pricing', 'payment_custom', 'website_sale_stock'],
     'data': [
         'data/ir_cron.xml',

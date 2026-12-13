@@ -14,3 +14,11 @@ class TestAfaSepaTemplateData(TransactionCase):
 
         self.assertTrue(template_data)
         self.assertTrue(template_data.noupdate)
+
+    def test_return_notification_template_is_company_dynamic(self):
+        template = self.env.ref('afa_sepa.mail_template_return_notification')
+        body = template.body_html
+        self.assertNotIn('Bòbila', body)
+        self.assertNotIn('ES81 2100 4816 7122 0001 8353', body)
+        self.assertIn('object.creditor_iban', body)
+        self.assertIn('object.creditor_name', body)

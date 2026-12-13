@@ -15,24 +15,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch pinned OCA account-reconcile addons
-        uses: actions/checkout@v4
-        with:
-          repository: OCA/account-reconcile
-          ref: 8fc48a4beff3203241c0f61c4d3bc15631f75a4d
-          path: .oca-account-reconcile
-      - name: Fetch pinned OCA bank-payment addons
-        uses: actions/checkout@v4
-        with:
-          repository: OCA/bank-payment
-          ref: fdd5d4040b235a4c688b2aec30611d57dd246b64
-          path: .oca-bank-payment
-      - name: Fetch pinned OCA account-payment addons
-        uses: actions/checkout@v4
-        with:
-          repository: OCA/account-payment
-          ref: 376d01852a9c4b689683e697abc1488432459590
-          path: .oca-account-payment
+      - name: Fetch pinned OCA dependencies (revisions from deps.lock)
+        run: bash tools/fetch-oca-deps.sh
       - name: Check Compose configuration
         run: docker compose -f compose.test.yaml config -q
       - name: Check the RPC surface of model methods

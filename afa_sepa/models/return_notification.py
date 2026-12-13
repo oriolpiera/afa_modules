@@ -35,6 +35,27 @@ class AfaSepaReturnNotification(models.Model):
     )
     total_returned_amount = fields.Monetary(compute='_compute_totals', currency_field='currency_id')
     total_fee_amount = fields.Monetary(compute='_compute_totals', currency_field='currency_id')
+    creditor_iban = fields.Char(
+        compute='_compute_creditor_iban',
+        help='SEPA creditor IBAN shown to the family for the manual transfer.',
+    )
+    creditor_name = fields.Char(
+        compute='_compute_creditor_iban',
+        help='Company name, used as the return-notification signature.',
+    )
+
+    @api.depends(
+        'company_id',
+        'company_id.name',
+        'company_id.partner_id.bank_ids.acc_number',
+        'company_id.partner_id.bank_ids.active',
+        'company_id.partner_id.bank_ids.sequence',
+    )
+    def _compute_creditor_iban(self):
+        for notification in self:
+            company = notification.company_id
+            notification.creditor_iban = company._afa_sepa_creditor_iban()
+            notification.creditor_name = company.name or ''
 
     @api.depends('line_ids.amount', 'line_ids.fee_amount')
     def _compute_totals(self):
