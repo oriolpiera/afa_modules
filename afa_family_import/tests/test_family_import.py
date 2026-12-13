@@ -437,16 +437,16 @@ class TestFamilyImport(TransactionCase):
             ]
         )
         self.assertFalse(self._errors(wizard))
-        original = type(wizard)._create_family
+        original = type(self.env['afa.family']).afa_provision_family
 
-        def _create_family(recordset, group):
-            # Create the family for real, then fail, so the savepoint has writes to undo.
-            result = original(recordset, group)
-            if group[0].family_name == 'Fam Beta':
+        def _provision_family(recordset, intake):
+            # Provision the family for real, then fail, so the savepoint has writes to undo.
+            family = original(recordset, intake)
+            if intake['family_name'] == 'Fam Beta':
                 raise ValidationError('Beta cannot be created.')
-            return result
+            return family
 
-        with patch.object(type(wizard), '_create_family', _create_family):
+        with patch.object(type(self.env['afa.family']), 'afa_provision_family', _provision_family):
             action = wizard.action_confirm()
 
         self.assertEqual(action['type'], 'ir.actions.act_window')

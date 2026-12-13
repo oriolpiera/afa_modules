@@ -6,12 +6,16 @@ Website, Family, Membership, School Courses, and SEPA addons.
 
 Public submissions are stored as **Pending Review**. They do not create family
 contacts or a mandate until an AFA Family Manager approves the application.
-Approval creates or reuses an unassigned guardian matched by DNI, creates the
-family and student contacts, records the selected school courses, and—when a
-SEPA authorization was accepted—creates the payer's bank account and a draft
-recurrent SEPA Core mandate. The mandate can cover membership dues and any
-contracted Acollida or extracurricular services. A manager must validate the
-mandate after confirming the bank accepts the electronic authorization process.
+Approval runs the shared intake sequence from
+[`afa_sepa`](../afa_sepa/README.md#family-provisioning): it creates or reuses an
+unassigned guardian matched by DNI, creates the family and student contacts, records
+the selected school courses, and—when a SEPA authorization was accepted—creates the
+payer's bank account and a recurrent SEPA Core mandate. The mandate is created as a
+**draft**, because this flow only holds an electronic authorization ticked on a web
+page; a load file carrying a signed paper mandate instead yields a valid one. The
+mandate can cover membership dues and any contracted Acollida or extracurricular
+services. A manager must validate the mandate after confirming the bank accepts the
+electronic authorization process.
 The application records the explicit authorization timestamp and terms version.
 The stamped version label is configured per company under **Settings → AFA**
 (Membership Web Form); bump it whenever the mandate texts change.

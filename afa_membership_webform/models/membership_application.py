@@ -151,71 +151,7 @@ class AfaMembershipApplication(models.Model):
         if self.state != 'pending':
             raise UserError(_('Only pending applications can be approved.'))
 
-        payer = self._get_or_create_guardian(
-            self.guardian1_name,
-            self.guardian1_vat,
-            email=self.guardian1_email,
-            phone=self.guardian1_phone,
-            street=self.address,
-        )
-        family = self.env['afa.family'].create(
-            {
-                'name': self.family_name or _('Família de %s') % self.guardian1_name,
-                'billing_partner_id': payer.id,
-                'manual_member': self.wants_membership,
-            }
-        )
-        if self.guardian2_name:
-            guardian = self._get_or_create_guardian(
-                self.guardian2_name,
-                self.guardian2_vat,
-                email=self.guardian2_email,
-                phone=self.guardian2_phone,
-            )
-            guardian.write({'afa_family_id': family.id})
-
-        for student in self.student_ids:
-            self.env['res.partner'].create(
-                {
-                    'name': student.name,
-                    'afa_birthdate': student.birthday,
-                    'afa_family_id': family.id,
-                    'afa_family_role': 'student',
-                    'afa_course_id': student.course_id.id,
-                }
-            )
-
-        if self.mandate_accepted:
-            normalized_iban = ''.join(self.iban.split()).upper()
-            bank = payer.bank_ids.sudo().filtered(
-                lambda account: ''.join(account.acc_number.split()).upper() == normalized_iban
-            )[:1]
-            if not bank:
-                bank = (
-                    self.env['res.partner.bank']
-                    .sudo()
-                    .create(
-                        {
-                            'acc_number': normalized_iban,
-                            'partner_id': payer.id,
-                            'acc_holder_name': self.bank_account_holder_name,
-                        }
-                    )
-                )
-            else:
-                bank.write({'acc_holder_name': self.bank_account_holder_name})
-            self.env['account.banking.mandate'].sudo().create(
-                {
-                    'partner_bank_id': bank.id,
-                    'company_id': self.company_id.id,
-                    'format': 'sepa',
-                    'type': 'recurrent',
-                    'scheme': 'CORE',
-                    'signature_date': self.mandate_accepted_at.date(),
-                    'state': 'draft',
-                }
-            )
-
+        family = self.env['afa.family'].afa_provision_family(self._intake())
         self.write(
             {
                 'state': 'approved',
@@ -231,6 +167,54 @@ class AfaMembershipApplication(models.Model):
             'res_id': family.id,
             'view_mode': 'form',
             'target': 'current',
+        }
+
+    def _intake(self):
+        """Turn the application into a provisioning intake spec.
+
+        The name falls back to the first guardian because the public form does not ask for a
+        family name; a family created from a load always carries the name of its file rows.
+        """
+        members = [{'role': 'guardian', **self._guardian(2)}] if self.guardian2_name else []
+        members += [
+            {
+                'role': 'student',
+                'name': student.name,
+                'afa_birthdate': student.birthday,
+                'afa_course_id': student.course_id.id,
+            }
+            for student in self.student_ids
+        ]
+        return {
+            'family_name': self.family_name or _('Família de %s') % self.guardian1_name,
+            'member': self.wants_membership,
+            'payer': {
+                'iban': self.iban,
+                'bank_holder_name': self.bank_account_holder_name,
+                **self._guardian(1, street=self.address),
+            },
+            'members': members,
+            'mandate': self._mandate(),
+        }
+
+    def _guardian(self, position, **extra):
+        """Read one guardian's contact fields out of the flat application columns."""
+        values = {
+            key: getattr(self, f'guardian{position}_{key}')
+            for key in ('name', 'vat', 'email', 'phone')
+        }
+        values.update(extra)
+        return values
+
+    def _mandate(self):
+        if not self.mandate_accepted:
+            return None
+        # The public form records an electronic authorization the bank has not accepted yet, so
+        # the mandate is provisioned as a draft for a family manager to validate.
+        return {
+            'evidence': 'electronic',
+            'signature_date': self.mandate_accepted_at.date(),
+            'company_id': self.company_id.id,
         }
 
     def action_reject(self):
@@ -254,31 +238,6 @@ class AfaMembershipApplication(models.Model):
             [self.id],
         )
         self.invalidate_recordset(['state'])
-
-    def _get_or_create_guardian(self, name, vat, **extra_values):
-        Partner = self.env['res.partner']
-        normalized_vat = _normalize_guardian_id(vat)
-        if not _valid_guardian_id(normalized_vat):
-            raise ValidationError(_('Guardian IDs may contain only letters and numbers.'))
-        self.env.cr.execute('SELECT pg_advisory_xact_lock(hashtext(%s))', [normalized_vat])
-        # The strict ID validator excludes SQL LIKE wildcards, making this a literal match.
-        partner = Partner.sudo().search([('vat', '=ilike', normalized_vat)], limit=2)
-        if len(partner) > 1:
-            raise UserError(_('More than one contact uses guardian ID %s.') % vat)
-        values = {
-            'name': name.strip(),
-            'vat': normalized_vat,
-            'afa_family_role': 'guardian',
-            **{key: value for key, value in extra_values.items() if value},
-        }
-        if partner:
-            if partner.afa_family_id or partner.afa_family_role == 'student':
-                raise UserError(
-                    _('Guardian ID %s already belongs to an assigned family contact.') % vat
-                )
-            partner.write(values)
-            return partner
-        return Partner.create(values)
 
 
 class AfaMembershipApplicationStudent(models.Model):

@@ -22,11 +22,14 @@ rows of a family together under the same `family_name`:
 
 Headers are matched ignoring case and spaces, and a column that appears twice is refused
 rather than silently overwritten. The `membership_intent` column is optional, so older files
-remain valid. Enter it only on the billing guardian row; other rows must leave it blank. For
-each new family the assistant creates the billing guardian first, then the family linked to it
-with the selected membership intention, then the remaining guardians and
+remain valid. Enter it only on the billing guardian row; other rows must leave it blank. Each
+new family is provisioned through the shared intake sequence in
+[`afa_sepa`](../afa_sepa/README.md#family-provisioning): billing guardian first, then the
+family linked to it with the selected membership intention, then the remaining guardians and
 students with their course, then a bank account for every row carrying an IBAN and, for the
-billing guardian, a valid SEPA Core recurrent mandate.
+billing guardian, a SEPA Core recurrent mandate. The mandate is created **valid**, because the
+`mandate_date` column carries the date the paper authorization was signed — unlike the public
+form, whose mandate starts as a draft.
 
 The **Load File** button only validates and previews: every rejected row shows the reason
 and nothing is written yet. A family needs at least one guardian and at most one billing
