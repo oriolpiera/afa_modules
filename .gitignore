@@ -166,8 +166,8 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# mkdocs/Zensical documentation
-/site
+# mkdocs/Zensical documentation (the Astro product site lives in /site and is committed;
+# its own build output is ignored by site/.gitignore)
 
 # mypy
 .mypy_cache/

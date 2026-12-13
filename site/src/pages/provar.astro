@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import { u, repo } from '../links';
+---
+
+<Base
+  title="Provar-ho · Gestió AFA"
+  description="Aixeca una instància de demostració d'Odoo amb els mòduls de l'AFA i dades fictícies en uns minuts, amb Docker."
+>
+  <div class="page-intro">
+    <div class="wrap">
+      <span class="eyebrow">Provar-ho</span>
+      <h2>Una demo completa, a casa teva</h2>
+      <p class="lede">
+        Amb Docker podeu aixecar un Odoo amb els 13 mòduls d'ús diari i una
+        base de dades amb famílies, activitats i factures de mostra. Tot amb
+        dades fictícies: cap dada real surt del vostre ordinador.
+      </p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Tres comandes</h2>
+      <pre><code>git clone https://github.com/oriolpiera/afa_modules
+cd afa_modules
+make demo</code></pre>
+      <p>
+        <code>make demo</code> comprova que Docker hi sigui, baixa les
+        dependències OCA amb les revisions fixades, crea la base de dades
+        <code>afa_demo</code> i arrenca l'Odoo. Quan acaba, imprimeix l'adreça:
+      </p>
+      <div class="callout note">
+        <p>
+          Obriu <code>http://127.0.0.1:8079</code>, trieu la base de dades
+          <code>afa_demo</code> i entreu amb <code>admin</code> /
+          <code>admin</code>.
+        </p>
+      </div>
+      <p>
+        <code>make stop</code> atura la pila i <code>make reset</code> la
+        destrueix per tornar a començar. Repetir <code>make demo</code> no
+        esborra res.
+      </p>
+    </div>
+  </section>
+
+  <section class="tinted">
+    <div class="wrap">
+      <div class="two-col">
+        <div>
+          <h2>Què cal tenir</h2>
+          <ul class="checklist">
+            <li>Un ordinador amb Docker i Docker Compose.</li>
+            <li>Unes quantes minuts: la primera arrencada descarrega imatges.</li>
+            <li>Ganes de fer clics sense por: és un entorn de proves aïllat.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Que sapigueu abans de provar-ho</h2>
+          <div class="callout honest">
+            <p>
+              La demo fa servir credencials de desenvolupament: no l'exposeu
+              mai a la xarxa ni hi poseu dades reals de famílies, menors o
+              comptes bancaris. El projecte documenta per què aquest punt és
+              crític: <a href={repo('blob/main/docs/dades-personals.md')}>Dades personals i menors</a>.
+            </p>
+          </div>
+          <p>
+            Quan sigui el moment de donar el pas, la{" "}
+            <a href={repo('blob/main/docs/instalacio.md')}>guia d'instal·lació en producció</a>{" "}
+            explica què cal: servidor, domini, HTTPS, correu, còpies de
+            seguretat i una persona de referència tècnica.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Primer passeig suggerit</span>
+        <h2>Què mirar quan la demo estigui en marxa</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Una família sencera</h3>
+          <p>Obriu una fitxa de família: tutors, alumnes, el tutor de pagament i l'estatus de sòcia, tot en un sol lloc.</p>
+        </li>
+        <li>
+          <h3>Les inscripcions</h3>
+          <p>Mireu com un alumne està inscrit a l'acollida i a una extraescolar, amb el seu grup i horari.</p>
+        </li>
+        <li>
+          <h3>La factura del mes</h3>
+          <p>Vegeu la factura mensual agrupada per família, presentada com a rebut amb les instruccions de pagament.</p>
+        </li>
+        <li>
+          <h3>La remesa SEPA</h3>
+          <p>Entreu a comptabilitat i genereu una remesa de dèbits: el fitxer <code>pain.008</code> queda a punt per pujar al banc.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+</Base>

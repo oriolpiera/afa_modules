@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import { u, repo } from '../links';
+---
+
+<Base
+  title="Gestió AFA — el programari lliure per a la teva associació de famílies"
+  description="Famílies, quotes, acollida, extraescolars i cobraments SEPA en una única plataforma lliure basada en Odoo Community."
+>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Programari lliure · Odoo 19 Community</span>
+      <h1>Tot el que necessita la teva AFA per funcionar millor.</h1>
+      <p class="lede">
+        Famílies i socis, quotes, acollida, extraescolars, facturació i
+        cobraments bancaris. Una única plataforma, adaptable a les necessitats
+        de cada associació i construïda des de l'experiència real de gestionar
+        una AFA.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={u('/funcionalitats/')}>Descobreix les funcionalitats →</a>
+        <a class="btn btn-ghost" href={u('/provar/')}>Prova el programari</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Tot connectat, sense duplicar feina</span>
+        <h2>Les dades de cada família es gestionen un sol cop.</h2>
+        <p>
+          Quan una família canvia de dades o de compte bancari, el canvi es
+          reflecteix a les quotes, a les activitats i als cobraments. No hi ha
+          cinc fulls de càlcul different que s'han de mantenir sincronitzats a
+          mà.
+        </p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <span class="icon" aria-hidden="true">👨‍👩‍👧</span>
+          <h3>Famílies i socis</h3>
+          <p>Un fitxer per família amb tutors i alumnes, quota anual, estatus de sòcia i promoció de curs automàtica.</p>
+        </div>
+        <div class="card">
+          <span class="icon" aria-hidden="true">🎨</span>
+          <h3>Acollida i extraescolars</h3>
+          <p>Inscripcions, grups amb horari, descomptes per sessions cancel·lades, beques i factura mensual agrupada per família.</p>
+        </div>
+        <div class="card">
+          <span class="icon" aria-hidden="true">🏦</span>
+          <h3>Gestió econòmica</h3>
+          <p>Factures en format rebut, remeses SEPA, importació de devolucions i conciliació bancària.</p>
+        </div>
+        <div class="card">
+          <span class="icon" aria-hidden="true">🗳️</span>
+          <h3>Participació</h3>
+          <p>Votacions a les famílies amb enllaços privats, formulari d'alta web i comunicació amb les famílies.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tinted">
+    <div class="wrap">
+      <div class="two-col">
+        <div>
+          <h2>Fet per una AFA, en funcionament des de fa anys</h2>
+          <p>
+            Aquest programari no es va dissenyar en un despatx: és el
+            conjunt de <strong>vint mòduls</strong> que l'<strong>AFA Escola
+            La Bòbila</strong> fa servir cada dia per gestionar-se, amb dades
+            reals i en producció.
+          </p>
+          <p>
+            Tot és <strong>programari lliure</strong> amb llicència
+            AGPL-3.0: el podeu llegir, adaptar i millorar, i altres
+            associacions es poden beneficiar dels canvis.
+          </p>
+          <p>
+            <a href={repo('')}>Veure el codi i la documentació →</a>
+          </p>
+        </div>
+        <div>
+          <h2>Què cal saber abans de començar</h2>
+          <ul class="checklist cross">
+            <li>Cal instal·lar i mantenir un Odoo 19 Community: no és un servei tipus <em>SaaS</em> que contractes i oblides.</li>
+            <li>Cal una persona amb coneixements tècnics (o una assessoria) per a la instal·lació i el manteniment.</li>
+            <li>Cada AFA ha d'adaptar els mòduls a la seva realitat: preus, serveis, calendari i banca.</li>
+          </ul>
+          <p>
+            <a href={u('/projecte/')}>Coneix el projecte i les seves limitacions →</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Comença aquí</span>
+        <h2>Veure-ho funcionant és la millor manera d'entendre-ho.</h2>
+        <p>
+          Amb Docker podeu aixecar una instància de proves amb dades fictícies
+          en uns minuts, sense tocar res del vostre entorn.
+        </p>
+      </div>
+      <pre><code>git clone https://github.com/oriolpiera/afa_modules
+cd afa_modules
+make demo</code></pre>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={u('/provar/')}>Com provar la demo</a>
+        <a class="btn btn-ghost" href={u('/com-funciona/')}>Veure els processos d'un curs</a>
+      </div>
+    </div>
+  </section>
+</Base>

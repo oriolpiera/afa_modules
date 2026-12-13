@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import { u, repo } from '../links';
+---
+
+<Base
+  title="Com funciona · Gestió AFA"
+  description="El curs escolar d'una AFA, pas a pas: posar-se en marxa, preparar el curs, gestionar els cobraments i seguir les activitats."
+>
+  <div class="page-intro">
+    <div class="wrap">
+      <span class="eyebrow">Com funciona</span>
+      <h2>Un curs escolar, de juliol a juny</h2>
+      <p class="lede">
+        Els mòduls són eines; el que una junta gestiona són processos. Aquest
+        és el cicle complet que el programari cobreix, amb una guia de
+        documentació per a cada fase.
+      </p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <ol class="steps">
+        <li>
+          <h3>Posar l'AFA en marxa</h3>
+          <p>
+            Es carrega el cens de famílies, tutors i alumnes d'un sol cop amb
+            la importació inicial, s'configuren el curs escolar i les quotes,
+            i es reben les altes noves pel formulari web amb revisió de la junta.
+          </p>
+          <a href={repo('blob/main/docs/guides/01-posar-en-marxa-una-afa.md')}>Guia: posar en marxa una AFA →</a>
+        </li>
+        <li>
+          <h3>Preparar el curs escolar</h3>
+          <p>
+            Es defineix l'oferta de serveis —acollida, extraescolars— amb
+            grups, horaris i preus de sòcia, es generen els dies no lectius i
+            es fa promoure els alumnes de curs en bloc.
+          </p>
+          <a href={repo('blob/main/docs/guides/02-preparar-un-curs-escolar.md')}>Guia: preparar un curs escolar →</a>
+        </li>
+        <li>
+          <h3>Cobrar, sense doble feina</h3>
+          <p>
+            Cada mes es generen les factures agrupades per família i es
+            presenten com a rebuts. Les remeses SEPA surten del sistema cap al
+            banc; les devolucions tornen amb recàrrec automàtic, i la
+            conciliació reconeix qui ha pagat què.
+          </p>
+          <a href={repo('blob/main/docs/guides/03-gestionar-cobraments.md')}>Guia: gestionar els cobraments →</a>
+        </li>
+        <li>
+          <h3>Seguir les activitats tot l'any</h3>
+          <p>
+            Altes i baixes amb finestres de data controlades, descomptes per
+            sessions cancel·lades, beques del Consell Comarcal i votacions a les
+            famílies quan cal decidir.
+          </p>
+          <a href={repo('blob/main/docs/guides/04-gestionar-activitats.md')}>Guia: gestionar les activitats →</a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tinted">
+    <div class="wrap">
+      <div class="two-col">
+        <div>
+          <h2>Què hi guanya la junta</h2>
+          <ul class="checklist">
+            <li>Una sola llista de famílies, no pas una per a cada servei.</li>
+            <li>Factures que surten soles cada mes, amb el rebut llest per enviar.</li>
+            <li>El banc deixa de ser una feina manual de creuament d'ingressos.</li>
+            <li>Les decisions es prenen amb dades: qui és sòcia, qui deu, què vota cadascú.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Què no fa, per honestetat</h2>
+          <ul class="checklist cross">
+            <li>No gestiona nòmines del personal de l'escola ni del menjador.</li>
+            <li>No és un portal de famílies complet: els pares no entren al sistema, reben correus i enllaços.</li>
+            <li>No inclou suport tècnic: és programari lliure, manté'l qui el fa servir.</li>
+          </ul>
+          <p>
+            El llistat complet de limitacions conegudes és a{" "}
+            <a href={repo('')}>la documentació del projecte</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

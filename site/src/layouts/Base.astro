@@ -1,0 +1,62 @@
+---
+import { u } from '../links';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const current = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={u('/favicon.svg')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="ca_ES" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contingut">Salta al contingut</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={u('/')}>
+          <span class="brand-mark" aria-hidden="true">AFA</span>
+          <span class="brand-name">Gestió AFA</span>
+        </a>
+        <nav aria-label="Navegació principal">
+          <ul class="nav">
+            <li><a href={u('/funcionalitats/')} class:list={[{ active: current.startsWith('/funcionalitats') }]}>Funcionalitats</a></li>
+            <li><a href={u('/com-funciona/')} class:list={[{ active: current.startsWith('/com-funciona') }]}>Com funciona</a></li>
+            <li><a href={u('/provar/')} class:list={[{ active: current.startsWith('/provar') }]}>Provar-ho</a></li>
+            <li><a href={u('/projecte/')} class:list={[{ active: current.startsWith('/projecte') }]}>El projecte</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contingut">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Programari lliure amb llicència AGPL-3.0, construït des de l'experiència
+          real de gestionar una AFA. Basat en <strong>Odoo 19 Community</strong>.
+        </p>
+        <p class="footer-links">
+          <a href="https://github.com/oriolpiera/afa_modules">Codi font</a> ·
+          <a href="https://github.com/oriolpiera/afa_modules/blob/main/docs/instalacio.md">Instal·lació</a> ·
+          <a href="https://github.com/oriolpiera/afa_modules/blob/main/CONTRIBUTING.md">Contribir</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
