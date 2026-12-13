@@ -1,7 +1,7 @@
 {
     'name': 'AFA Monthly Service Subscriptions',
     'author': 'Oriol Piera',
-    'version': '19.0.4.2.1',
+    'version': '19.0.4.2.2',
     'summary': 'Staff-managed student subscriptions and monthly family invoices',
     'category': 'Services',
     'license': 'LGPL-3',

@@ -35,6 +35,10 @@ jobs:
           path: .oca-account-payment
       - name: Check Compose configuration
         run: docker compose -f compose.test.yaml config -q
+      - name: Check the RPC surface of model methods
+        run: |
+          python3 tools/check_rpc_surface.py --self-test
+          python3 tools/check_rpc_surface.py --quiet
       - name: Run demo-compatible addon tests
         run: |
           set -o pipefail

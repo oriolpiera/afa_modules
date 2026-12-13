@@ -66,6 +66,9 @@ class AfaMembershipPeriod(models.Model):
         return result
 
     def action_generate_non_teaching_days(self):
+        self.env.user._afa_require_family_manager(
+            _('Only family managers can configure the school calendar.')
+        )
         self._check_terms_within_year()
         leave_model = self.env['resource.calendar.leaves']
         for period in self:
@@ -85,6 +88,9 @@ class AfaMembershipPeriod(models.Model):
         return self.action_view_non_teaching_days()
 
     def action_clear_non_teaching_days(self):
+        self.env.user._afa_require_family_manager(
+            _('Only family managers can configure the school calendar.')
+        )
         for period in self:
             period.non_teaching_leave_ids.unlink()
         return True

@@ -12,9 +12,10 @@ def get_public_method(model, name):
     if name.startswith('_') or name in _UNSAFE_ATTRIBUTES:
         raise AccessError(...)
 
+
 def call_kw(model, name, args, kwargs):
     ids, args = args[0], args[1:]
-    recs = model.browse(ids)          # no check_access_rights, no record rules
+    recs = model.browse(ids)  # no check_access_rights, no record rules
 ```
 
 So `ir.model.access` protects `read`, `write`, `create` and `unlink` — and nothing else. Any other
@@ -28,14 +29,29 @@ Rules for new or changed model methods:
    unaffected by the decorator.
 2. **A method a client does call stays public and checks permissions itself** — `has_group(...)`,
    `check_access_rights(...)`, `check_access_rule(...)`, or a company match. View buttons and OWL
-   components reach methods through the same unguarded path.
+   components reach methods through the same unguarded path. Use the shared guard rather than a new
+   inline check: `self.env.user._afa_require_family_manager(message)` from `afa_family`, or
+   `_afa_require_accounting_manager(message)` from `afa_sepa`. The message is part of the API because
+   users see it. Both let through the instance administrator and the system account — the identities
+   that run cron and migrations — and deliberately **not** anything carrying `env.su`: a `sudo()`
+   chain keeps the original caller's uid, so an unprivileged caller stays refused however the code is
+   wrapped. Do not write a new check against `env.su` for this reason.
+
+   A method that only returns an `act_window` or a URL, or whose whole effect is `super()` over
+   ACL-checked CRUD, does not need a guard: the caller still cannot read or write anything the ACL
+   refuses. Guard the ones that reach `sudo()` or `cr.execute()`.
 3. **Never put `@api.private` on an override** of a core, OCA or vendor method. `get_public_method`
    walks the whole MRO, so marking the override hides the name for the parent as well and can break
    views owned by other modules. Add a guard instead.
 4. **`sudo()` inside a public method is the dangerous combination**: the method acts with elevated
    rights on ids the caller picks. If both are present, one of them has to go.
-5. Record-returning methods are not exempt. `self.env['model'].search(...)` under `sudo()` leaks
-   data even when nothing is written.
+5. Record-returning methods are not exempt, but read the mechanism precisely: in Odoo 19 a plain field
+   read by a caller who lacks access raises (`fetch → check_access('read')`), so an unprivileged caller
+   of `afa.family.is_member_on()` gets `AccessError`, not an answer. The exposure is a method that
+   reads or writes through `sudo()` or `cr.execute()` — there the wall is gone, and the caller's ids
+   drive it. That is what makes `sudo()` inside a public method the combination to eliminate (rule 4),
+   and why `@api.private` still matters for methods that should never be reachable at all: it does not
+   depend on a field happening to be restricted today.
 
 ## Verify
 
