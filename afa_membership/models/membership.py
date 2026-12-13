@@ -209,6 +209,7 @@ class Membership(models.Model):
             raise ValidationError(_('Only the linked dues invoice can be recorded as returned.'))
         return super(Membership, self.sudo()).write({'returned_dues_invoice_id': invoice.id})
 
+    @api.private
     def is_invoice_member_on(self, check_date):
         self.ensure_one()
         return bool(self._invoice_member_links(check_date))

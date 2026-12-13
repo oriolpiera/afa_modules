@@ -42,6 +42,7 @@ class AfaSepaReturnNotification(models.Model):
             notification.total_returned_amount = sum(notification.line_ids.mapped('amount'))
             notification.total_fee_amount = sum(notification.line_ids.mapped('fee_amount'))
 
+    @api.private
     @api.model
     def queue_for_return(self, entries, payment_return=None, returned_date=None):
         grouped_entries = defaultdict(list)

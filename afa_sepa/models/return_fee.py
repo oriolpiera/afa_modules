@@ -51,6 +51,7 @@ class AfaSepaReturnFee(models.Model):
             else:
                 fee.state = 'pending'
 
+    @api.private
     @api.model
     def register_return(self, payment_line, returned_date=None):
         payment_line.ensure_one()
@@ -182,6 +183,7 @@ class AfaSepaReturnFee(models.Model):
             for charge in service_charges
         )
 
+    @api.private
     @api.model
     def invoice_pending_fees(self, invoices):
         invoices = invoices.filtered(

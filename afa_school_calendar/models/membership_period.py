@@ -2,7 +2,7 @@ from datetime import datetime, time, timedelta
 
 from pytz import timezone, utc
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -89,6 +89,7 @@ class AfaMembershipPeriod(models.Model):
             period.non_teaching_leave_ids.unlink()
         return True
 
+    @api.private
     def action_view_non_teaching_days(self):
         self.ensure_one()
         return {

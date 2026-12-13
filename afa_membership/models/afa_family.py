@@ -126,6 +126,7 @@ class AfaFamily(models.Model):
             family.is_member = bool(family.manual_member and family.id not in suspended_family_ids)
             family.membership_state = 'member' if family.is_member else 'inactive'
 
+    @api.private
     def is_member_on(self, check_date):
         """Return the family's effective membership for a date in a school year."""
         self.ensure_one()
