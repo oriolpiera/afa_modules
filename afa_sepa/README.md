@@ -89,8 +89,8 @@ states that the original invoices are open again and, when applicable, that the
 return fee will appear on a future eligible invoice. The payer must have an
 email address on their contact record.
 
-The return fee is configured per company under **Accounting → Settings → AFA
-SEPA**. It defaults to 4.00 in the company's currency; setting it to zero
+The return fee is configured per company under **Settings → AFA** (Returned
+Direct Debits). It defaults to 4.00 in the company's currency; setting it to zero
 disables new fees. The income account for the fee line can be set in the same
 section — for example *726000 Serveis bancaris (recuperació devolucions)*; when
 left empty, the income account of the SEPA Return Fee product is used, falling

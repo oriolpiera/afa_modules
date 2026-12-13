@@ -1,7 +1,7 @@
 {
     'name': 'AFA Apparel Shop',
     'author': 'Oriol Piera',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.3.1',
     'summary': 'Reserve website stock for AFA bank-transfer orders',
     'category': 'Sales',
     'license': 'LGPL-3',

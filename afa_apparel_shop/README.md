@@ -35,7 +35,7 @@ at the school using a zero-cost pickup delivery method.
    l'escola** delivery method for the website and tick **School Pickup (No
    Address)** on it, so checkout offers the delivery choice first and never
    asks for a delivery address when families collect at school.
-5. Under **Sales → Settings → AFA Apparel Shop**, set **Paid order email** to
+5. Under **Settings → AFA** (Order Notifications), set **Paid order email** to
    the internal address (or a comma-separated list) that must receive paid
    orders to prepare the delivery. Leave it empty to send nothing.
 

@@ -3,7 +3,6 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-MANDATE_TERMS_VERSION = '2026-11'
 _IBAN_COUNTRY_LENGTHS = {'ES': 24}
 _IBAN_RE = re.compile(r'^[A-Z0-9]+$')
 _GUARDIAN_ID_RE = re.compile(r'^[A-Z0-9]{1,32}$')

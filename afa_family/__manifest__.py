@@ -1,15 +1,16 @@
 {
     'name': 'AFA Families',
     'author': 'Oriol Piera',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'summary': 'Family membership and designated guardian for billing',
     'category': 'Services',
     'license': 'LGPL-3',
-    'depends': ['base', 'contacts'],
+    'depends': ['base', 'contacts', 'base_setup'],
     'data': [
         'security/family_groups.xml',
         'security/ir.model.access.csv',
         'security/family_rules.xml',
+        'views/res_config_settings_views.xml',
         'views/afa_family_views.xml',
         'views/res_partner_views.xml',
         'wizard/afa_family_member_wizard_views.xml',

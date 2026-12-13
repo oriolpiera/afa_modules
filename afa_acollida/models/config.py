@@ -34,6 +34,21 @@ class AfaAcollidaConfig(models.Model):
         'res.company', required=True, default=lambda self: self.env.company
     )
     currency_id = fields.Many2one(related='company_id.currency_id')
+    # Base monthly amount per tranche, used by the fixed-fee importer to flag
+    # CSV rows whose base does not match the school year's tariff. Defaults
+    # mirror the association's 2026-2027 prices; adjust per config each year.
+    tranche1_price = fields.Monetary(
+        currency_field='currency_id',
+        default=24.0,
+        string='Tranche 1 Base Price',
+        help='Monthly base amount for tranche 1 (5 hours or fewer per week).',
+    )
+    tranche2_price = fields.Monetary(
+        currency_field='currency_id',
+        default=43.0,
+        string='Tranche 2 Base Price',
+        help='Monthly base amount for tranche 2 (more than 5 hours per week).',
+    )
     charge_ids = fields.One2many('afa.acollida.charge', 'config_id', readonly=True)
 
     def init(self):
@@ -101,6 +116,15 @@ class AfaAcollidaConfig(models.Model):
                 raise ValidationError(
                     _('Choose an inbound payment mode in the configuration company.')
                 )
+
+    def tranche_price(self, tranche):
+        """Base monthly amount configured for a tranche number (1 or 2)."""
+        self.ensure_one()
+        if tranche == 1:
+            return self.tranche1_price
+        if tranche == 2:
+            return self.tranche2_price
+        return False
 
     def unlink(self):
         if (

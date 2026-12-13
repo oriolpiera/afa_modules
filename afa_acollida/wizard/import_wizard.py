@@ -1,7 +1,6 @@
 import hashlib
 from collections import defaultdict
 from datetime import date
-from decimal import Decimal
 
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -16,7 +15,6 @@ _TRANCHES = {
     '2on': 2,
     'segon': 2,
 }
-_TRANCHE_PRICES = {1: Decimal('24.00'), 2: Decimal('43.00')}
 _MONTH_SELECTION = [(str(number), name.title()) for name, number in file_format.MONTHS]
 
 
@@ -300,11 +298,12 @@ class AfaAcollidaImportWizard(models.TransientModel):
             warnings.append(_('The tranche does not match the weekly hours.'))
 
         check_tranche = tranche or expected_tranche
-        if check_tranche and line.base_amount:
-            expected_base = float(_TRANCHE_PRICES[check_tranche])
+        base_price = self.config_id.tranche_price(check_tranche) if check_tranche else False
+        if base_price and line.base_amount:
+            expected_base = base_price
             if line.base_amount != expected_base:
                 warnings.append(_('The base monthly amount does not match the tranche.'))
-            reduced_base = float(_TRANCHE_PRICES[check_tranche] * Decimal('0.75'))
+            reduced_base = round(expected_base * 0.75, 2)
             if monthly_amount and monthly_amount not in {expected_base, reduced_base}:
                 warnings.append(_('The monthly amount differs from the base or three-week tariff.'))
         elif monthly_amount and not line.base_amount:

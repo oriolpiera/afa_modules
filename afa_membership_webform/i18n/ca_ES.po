@@ -184,7 +184,13 @@ msgstr "Data d'acceptació del mandat"
 
 #. module: afa_membership_webform
 #: model:ir.model.fields,field_description:afa_membership_webform.field_afa_membership_application__mandate_terms_version
+#: model:ir.model.fields,field_description:afa_membership_webform.field_res_company__afa_mandate_terms_version
 msgid "Mandate Terms Version"
+msgstr "Versió de les condicions del mandat"
+
+#. module: afa_membership_webform
+#: model_terms:ir.ui.view,arch_db:afa_membership_webform.view_res_config_settings_afa_webform
+msgid "Mandate terms version"
 msgstr "Versió de les condicions del mandat"
 
 #. module: afa_membership_webform
@@ -192,6 +198,11 @@ msgstr "Versió de les condicions del mandat"
 #: model:ir.ui.menu,name:afa_membership_webform.menu_membership_applications
 msgid "Membership Applications"
 msgstr "Sol·licituds d'alta com a soci/a"
+
+#. module: afa_membership_webform
+#: model_terms:ir.ui.view,arch_db:afa_membership_webform.view_res_config_settings_afa_webform
+msgid "Membership Web Form"
+msgstr "Formulari web d'alta"
 
 #. module: afa_membership_webform
 #: model_terms:ir.ui.view,arch_db:afa_membership_webform.view_membership_application_form

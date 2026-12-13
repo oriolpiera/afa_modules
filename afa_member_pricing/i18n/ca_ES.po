@@ -29,11 +29,6 @@ msgid "AFA Non-member Pricelist"
 msgstr "Tarifa per a no socis de l'AFA"
 
 #. module: afa_member_pricing
-#: model_terms:ir.ui.view,arch_db:afa_member_pricing.view_res_config_settings_afa_pricing
-msgid "AFA Pricing"
-msgstr "Tarifes de l'AFA"
-
-#. module: afa_member_pricing
 #: model:ir.model.fields,field_description:afa_member_pricing.field_sale_order_line__afa_manual_discount
 msgid "Afa Manual Discount"
 msgstr "Descompte manual de l'AFA"
