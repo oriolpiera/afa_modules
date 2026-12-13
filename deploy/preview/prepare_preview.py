@@ -21,8 +21,8 @@ def prepare_preview(env):
         }
     )
 
-    service = env.ref('afa_extracurricular.demo_chess_club')
-    subscription = env.ref('afa_extracurricular.demo_chess_enrollment')
+    service = env.ref('afa_extracurricular.demo_escacs_club')
+    subscription = env.ref('afa_extracurricular.demo_escacs_enrollment')
     service.write(
         {
             'invoice_journal_id': sales_journal.id,

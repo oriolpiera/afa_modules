@@ -6,20 +6,20 @@ from odoo.tests.common import TransactionCase
 
 class TestFamilyDemo(TransactionCase):
     def test_demo_families_and_contacts(self):
-        first = self.env.ref('afa_family.demo_family_cedar', raise_if_not_found=False)
+        first = self.env.ref('afa_family.demo_family_serra', raise_if_not_found=False)
         if not first:
             if os.environ.get('AFA_EXPECT_DEMO') == '1':
                 self.fail('Demo records are required for this test run')
             self.skipTest('Demo records were not loaded')
 
-        second = self.env.ref('afa_family.demo_family_maple')
+        second = self.env.ref('afa_family.demo_family_puig')
         self.assertEqual(len(first | second), 2)
         self.assertNotEqual(first.billing_partner_id, second.billing_partner_id)
 
         contact_ids = set()
         for family, guardian_names, student_names in (
-            (first, ('cedar_payer', 'cedar_guardian'), ('cedar_student_1', 'cedar_student_2')),
-            (second, ('maple_payer', 'maple_guardian'), ('maple_student_1', 'maple_student_2')),
+            (first, ('serra_payer', 'serra_guardian'), ('serra_student_1', 'serra_student_2')),
+            (second, ('puig_payer', 'puig_guardian'), ('puig_student_1', 'puig_student_2')),
         ):
             guardians = self.env['res.partner'].browse(
                 [self.env.ref(f'afa_family.demo_{name}').id for name in guardian_names]

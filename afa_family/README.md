@@ -41,7 +41,7 @@ exercise `account.move` because this addon deliberately does not depend on `acco
 
 ## Fictitious demo contacts
 
-Installing with demo enabled adds the Cedar and Maple example families. Each
+Installing with demo enabled adds the Serra and Puig example families. Each
 has two guardian contacts, two student contacts, and one designated guardian
 payer. No real names, addresses, or contact details are included. The payer
 contact is created unassigned first; creating its family links that existing
