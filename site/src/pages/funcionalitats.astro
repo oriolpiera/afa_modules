@@ -11,8 +11,8 @@ interface Area {
   title: string;
   intro: string;
   points: string[];
-  // doc: path inside the repo for the module's README; defaults to README.md.
-  modules: { name: string; what: string; doc?: string }[];
+  // Chips link to the Catalan page in docs/moduls/<name>.md.
+  modules: { name: string; what: string }[];
   shot?: { src: typeof familia; alt: string; caption: string };
 }
 
@@ -128,7 +128,7 @@ const areas: Area[] = [
       'Monitoratge d\'errors del navegador amb Sentry.',
     ],
     modules: [
-      { name: 'afa_attendance_kiosk_pwa', what: 'Kiosc de presència', doc: 'blob/main/afa_attendance_kiosk_pwa/README.rst' },
+      { name: 'afa_attendance_kiosk_pwa', what: 'Kiosc de presència' },
       { name: 'afa_sentry_web', what: 'Errors a Sentry' },
     ],
   },
@@ -161,7 +161,7 @@ const areas: Area[] = [
             <ul class="chips">
               {area.modules.map((m) => (
                 <li>
-                  <a href={repo(m.doc ?? `blob/main/${m.name}/README.md`)} title={m.what}>{m.name}</a>
+                  <a href={repo(`blob/main/docs/moduls/${m.name}.md`)} title={m.what}>{m.name}</a>
                 </li>
               ))}
             </ul>

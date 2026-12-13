@@ -11,6 +11,9 @@ Tres nivells, segons qui llegeixi:
    2. [Preparar un curs escolar](guides/02-preparar-un-curs-escolar.md)
    3. [Gestionar els cobraments](guides/03-gestionar-cobraments.md)
    4. [Gestionar les activitats](guides/04-gestionar-activitats.md)
+
+   I [fitxes de cada mòdul en català](moduls/): una pàgina per addon amb el
+   seu abast, configuració i regles, traducció fidel del `README` tècnic.
 3. **Documentació tècnica** — la fitxa de cada mòdul al seu `README`
    (abast, configuració, regles de negoci, proves) i
    [CONTRIBUTING.md](../CONTRIBUTING.md) per a desenvolupament, CI i eines.
