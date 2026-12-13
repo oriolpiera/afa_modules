@@ -130,12 +130,22 @@ def called_names(function):
 
 
 def collect_calls(parsed):
-    """Map each method name in a file to the names it calls."""
-    direct = {}
+    """Map each class in a file to its method name -> calls, unexpanded.
+
+    Keyed per class on purpose. One file can hold several models and two of them can define the same
+    method name: afa_extracurricular/models/partner.py extends res.partner and afa.family, each with
+    action_open_afa_extracurriculars(). Merging them would let a guard in one class mark the other
+    as safe, which is the one error a report like this cannot afford to make.
+    """
+    by_class = {}
     for node in ast.walk(parsed):
-        if isinstance(node, ast.FunctionDef):
-            direct.setdefault(node.name, set()).update(called_names(node))
-    return direct
+        if not isinstance(node, ast.ClassDef):
+            continue
+        direct = by_class.setdefault(node.name, {})
+        for method in node.body:
+            if isinstance(method, ast.FunctionDef):
+                direct.setdefault(method.name, set()).update(called_names(method))
+    return by_class
 
 
 def one_hop(direct):
@@ -184,64 +194,85 @@ def classify(function, owns_repo_model, buttons, decorators, graph):
 
 
 SAMPLE = '''
-class Sample(models.Model):
-    _name = 'afa.sample'
+class First(models.Model):
+    _name = 'afa.first'
 
     def comment_only(self):
         """TODO: add has_group check before this uses check_access_rights properly."""
         # call check_record_rule here later
         return self.env['res.partner'].sudo().search([])
 
+    def via_helper(self):
+        self._board_only()
+        return True
+
+    def _board_only(self):
+        # The name deliberately does not match GUARD_CALL_PREFIXES: only resolving the call into the
+        # helper can find the check inside it.
+        if not self.env.user.has_group('base.group_erp_manager'):
+            raise AccessError('Only the board may do this.')
+        return True
+
     def actually_guarded(self):
         if not self.env.user.has_group('base.group_system'):
             raise AccessError('Only administrators may do this.')
         return True
 
-    def via_helper(self):
-        self._require_board()
-        return True
-
-    def _require_board(self):
-        if not self.env.user.has_group('base.group_erp_manager'):
-            raise AccessError('Only the board may do this.')
-        return True
-
     def parent_override(self):
         return super().write({'name': 'x'})
+
+
+class Second(models.Model):
+    _name = 'afa.second'
+
+    def via_helper(self):
+        return True
 '''
 
 
 def self_test():
-    """Guard the scanner itself: a comment must never read as a permission check."""
+    """Guard the scanner itself: a comment is not a check, and one class is not another."""
+    parsed = ast.parse(SAMPLE)
+    classes = {node.name: node for node in parsed.body if isinstance(node, ast.ClassDef)}
     methods = {
-        node.name: node
-        for node in ast.parse(SAMPLE).body[0].body
-        if isinstance(node, ast.FunctionDef)
+        name: {node.name: node for node in cls.body if isinstance(node, ast.FunctionDef)}
+        for name, cls in classes.items()
     }
-    graph = one_hop(collect_calls(ast.parse(SAMPLE)))
+    raw = collect_calls(parsed)
+    graph = {name: one_hop(d) for name, d in raw.items()}
+    first, second = methods['First'], methods['Second']
+
     cases = {
         'a comment is not a permission check': classify(
-            methods['comment_only'], True, set(), [], graph
+            first['comment_only'], True, set(), [], graph['First']
         )
         == {'name': 'comment_only', 'category': 'leak', 'privileged': True},
-        'a check reached through a helper counts': classify(
-            methods['via_helper'], True, set(), [], graph
+        'a check inside a helper counts': classify(
+            first['via_helper'], True, set(), [], graph['First']
         )
         is None,
+        'that case needs the expansion, not a name match': (
+            not direct_check(raw['First']['via_helper'])
+            and direct_check(graph['First']['via_helper'])
+        ),
+        'a helper in another class does not guard this one': classify(
+            second['via_helper'], True, set(), [], graph['Second']
+        )['category']
+        == 'leak',
         'has_group() plus a raise is a permission check': classify(
-            methods['actually_guarded'], True, set(), [], graph
+            first['actually_guarded'], True, set(), [], graph['First']
         )
         is None,
         'a view button is a guard, never a leak': classify(
-            methods['comment_only'], True, {'comment_only'}, [], graph
+            first['comment_only'], True, {'comment_only'}, [], graph['First']
         )['category']
         == 'guard',
         'a foreign method that calls super() is an override': classify(
-            methods['parent_override'], False, set(), [], graph
+            first['parent_override'], False, set(), [], graph['First']
         )['category']
         == 'parent',
         'a foreign method without super() is ours to close': classify(
-            methods['comment_only'], False, set(), [], graph
+            first['comment_only'], False, set(), [], graph['First']
         )['category']
         == 'leak',
     }
@@ -276,14 +307,14 @@ def scan(root):
         # over-reported, which is the safe direction for a review list.
         # failure this report cannot afford. A guard inherited from another addon is therefore
         # over-reported, which is the safe direction for a review list.
-        graphs[path] = one_hop(collect_calls(parsed))
+        graphs[path] = {cls: one_hop(d) for cls, d in collect_calls(parsed).items()}
 
     for path in paths:
         source, parsed = trees[path]
-        graph = graphs[path]
         for node in parsed.body:
             if not isinstance(node, ast.ClassDef):
                 continue
+            graph = graphs[path].get(node.name, {})
             names = model_names(node)
             owns = bool(names['owns']) or bool(set(names['inherits']) & owned)
             for function in node.body:
