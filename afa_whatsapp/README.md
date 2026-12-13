@@ -30,7 +30,7 @@ Si us plau, fes servir la referència %(referencia)s per al pagament.
 
 Notes:
 
-- Only the five known tokens are replaced; stray `%` signs and unknown
+- Only the seven known tokens are replaced; stray `%` signs and unknown
   tokens (e.g. `%(secret)s`) are left untouched and never crash.
 - With an empty template the upstream English default still applies.
 - The same logic applies to single and multi (mass) actions on both
