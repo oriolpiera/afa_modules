@@ -1,5 +1,6 @@
 from odoo import fields
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.service.model import get_public_method
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
@@ -163,15 +164,45 @@ class TestFamilyProvisioning(TransactionCase):
                 self._intake(payer={'name': 'Una Bruc', 'vat': 'DNI%', 'iban': IBAN})
             )
 
+    def _holds_advisory_lock(self, key):
+        """Whether this transaction holds the advisory lock named by hashtext() of ``key``.
+
+        The lock is taken with a 32-bit key, so PostgreSQL reports it in pg_locks.objid and
+        spends classid on the sign extension.
+        """
+        self.env.cr.execute(
+            "SELECT 1 FROM pg_locks WHERE pid = pg_backend_pid() AND locktype = 'advisory' "
+            'AND objid = hashtext(%s)::oid',
+            [key],
+        )
+        return bool(self.env.cr.fetchone())
+
     def test_intake_holds_the_family_name(self):
         self.Family.afa_provision_family(self._intake())
 
-        self.env.cr.execute(
-            'SELECT count(*) FROM pg_locks WHERE pid = pg_backend_pid() AND locktype = %s',
-            ['advisory'],
-        )
-        # One lock for the family name, one for the guardian identity lookup.
-        self.assertGreaterEqual(self.env.cr.fetchone()[0], 1)
+        self.assertTrue(self._holds_advisory_lock('afa.family|Fam Bruc'))
+
+    def test_intake_holds_the_guardian_id_it_matches_on(self):
+        intake = self._intake(payer={'name': 'Una Bruc', 'vat': 'dni7007', 'iban': IBAN})
+        self.Family.afa_provision_family(intake)
+
+        # The ID is normalized before it is hashed, so the lock keys on the stored form.
+        self.assertTrue(self._holds_advisory_lock('afa.guardian|DNI7007'))
+        self.assertTrue(self._holds_advisory_lock('afa.family|Fam Bruc'))
+
+    def test_the_seam_is_not_reachable_over_rpc(self):
+        """Odoo serves public model methods without checking access rights."""
+        for name in ('afa_provision_family', 'afa_existing_family', 'afa_lock_family_name'):
+            with self.subTest(name=name), self.assertRaises(AccessError):
+                get_public_method(self.Family, name)
+
+    def test_an_intake_cannot_write_records_the_contact_only_points_at(self):
+        for key in ('bank_ids', 'category_id', 'not_a_column'):
+            intake = self._intake(mandate=None, payer={'name': 'Una Bruc', key: [(2, 1, 0)]})
+            with self.subTest(key=key), self.assertRaises(UserError):
+                self.Family.afa_provision_family(intake)
+
+        self.assertFalse(self.env['res.partner'].search_count([('name', '=', 'Una Bruc')]))
 
     def test_existing_family_locks_the_name_before_answering(self):
         family = self.Family.afa_provision_family(self._intake())
