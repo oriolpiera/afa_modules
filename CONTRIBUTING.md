@@ -44,6 +44,10 @@ automàticament; `afa_whatsapp` només es pot provar localment si ja el teniu a
 
 ### Arrencada i proves
 
+Per provar el projecte com el veuria una AFA, useu `make demo`
+([docs/provar.md](docs/provar.md)). Les comandes següents són per al cicle de
+proves d'un sol addon, que és el que feu des d'aquí:
+
 ```sh
 docker compose -f compose.test.yaml up -d db
 docker compose -f compose.test.yaml run --rm odoo \
@@ -121,6 +125,10 @@ altres dades reals.
 
 ## Eines de manteniment
 
+- `Makefile` — `make demo` (prova d'una sola comanda, [docs/provar.md](docs/provar.md)),
+  `make stop`, `make reset`, `make logs` i `make deps`. Embolcalla
+  `compose.test.yaml` sense redefinir-lo: la CI i les comandes de prova
+  d'addon d'aquest document segueixen cridant `docker compose` directament.
 - `tools/fetch-oca-deps.sh` — prepara les còpies OCA amb revisions fixades.
 - `python3 tools/module_catalog.py` — genera un inventari de descripcions i
   dependències llegit dels `__manifest__.py`. El catàleg del README és una

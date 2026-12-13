@@ -65,26 +65,26 @@ tècnica de cada mòdul quan cal aprofundir:
 
 ## Provar-ho
 
-Amb Docker podeu aixecar una instància de proves amb dades fictícies en
-uns minuts. La guia completa és a [Provar el projecte](docs/provar.md); el
-resum:
+Amb Docker podeu aixecar una instància de proves amb dades fictícies en uns
+minuts. La guia completa és a [Provar el projecte](docs/provar.md); el resum:
 
 ```sh
 git clone https://github.com/oriolpiera/afa_modules
 cd afa_modules
-./tools/fetch-oca-deps.sh   # dependències OCA amb les revisions fixades
-docker compose -f compose.test.yaml up -d db
-docker compose -f compose.test.yaml run --rm odoo \
-  -d afa_demo \
-  -i afa_family,afa_membership,afa_member_pricing,afa_service_subscription,afa_school_course,afa_school_calendar,afa_extracurricular,afa_acollida,afa_sepa,afa_sepa_return_fee,afa_invoice_receipt,afa_account_reconcile,afa_family_import \
-  --with-demo --stop-after-init --log-level=warn \
-  --db_host=db --db_user=odoo --db_password=odoo
-docker compose -f compose.test.yaml up -d odoo
+make demo
 ```
+
+`make demo` comprova que Docker i Compose hi són, baixa les dependències OCA amb
+les revisions fixades, crea la base de dades `afa_demo` amb els 13 addons d'ús
+diari i les dades fictícies, i arrenca l'Odoo. Quan acaba imprimeix l'URL, el nom
+de la base de dades i l'avís de les credencials.
 
 Obriu `http://127.0.0.1:8079`, trieu la base de dades `afa_demo` i entreu amb
 `admin` / `admin`. És un entorn de proves amb credencials de desenvolupament:
-no l'exposeu mai a la xarxa ni hi poseu dades reals.
+no l'exposeu mai a la xarxa ni hi poseu dades reals. Repetir `make demo` no
+esborra res; `make stop` atura la pila i `make reset` la destrueix per tornar a
+començar. Si el vostre entorn no té `make`, [docs/provar.md](docs/provar.md)
+conserva els passos manualment.
 
 ## Instal·lar-ho en producció
 

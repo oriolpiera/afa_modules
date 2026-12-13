@@ -12,9 +12,58 @@ Hi ha tres camins segons quina sigui la vostra situació:
 | Instal·lació | Una AFA que ja ha decidit fer servir els mòduls | [instalacio.md](instalacio.md) |
 | Desenvolupament | Qui vol modificar o ampliar els mòduls | [../CONTRIBUTING.md](../CONTRIBUTING.md) |
 
-## Prova local en 10 minuts
+## Prova local en una comanda
 
-Requisits: Docker Engine i Compose, i prou disc per a un parell de contenidors.
+Requisits: Docker Engine, Compose i `make`, i prou disc per a un parell de
+contenidors.
+
+```sh
+git clone https://github.com/oriolpiera/afa_modules
+cd afa_modules
+make demo
+```
+
+`make demo` fa tot el procés:
+
+1. comprova que Docker i Compose hi són;
+2. baixa les còpies OCA amb les revisions fixades amb
+   [`tools/fetch-oca-deps.sh`](../tools/fetch-oca-deps.sh), o reutilitza les que ja hi són;
+3. arrenca PostgreSQL i, si no existeix, crea la base de dades `afa_demo` amb els
+   13 addons d'ús diari i les dades fictícies (famílies Cedar i Maple,
+   activitat d'escacs, facturació del curs actual);
+4. arrenca l'Odoo i espera que respongui.
+
+Quan acaba imprimeix el que necessiteu per entrar-hi:
+
+- URL: `http://127.0.0.1:8079`
+- Base de dades: `afa_demo`
+- Usuari: `admin` / `admin`
+
+El primer cop triga uns minuts, perquè descarrega les imatges i instal·la els
+mòduls. Repetir `make demo` no esborra res: si `afa_demo` ja té els addons
+instal·lats la reutilitza i només s'assegura que l'Odoo està arrencat. Si troba
+una base de dades a mig crear per una instal·lació anterior interrompuda, us diu
+quines opcions teniu i no toca res.
+
+Quatre ordres més per a la pila de proves:
+
+| Comanda | Què fa |
+| --- | --- |
+| `make stop` | atura la pila; les dades persisteixen als volums |
+| `make reset` | destrueix els volums per començar de zero (demana confirmació) |
+| `make logs` | mostra les darreres 50 línies de l'Odoo |
+| `make deps` | baixa les còpies OCA que falten o les torna a la revisió fixada |
+
+Aquesta pila és compartida: `make reset` elimina **totes** les bases de dades del
+volum, no només `afa_demo`, i `make stop` atura també els contenidors que
+[CONTRIBUTING.md](../CONTRIBUTING.md) fa servir per provar mòduls individuals. Si
+voleu una demo sense tocar la resta, poseu-hi un nom propi:
+`make demo DB=afa_demo_2`. Si canvieu el port a `compose.test.yaml`,
+digueu-l'hi també: `make demo URL=http://127.0.0.1:9000`.
+
+### Sense `make`
+
+Els mateixos passos, un per un:
 
 ```sh
 git clone https://github.com/oriolpiera/afa_modules
@@ -46,8 +95,7 @@ docker compose -f compose.test.yaml up -d odoo
 
 Atureu la pila amb `docker compose -f compose.test.yaml down` (les dades
 persisteixen). Per començar de zero: `docker compose -f compose.test.yaml
-down -v` i torneu a executar la comanda d'instal·lació. Utilitzeu sempre un nom
-de base de dades nou per a cada instal·lació de prova.
+down -v` i torneu a executar la comanda d'instal·lació.
 
 ## Què provar?
 
@@ -65,10 +113,10 @@ Seguiu les guies de procés amb les dades de demostració:
 ## Limitacions de la prova
 
 - Els mòduls de botiga, web i WhatsApp (`afa_apparel_shop`, `afa_website`,
-  `afa_membership_webform`, `afa_whatsapp`) no s'inclouen a la comanda
-  anterior: requereixen configuració addicional i, en el cas de WhatsApp, el
-  mòdul propietari de Cybrosys. Podeu afegir els de web a la llista `-i` per
-  veure'ls.
+  `afa_membership_webform`, `afa_whatsapp`) no els instal·la `make demo`:
+  requereixen configuració addicional i, en el cas de WhatsApp, el mòdul
+  propietari de Cybrosys. Podeu afegir els de web a la llista `-i` de la
+  comanda manual per veure'ls.
 - Els fluxos del banc (versió `pain.008` acceptada, devolucions) només es
   poden validar del tot amb una entitat bancària real en producció.
 - El correu sortint no està configurat a la pila de proves: els avisos per
@@ -77,7 +125,13 @@ Seguiu les guies de procés amb les dades de demostració:
 
 ## Si us quedeu encallats
 
-Això és un projecte comunitari en fase de millora de la documentació: si una
-secció no és clara o us falta un pas, feu-nos-ho saber obrint un
+`make demo` diu clarament què falta si Docker no hi és o si el dimoni no
+respon. Si la base de dades no s'ha creat, el motiu és a la sortida de la mateixa
+comanda; si l'Odoo ja està arrencat però `http://127.0.0.1:8079` no respon,
+`make logs` mostra les darreres 50 línies del servidor. Les causes més habituals
+són poc disc o el port 8079 ocupat per una altra pila: `docker ps` ho aclareix.
+
+Després, això és un projecte comunitari en fase de millora de la documentació: si
+una secció no és clara o us falta un pas, feu-nos-ho saber obrint un
 [issue](https://github.com/oriolpiera/afa_modules/issues). Cada experiència de
 prova que no necessita ajuda del mantenidor és documentació que funciona.
