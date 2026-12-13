@@ -59,7 +59,7 @@ mounts. Neither file belongs in Git or a backup shared publicly.
    docker compose --profile initialize run --rm initialize
    ```
 
-   The initializer installs all thirteen AFA addons and the `mis_builder` and
+   The initializer installs all fifteen AFA addons and the `mis_builder` and
    `l10n_es_mis_report` reporting modules without demo data into the new
    `afa_prod` database. Set the initial Odoo `admin` password from the protected
    `.env` before making the web service public:
