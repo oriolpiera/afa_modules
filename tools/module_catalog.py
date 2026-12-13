@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Generate the AFA module catalog from addon manifests.
+"""Generate an AFA module inventory from addon manifests.
 
-Prints a Markdown table (module, one-line summary, dependencies split into
-internal addons, OCA/vendor modules, and Odoo core) suitable for the
-repository README catalog section. Run from anywhere:
+Prints a Markdown table (module, summary, dependencies split into internal
+addons, OCA/vendor modules, and Odoo core). The README catalog is editorial
+Catalan prose; use this inventory to keep its dependency columns honest.
+Run from anywhere:
 
     python3 tools/module_catalog.py
 

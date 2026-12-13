@@ -122,9 +122,10 @@ altres dades reals.
 ## Eines de manteniment
 
 - `tools/fetch-oca-deps.sh` — prepara les còpies OCA amb revisions fixades.
-- `python3 tools/module_catalog.py` — genera la taula del catàleg de mòduls a
-  partir dels `__manifest__.py`. Si afegiu o canvieu un mòdul, executeu-lo i
-  actualitzeu el README perquè la taula no es desviï.
+- `python3 tools/module_catalog.py` — genera un inventari de descripcions i
+  dependències llegit dels `__manifest__.py`. El catàleg del README és una
+  taula editorial en català; compareu-la amb l'inventari quan afegiu o canvieu
+  un mòdul perquè les dependències no es desviïn.
 
 ## Eines operatives
 

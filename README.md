@@ -98,8 +98,10 @@ són de l'associació, no d'aquest repositori.
 ## Catàleg de mòduls
 
 Els 20 mòduls són a la producció de l'AFA Escola La Bòbila. La classificació
-agrupa els mòduls per funcionalitat i indica què necessita cadascun; aquesta
-taula es genera a partir dels manifests amb `python3 tools/module_catalog.py`.
+agrupa els mòduls per funcionalitat i indica què necessita cadascun. Aquesta
+taula es manté manualment; `python3 tools/module_catalog.py` genera un inventari
+de les descripcions i dependències dels manifests (anglesa, sis columnes) per
+contrastar-la i detectar desviacions.
 
 ### Nucli: famílies, socis i serveis
 
