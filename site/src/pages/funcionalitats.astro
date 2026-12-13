@@ -7,7 +7,8 @@ interface Area {
   title: string;
   intro: string;
   points: string[];
-  modules: { name: string; what: string }[];
+  // doc: path inside the repo for the module's README; defaults to README.md.
+  modules: { name: string; what: string; doc?: string }[];
 }
 
 const areas: Area[] = [
@@ -107,7 +108,7 @@ const areas: Area[] = [
       'Monitoratge d\'errors del navegador amb Sentry.',
     ],
     modules: [
-      { name: 'afa_attendance_kiosk_pwa', what: 'Kiosc de presència' },
+      { name: 'afa_attendance_kiosk_pwa', what: 'Kiosc de presència', doc: 'blob/main/afa_attendance_kiosk_pwa/README.rst' },
       { name: 'afa_sentry_web', what: 'Errors a Sentry' },
     ],
   },
@@ -140,7 +141,7 @@ const areas: Area[] = [
             <ul class="chips">
               {area.modules.map((m) => (
                 <li>
-                  <a href={repo(`blob/main/${m.name}/README.md`)} title={m.what}>{m.name}</a>
+                  <a href={repo(m.doc ?? `blob/main/${m.name}/README.md`)} title={m.what}>{m.name}</a>
                 </li>
               ))}
             </ul>
