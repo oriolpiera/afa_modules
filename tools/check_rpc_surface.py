@@ -129,23 +129,47 @@ def called_names(function):
     return names
 
 
-def has_permission_check(calls):
-    if 'su' in calls or calls & GUARD_RAISES:
-        return True
-    if calls & GUARD_CALLS:
+def collect_calls(parsed):
+    """Map each method name in a file to the names it calls."""
+    direct = {}
+    for node in ast.walk(parsed):
+        if isinstance(node, ast.FunctionDef):
+            direct.setdefault(node.name, set()).update(called_names(node))
+    return direct
+
+
+def one_hop(direct):
+    """Expand a name -> calls map so each method also sees what its own helpers call.
+
+    Exactly one hop, and no more. Resolving deeper, or across name collisions between files, starts
+    inventing permission checks that are not there: a method that calls ``_get_company_id()`` would
+    read as guarded because some unrelated ``_get_company_id`` somewhere raises AccessError.
+    """
+    expanded = {}
+    for name, calls in direct.items():
+        reachable = set(calls)
+        for helper in calls:
+            reachable |= direct.get(helper, set())
+        expanded[name] = reachable
+    return expanded
+
+
+def direct_check(calls):
+    """Whether a set of called names contains a real permission decision."""
+    if 'su' in calls or calls & GUARD_RAISES or calls & GUARD_CALLS:
         return True
     return any(name.startswith(prefix) for name in calls for prefix in GUARD_CALL_PREFIXES)
 
 
-def classify(function, owns_repo_model, buttons, decorators):
+def classify(function, owns_repo_model, buttons, decorators, graph):
     name = function.name
-    calls = called_names(function)
+    calls = graph.get(name) or called_names(function)
     privileged = bool(calls & PRIVILEGED_CALLS)
     called_by_client = name in buttons or any(
         decorator in decorators for decorator in CLIENT_DECORATORS
     )
 
-    if has_permission_check(calls) or not name[0].islower():
+    if direct_check(calls) or not name[0].islower():
         return None
     # A method a view or the client calls cannot be closed: it is reachable by design and has to
     # check permissions itself. This is tested first because privatizing a button breaks the UI.
@@ -173,6 +197,15 @@ class Sample(models.Model):
             raise AccessError('Only administrators may do this.')
         return True
 
+    def via_helper(self):
+        self._require_board()
+        return True
+
+    def _require_board(self):
+        if not self.env.user.has_group('base.group_erp_manager'):
+            raise AccessError('Only the board may do this.')
+        return True
+
     def parent_override(self):
         return super().write({'name': 'x'})
 '''
@@ -185,23 +218,30 @@ def self_test():
         for node in ast.parse(SAMPLE).body[0].body
         if isinstance(node, ast.FunctionDef)
     }
+    graph = one_hop(collect_calls(ast.parse(SAMPLE)))
     cases = {
-        'a comment is not a permission check': classify(methods['comment_only'], True, set(), [])
+        'a comment is not a permission check': classify(
+            methods['comment_only'], True, set(), [], graph
+        )
         == {'name': 'comment_only', 'category': 'leak', 'privileged': True},
+        'a check reached through a helper counts': classify(
+            methods['via_helper'], True, set(), [], graph
+        )
+        is None,
         'has_group() plus a raise is a permission check': classify(
-            methods['actually_guarded'], True, set(), []
+            methods['actually_guarded'], True, set(), [], graph
         )
         is None,
         'a view button is a guard, never a leak': classify(
-            methods['comment_only'], True, {'comment_only'}, []
+            methods['comment_only'], True, {'comment_only'}, [], graph
         )['category']
         == 'guard',
         'a foreign method that calls super() is an override': classify(
-            methods['parent_override'], False, set(), []
+            methods['parent_override'], False, set(), [], graph
         )['category']
         == 'parent',
         'a foreign method without super() is ours to close': classify(
-            methods['comment_only'], False, set(), []
+            methods['comment_only'], False, set(), [], graph
         )['category']
         == 'leak',
     }
@@ -228,9 +268,19 @@ def scan(root):
             if isinstance(node, ast.ClassDef):
                 owned.update(model_names(node)['owns'])
 
+    graphs = {}
     findings = []
     for path in paths:
         source, parsed = trees[path]
+        # Helpers resolve inside their own file only. Merging by name across files would let an
+        # over-reported, which is the safe direction for a review list.
+        # failure this report cannot afford. A guard inherited from another addon is therefore
+        # over-reported, which is the safe direction for a review list.
+        graphs[path] = one_hop(collect_calls(parsed))
+
+    for path in paths:
+        source, parsed = trees[path]
+        graph = graphs[path]
         for node in parsed.body:
             if not isinstance(node, ast.ClassDef):
                 continue
@@ -246,7 +296,7 @@ def scan(root):
                 ]
                 if any('api.private' in decorator for decorator in decorators):
                     continue
-                finding = classify(function, owns, buttons, decorators)
+                finding = classify(function, owns, buttons, decorators, graph)
                 if finding:
                     findings.append(
                         {
