@@ -51,3 +51,24 @@ class TestRpcSurface(TransactionCase):
     def test_membership_still_works_for_python_callers(self):
         self.assertTrue(callable(self.family.is_member_on))
         self.assertIn(self.family.is_member_on('2026-09-01'), (True, False))
+
+    def test_a_portal_parent_cannot_bill_the_annual_dues(self):
+        period = self.env['afa.membership.period'].create(
+            {
+                'name': 'Curs 2026-2027',
+                'date_start': '2026-07-01',
+                'date_end': '2027-06-30',
+            }
+        )
+        link = self.env['afa.membership'].create(
+            {'family_id': self.family.id, 'period_id': period.id}
+        )
+
+        portal = self.env(user=self.portal, su=False)['afa.membership']
+
+        # The wording proves it is the guard refusing, not the ACL on afa.membership: a remote
+        # caller browses ids inside its own environment and reaches the method body either way.
+        with self.assertRaisesRegex(AccessError, 'bill the annual dues'):
+            portal.browse(link.id).action_create_dues_invoice()
+        with self.assertRaisesRegex(AccessError, 'bill the annual dues'):
+            portal.browse(999999).action_create_dues_invoice()
