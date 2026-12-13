@@ -27,7 +27,7 @@ make demo
 
 1. comprova que Docker i Compose hi són;
 2. baixa les còpies OCA amb les revisions fixades amb
-   [`tools/fetch-oca-deps.sh`](../tools/fetch-oca-deps.sh);
+   [`tools/fetch-oca-deps.sh`](../tools/fetch-oca-deps.sh), o reutilitza les que ja hi són;
 3. arrenca PostgreSQL i, si no existeix, crea la base de dades `afa_demo` amb els
    13 addons d'ús diari i les dades fictícies (famílies Cedar i Maple,
    activitat d'escacs, facturació del curs actual);
@@ -52,7 +52,7 @@ Quatre ordres més per a la pila de proves:
 | `make stop` | atura la pila; les dades persisteixen als volums |
 | `make reset` | destrueix els volums per començar de zero (demana confirmació) |
 | `make logs` | mostra les darreres 50 línies de l'Odoo |
-| `make deps` | torna a deixar les còpies OCA a la revisió fixada |
+| `make deps` | baixa les còpies OCA que falten o les torna a la revisió fixada |
 
 Aquesta pila és compartida: `make reset` elimina **totes** les bases de dades del
 volum, no només `afa_demo`, i `make stop` atura també els contenidors que

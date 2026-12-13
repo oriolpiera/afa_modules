@@ -28,7 +28,7 @@ EXISTS_SQL := SELECT 1 FROM pg_database WHERE datname = current_database()
 COMPLETE_SQL := SELECT (count(*) = cardinality(string_to_array('$(DEMO_ADDONS)', ',')))::text FROM ir_module_module WHERE name = ANY (string_to_array('$(DEMO_ADDONS)', ',')) AND state = 'installed'
 
 .DEFAULT_GOAL := help
-.PHONY: help check-docker deps demo stop reset logs
+.PHONY: help check-docker deps oca-deps demo stop reset logs
 
 help:
 	@echo 'AFA demo stack - synthetic data, development credentials, localhost only.'
@@ -36,7 +36,7 @@ help:
 	@echo '  make stop    stop the stack and keep the data'
 	@echo '  make reset   destroy the stack volumes (asks first; FORCE=1 to skip)'
 	@echo '  make logs    last 50 lines of the Odoo container'
-	@echo '  make deps    re-checkout the pinned OCA revisions'
+	@echo '  make deps    download or restore the pinned OCA checkouts'
 	@echo 'Override with: DB=<name> URL=<url> COMPOSE="<cmd>" COMPOSE_FILE=<file>'
 
 check-docker:
@@ -51,23 +51,25 @@ check-docker:
 		exit 1; }
 
 deps: check-docker
-	@if [ "$(FORCE)" = "1" ]; then \
+	@./tools/fetch-oca-deps.sh
+
+# Fast path for demo only. The fetch script is idempotent but needs the network,
+# and a trial should not fail because github.com was unreachable while the pinned
+# checkouts are already on disk. "make deps" is the explicit way to repair them.
+oca-deps: check-docker
+	@missing=''; \
+	for dir in $(OCA_DIRS); do \
+		[ -d "$$dir" ] || missing="$$missing $$dir"; \
+	done; \
+	if [ -n "$$missing" ]; then \
+		echo "Fetching pinned OCA checkouts:$$missing"; \
 		./tools/fetch-oca-deps.sh; \
 	else \
-		missing=''; \
-		for dir in $(OCA_DIRS); do \
-			[ -d "$$dir" ] || missing="$$missing $$dir"; \
-		done; \
-		if [ -n "$$missing" ]; then \
-			echo "Fetching pinned OCA checkouts:$$missing"; \
-			./tools/fetch-oca-deps.sh; \
-		else \
-			echo 'Pinned OCA checkouts already present ($(OCA_DIRS)).'; \
-			echo 'Use "make deps FORCE=1" to re-checkout them.'; \
-		fi; \
+		echo 'Pinned OCA checkouts present ($(OCA_DIRS)).'; \
+		echo 'Run "make deps" to put them back on the pinned revision.'; \
 	fi
 
-demo: check-docker deps
+demo: check-docker oca-deps
 	@echo 'Starting PostgreSQL and waiting until it accepts connections...'
 	@$(DC) up -d --wait db
 	@exists=$$($(DC) exec -T db psql -U odoo -d $(DB) -tAc "$(EXISTS_SQL)" 2>/dev/null || true); \
