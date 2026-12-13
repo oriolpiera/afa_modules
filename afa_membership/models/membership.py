@@ -119,6 +119,9 @@ class Membership(models.Model):
 
     def action_create_dues_invoice(self, product=None):
         self.ensure_one()
+        self.env.user._afa_require_family_manager(
+            _('Only family managers can bill the annual dues.')
+        )
         if not self.active or (self.invoice_id and self.invoice_id.state != 'cancel'):
             raise ValidationError(
                 _('Only an active link without a current dues invoice can be invoiced.')

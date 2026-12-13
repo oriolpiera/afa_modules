@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import _, fields, models
 
 
 class AfaServiceLeave(models.TransientModel):
@@ -15,6 +15,9 @@ class AfaServiceLeave(models.TransientModel):
 
     def action_confirm(self):
         self.ensure_one()
+        self.env.user._afa_require_family_manager(
+            _('Only family managers can withdraw a student from a service.')
+        )
         self.subscription_id.action_leave(self.window_id)
         return {
             'type': 'ir.actions.act_window',

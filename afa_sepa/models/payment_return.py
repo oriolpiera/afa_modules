@@ -38,6 +38,9 @@ class PaymentReturn(models.Model):
 
     def action_confirm(self):
         self.ensure_one()
+        self.env.user._afa_require_accounting_manager(
+            _('Only accounting managers can confirm a payment return.')
+        )
         if self.afa_processed:
             raise UserError(_('This AFA payment return has already been processed.'))
 
@@ -125,6 +128,9 @@ class PaymentReturn(models.Model):
         return True
 
     def action_cancel(self):
+        self.env.user._afa_require_accounting_manager(
+            _('Only accounting managers can cancel a payment return.')
+        )
         if self.filtered('afa_processed'):
             raise UserError(
                 _(
@@ -135,6 +141,9 @@ class PaymentReturn(models.Model):
         return super().action_cancel()
 
     def action_draft(self):
+        self.env.user._afa_require_accounting_manager(
+            _('Only accounting managers can reset a payment return.')
+        )
         if self.filtered('afa_processed'):
             raise UserError(_('An AFA payment return cannot be reset to draft after processing.'))
         return super().action_draft()

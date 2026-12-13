@@ -64,7 +64,7 @@ GUARD_CALLS = {
     'check_access_rule',
     'check_record_rule',
 }
-GUARD_CALL_PREFIXES = ('_check_manager', '_require', '_access_check')
+GUARD_CALL_PREFIXES = ('_check_manager', '_require', '_access_check', '_afa_require')
 GUARD_RAISES = {'AccessError', 'Forbidden', 'RedirectWarning'}
 
 # Calls that mean the method touches records it does not plainly own.
