@@ -126,6 +126,30 @@ altres dades reals.
   dependències llegit dels `__manifest__.py`. El catàleg del README és una
   taula editorial en català; compareu-la amb l'inventari quan afegiu o canvieu
   un mòdul perquè les dependències no es desviïn.
+- `python3 tools/check_rpc_surface.py` — llista els mètodes de model que Odoo exposa per
+  RPC sense cap comprovació de permisos. `--json` dona una sortida estructurada i `--quiet`
+  només els comptadors; surt amb codi distint de zero si troba fuites. `--self-test` comprova
+  el propi classifier, per exemple que un comentari no compti mai com a comprovació de permisos.
+  La regla és a la secció següent i a [AGENTS.md](AGENTS.md).
+
+## Mètodes de model i RPC
+
+Odoo resol qualsevol mètode de model **públic** a `/web/dataset/call_kw` sense consultar
+`ir.model.access`, i construeix el conjunt de registres amb un `browse(ids)` nu: ni drets
+d'accés ni regles de registre. Per tant, qualsevol persona autenticada —també una família des
+del portal— pot cridar aquests mètodes amb els identificadors que vulgui.
+
+- Un mètode que cap client crida és `@api.private`. Ser una interfície entre addons no és un
+  motiu per deixar-lo públic: les crides de Python i les plantilles QWeb es resolen al
+  servidor i el decorator no les afecta.
+- Un mètode que un client sí que crida (un botó de vista o un component OWL) continua públic i
+  s'ha de comprovar els permisos ell mateix: `has_group()`, `check_access_rights()`,
+  `check_access_rule()` o una comparació d'empresa.
+- Mai `@api.private` sobre una **reimplementació** d'un mètode de core, OCA o d'un proveïdor:
+  `get_public_method()` recorre tot l'MRO i amagaria el nom també per al pare. Hi afegiu una
+  comprovació dins del mètode.
+- `sudo()` dins d'un mètode públic és la combinació perillosa: el mètode actua amb drets
+  elevats sobre identificadors triats per qui crida.
 
 ## Eines operatives
 

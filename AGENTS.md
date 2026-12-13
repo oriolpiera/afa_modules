@@ -1,0 +1,68 @@
+# Repository instructions for agents
+
+## Odoo model methods are a security boundary
+
+Odoo exposes **every public model method over RPC without checking access rights**.
+`odoo/service/model.py` is unambiguous about this:
+
+```python
+def get_public_method(model, name):
+    # "Accessible methods are public (in the sense that python defined it:
+    # not prefixed with '_') and are not decorated with @api.private."
+    if name.startswith('_') or name in _UNSAFE_ATTRIBUTES:
+        raise AccessError(...)
+
+def call_kw(model, name, args, kwargs):
+    ids, args = args[0], args[1:]
+    recs = model.browse(ids)          # no check_access_rights, no record rules
+```
+
+So `ir.model.access` protects `read`, `write`, `create` and `unlink` — and nothing else. Any other
+public method on any model is callable by any authenticated user, including a portal parent, with
+record ids of their choosing.
+
+Rules for new or changed model methods:
+
+1. **A method no client calls is `@api.private`.** Being an addon-to-addon interface is not a reason
+   to leave it public: Python callers, including QWeb templates rendered on the server, are
+   unaffected by the decorator.
+2. **A method a client does call stays public and checks permissions itself** — `has_group(...)`,
+   `check_access_rights(...)`, `check_access_rule(...)`, or a company match. View buttons and OWL
+   components reach methods through the same unguarded path.
+3. **Never put `@api.private` on an override** of a core, OCA or vendor method. `get_public_method`
+   walks the whole MRO, so marking the override hides the name for the parent as well and can break
+   views owned by other modules. Add a guard instead.
+4. **`sudo()` inside a public method is the dangerous combination**: the method acts with elevated
+   rights on ids the caller picks. If both are present, one of them has to go.
+5. Record-returning methods are not exempt. `self.env['model'].search(...)` under `sudo()` leaks
+   data even when nothing is written.
+
+## Verify
+
+```sh
+python3 tools/check_rpc_surface.py          # exit 1 when a leak is found
+python3 tools/check_rpc_surface.py --self-test  # the classifier itself
+python3 tools/check_rpc_surface.py --json   # machine-readable
+```
+
+The scanner cannot see permission checks that live in a helper the method calls, so its output is a
+review list, not a verdict. For anything that touches another family's data, add a test that calls
+the method through `odoo.service.model.get_public_method` as a portal user: `@api.private` makes it
+raise `AccessError`, which is the regression guard against a decorator being dropped later.
+
+Addon tests run in Docker (see `CONTRIBUTING.md`); `ruff check` and `ruff format --check` must be
+clean.
+
+## Renaming tests breaks CI
+
+`.github/workflows/odoo-tests.yml` asserts literal log markers such as
+`Starting TestFamilyImport.test_import_creates_family_guardians_students_bank_and_mandate`. Renaming
+a test class or method in `afa_family_import`, `afa_membership_webform`, `afa_sepa`, `afa_membership`
+or `afa_voting` fails the pipeline even when the suite is green. Update the workflow in the same
+commit.
+
+## This repository is often edited by more than one agent at a time
+
+Stage explicit paths, never `git add -A`: another session's work may be sitting in the same working
+tree. Verify a claim about the tree with `git status` and `git ls-remote` before acting on it or
+repeating it.

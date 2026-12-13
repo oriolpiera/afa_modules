@@ -122,6 +122,7 @@ class AfaServiceSubscription(models.Model):
         if self.search_count(domain):
             raise ValidationError(_('This student already has an overlapping subscription.'))
 
+    @api.private
     def action_leave(self, window):
         self.ensure_one()
         window.ensure_one()

@@ -1,9 +1,10 @@
-from odoo import models
+from odoo import api, models
 
 
 class Website(models.Model):
     _inherit = 'website'
 
+    @api.private
     def is_promotions_enabled(self):
         """Whether the website may advertise promo codes to customers.
 

@@ -117,6 +117,7 @@ class AfaAcollidaConfig(models.Model):
                     _('Choose an inbound payment mode in the configuration company.')
                 )
 
+    @api.private
     def tranche_price(self, tranche):
         """Base monthly amount configured for a tranche number (1 or 2)."""
         self.ensure_one()

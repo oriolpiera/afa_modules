@@ -235,6 +235,7 @@ class AfaVoting(models.Model):
         if not self.env.user.has_group('afa_voting.group_voting_manager'):
             raise AccessError(_('Only voting managers can manage votings.'))
 
+    @api.private
     def action_open(self):
         return {
             'type': 'ir.actions.act_window',

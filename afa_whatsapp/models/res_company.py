@@ -1,4 +1,4 @@
-from odoo import models
+from odoo import api, models
 
 # Tokens replaced inside the company WhatsApp template, e.g. "Hola %(nom)s".
 AFA_WHATSAPP_PLACEHOLDERS = (
@@ -15,6 +15,7 @@ AFA_WHATSAPP_PLACEHOLDERS = (
 class ResCompany(models.Model):
     _inherit = 'res.company'
 
+    @api.private
     def afa_whatsapp_message(self, values):
         """Fill the configured company WhatsApp template with record data.
 
@@ -41,6 +42,7 @@ class ResCompany(models.Model):
         bank = self.partner_id.bank_ids.filtered('acc_number').sorted('sequence')
         return bank[:1].acc_number or ''
 
+    @api.private
     def afa_whatsapp_wizard_action(self, message, partner):
         """Open the Cybrosys send wizard pre-filled with ``message``."""
         self.ensure_one()
