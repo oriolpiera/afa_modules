@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import Shot from '../components/Shot.astro';
 import { u, repo } from '../links';
+import families from '../assets/screenshots/llista-families.png';
 ---
 
 <Base
@@ -20,6 +22,14 @@ import { u, repo } from '../links';
       <div class="cta-row">
         <a class="btn btn-primary" href={u('/funcionalitats/')}>Descobreix les funcionalitats →</a>
         <a class="btn btn-ghost" href={u('/provar/')}>Prova el programari</a>
+      </div>
+      <div class="hero-shot">
+        <Shot
+          eager
+          src={families}
+          alt="Llista de famílies de la demostració, amb els tutors de facturació de cada família"
+          caption="Així es veu el cens de famílies de la demo: dues famílies fictícies, tutors i alumnes, amb un sol fitxer per llar."
+        />
       </div>
     </div>
   </section>

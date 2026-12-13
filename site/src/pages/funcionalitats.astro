@@ -1,6 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import Shot from '../components/Shot.astro';
 import { u, repo } from '../links';
+import familia from '../assets/screenshots/familia.png';
+import activitat from '../assets/screenshots/activitat.png';
+import factura from '../assets/screenshots/factura.png';
+import remesa from '../assets/screenshots/remesa.png';
 
 interface Area {
   icon: string;
@@ -9,6 +14,7 @@ interface Area {
   points: string[];
   // doc: path inside the repo for the module's README; defaults to README.md.
   modules: { name: string; what: string; doc?: string }[];
+  shot?: { src: typeof familia; alt: string; caption: string };
 }
 
 const areas: Area[] = [
@@ -30,6 +36,11 @@ const areas: Area[] = [
       { name: 'afa_school_course', what: 'Cursos escolars' },
       { name: 'afa_family_import', what: 'Importació inicial' },
     ],
+    shot: {
+      src: familia,
+      alt: 'Fitxa de la família Serra Font a l\'Odoo, amb els tutors i els alumnes',
+      caption: 'Un sol fitxer per família: tutors, alumnes, tutor de pagament i estatus de sòcia.',
+    },
   },
   {
     icon: '🎨',
@@ -48,6 +59,11 @@ const areas: Area[] = [
       { name: 'afa_extracurricular', what: 'Extraescolars' },
       { name: 'afa_school_calendar', what: 'Calendari i trimestres' },
     ],
+    shot: {
+      src: activitat,
+      alt: 'Fitxa de l\'activitat Escacs dels dilluns, amb el grup i l\'horari setmanal',
+      caption: 'L\'activitat «Escacs dels dilluns»: preus de sòcia, grup i horari setmanal.',
+    },
   },
   {
     icon: '🏦',
@@ -66,6 +82,11 @@ const areas: Area[] = [
       { name: 'afa_invoice_receipt', what: 'Rebuts de factura' },
       { name: 'afa_account_reconcile', what: 'Conciliació bancària' },
     ],
+    shot: {
+      src: remesa,
+      alt: 'Ordre de pagament SEPA generada, amb l\'adjunt del fitxer pain.008',
+      caption: 'Una remesa SEPA creada des de les factures del mes, amb el fitxer <code>pain.008</code> a punt per al banc.',
+    },
   },
   {
     icon: '🗳️',
@@ -151,6 +172,11 @@ const areas: Area[] = [
               {area.points.map((p) => <li>{p}</li>)}
             </ul>
           </div>
+          {area.shot && (
+            <div class="feature-shot">
+              <Shot src={area.shot.src} alt={area.shot.alt} caption={area.shot.caption} />
+            </div>
+          )}
         </article>
       ))}
     </div>
@@ -160,9 +186,10 @@ const areas: Area[] = [
     <div class="wrap">
       <div class="callout note">
         <p>
-          <strong>Aviat:</strong> captures reals de cada àrea obtingudes de la
-          instància de demostració amb dades fictícies. Mentrestant, pots veure-ho
-          amb les teves pròpies mans: <a href={u('/provar/')}>prova la demo</a>.
+          <strong>Nota:</strong> totes les captures provenen de la instància de
+          demostració amb famílies, preus i comptes bancaris completament
+          ficticis. Res del que es veu són dades reals. Pots recórrer el mateix
+          camí tu mateix: <a href={u('/provar/')}>prova la demo</a>.
         </p>
       </div>
     </div>

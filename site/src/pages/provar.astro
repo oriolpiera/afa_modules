@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import Shot from '../components/Shot.astro';
 import { u, repo } from '../links';
+import remesa from '../assets/screenshots/remesa.png';
 ---
 
 <Base
@@ -105,6 +107,13 @@ make demo</code></pre>
         El recorregut complet, pas a pas, és a la secció «Què provar?» de{" "}
         <a href={repo('blob/main/docs/provar.md')}>la guia de proves</a>.
       </p>
+      <div class="measure">
+        <Shot
+          src={remesa}
+          alt="Ordre de pagament SEPA PAY0008 en estat fitxer generat, amb dues línies de domiciliació i un total de seixanta euros"
+          caption="El final del recorregut: una remesa SEPA amb les dues famílies de la demo, amb el fitxer a punt per pujar al banc."
+        />
+      </div>
     </div>
   </section>
 </Base>
