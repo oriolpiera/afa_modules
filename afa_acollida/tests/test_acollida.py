@@ -42,6 +42,7 @@ class TestAcollida(TransactionCase):
         self.family = self.env['afa.family'].create(
             {'name': 'Acollida Family', 'billing_partner_id': guardian.id}
         )
+        self.family.manual_member = True
         self.other_guardian = self.env['res.partner'].create(
             {
                 'name': 'Other Guardian',
@@ -108,9 +109,9 @@ class TestAcollida(TransactionCase):
                     row.get('course', '3er'),
                     row.get('tranche', '1r'),
                     row.get('hours', '3.45'),
-                    row.get('base', '24,00 €'),
-                    row.get('september', '18,00 €'),
-                    row.get('october', '24,00 €'),
+                    row.get('base', '25,00 €'),
+                    row.get('september', '18,75 €'),
+                    row.get('october', '25,00 €'),
                     row.get('november', ''),
                     row.get('december', ''),
                     row.get('january', ''),
@@ -164,20 +165,22 @@ class TestAcollida(TransactionCase):
         self.assertEqual(charges.mapped('month'), [date(2026, 9, 1)])
         self.assertEqual(
             {charge.month: charge.amount for charge in charges},
-            {date(2026, 9, 1): 18},
+            {date(2026, 9, 1): 18.75},
         )
-        self.assertTrue(all(charge.base_amount == 24 for charge in charges))
+        self.assertTrue(all(charge.base_amount == 25 for charge in charges))
         self.assertTrue(all(charge.parent_name == self.other_guardian.name for charge in charges))
 
     def test_unselected_month_values_are_ignored(self):
         wizard = self._import(self._csv([{'september': 'not an amount'}]), month='10')
 
         self.assertEqual(wizard.line_ids.mapped('month'), [date(2026, 10, 1)])
-        self.assertEqual(wizard.line_ids.mapped('amount'), [24])
+        self.assertEqual(wizard.line_ids.mapped('amount'), [25])
         self.assertFalse(wizard.line_ids.error)
 
     def test_inconsistency_warnings_do_not_block_confirmation(self):
-        wizard = self._import(self._csv([{'hours': '7:00', 'tranche': '1r', 'base': '24,00 €'}]))
+        wizard = self._import(
+            self._csv([{'hours': '7:00', 'tranche': '1r', 'base': '45,00 €'}]), month='10'
+        )
         self.assertEqual(wizard.line_ids.mapped('action'), ['create'])
         self.assertTrue(
             all(
@@ -194,6 +197,155 @@ class TestAcollida(TransactionCase):
             ),
             1,
         )
+
+    def test_non_member_charged_member_fee_is_adapted(self):
+        self.family.manual_member = False
+        wizard = self._import(
+            self._csv([{'hours': '5', 'base': '25,00 €', 'september': '25,00 €'}]), month='9'
+        )
+        line = wizard.line_ids
+        self.assertEqual(line.member_status, 'nonmember')
+        self.assertEqual(line.action, 'create')
+        self.assertEqual(line.amount, 35)
+        self.assertEqual(line.base_amount, 35)
+        self.assertIn('was adapted from', line.warnings)
+        self.assertIn('is not a member in Odoo', line.warnings)
+
+        wizard.action_confirm()
+
+        charge = self.env['afa.acollida.charge'].search([('family_id', '=', self.family.id)])
+        self.assertEqual(charge.amount, 35)
+        self.assertEqual(charge.base_amount, 35)
+
+    def test_non_member_three_week_member_fee_is_scaled(self):
+        self.family.manual_member = False
+        wizard = self._import(
+            self._csv([{'hours': '5', 'base': '25,00 €', 'september': '18,75 €'}]), month='9'
+        )
+        self.assertEqual(wizard.line_ids.amount, 26.25)
+        self.assertEqual(wizard.line_ids.base_amount, 35)
+        self.assertIn('was adapted from', wizard.line_ids.warnings)
+
+    def test_member_charged_nonmember_fee_is_adapted_down(self):
+        wizard = self._import(
+            self._csv([{'hours': '5', 'base': '35,00 €', 'september': '35,00 €'}]), month='9'
+        )
+        self.assertEqual(wizard.line_ids.member_status, 'member')
+        self.assertEqual(wizard.line_ids.amount, 25)
+        self.assertEqual(wizard.line_ids.base_amount, 25)
+        self.assertIn('is a member in Odoo', wizard.line_ids.warnings)
+
+    def test_correct_nonmember_tariff_imports_without_adaptation(self):
+        self.family.manual_member = False
+        wizard = self._import(
+            self._csv([{'hours': '5', 'base': '35,00 €', 'september': '35,00 €'}]), month='9'
+        )
+        self.assertEqual(wizard.line_ids.amount, 35)
+        self.assertNotIn('adapted', wizard.line_ids.warnings or '')
+        self.assertNotIn('does not match', wizard.line_ids.warnings or '')
+
+    def test_membership_prices_apply_to_third_and_fourth_hour_tranches(self):
+        self.family.manual_member = False
+        over_ten = self._import(
+            self._csv(
+                [{'hours': '12', 'tranche': '2on', 'base': '65,00 €', 'september': '65,00 €'}]
+            ),
+            month='9',
+        )
+        self.assertEqual(over_ten.line_ids.amount, 80)
+        self.assertIn('was adapted from', over_ten.line_ids.warnings)
+
+        self.family.manual_member = True
+        over_fifteen = self._import(
+            self._csv(
+                [{'hours': '16', 'tranche': '2on', 'base': '80,00 €', 'september': '80,00 €'}]
+            ),
+            month='9',
+        )
+        self.assertEqual(over_fifteen.line_ids.amount, 80)
+        self.assertNotIn('adapted', over_fifteen.line_ids.warnings or '')
+
+    def test_ten_hour_boundary_uses_second_tranche(self):
+        wizard = self._import(
+            self._csv([{'hours': '10', 'tranche': '2on', 'base': '45,00 €', 'october': '45,00 €'}]),
+            month='10',
+        )
+        self.assertEqual(wizard.line_ids.amount, 45)
+        self.assertNotIn('does not match', wizard.line_ids.warnings or '')
+        self.assertNotIn('adapted', wizard.line_ids.warnings or '')
+
+    def test_custom_fee_for_nonmember_is_warned_not_adapted(self):
+        self.family.manual_member = False
+        wizard = self._import(
+            self._csv([{'hours': '5', 'base': '20,00 €', 'september': '20,00 €'}]), month='9'
+        )
+        self.assertEqual(wizard.line_ids.action, 'create')
+        self.assertEqual(wizard.line_ids.amount, 20)
+        self.assertIn('does not match the member or non-member tariff', wizard.line_ids.warnings)
+        wizard.action_confirm()
+        self.assertEqual(
+            self.env['afa.acollida.charge'].search([('family_id', '=', self.family.id)]).amount,
+            20,
+        )
+
+    def test_tariff_change_after_preview_readapts_the_workbook_amount(self):
+        self.family.manual_member = False
+        wizard = self._import(
+            self._csv([{'hours': '5', 'base': '25,00 €', 'september': '25,00 €'}]), month='9'
+        )
+        self.assertEqual(wizard.line_ids.amount, 35)
+
+        self.config.tranche1_nonmember_price = 40.0
+        wizard.action_confirm()
+
+        charge = self.env['afa.acollida.charge'].search([('family_id', '=', self.family.id)])
+        self.assertEqual(charge.amount, 40)
+        self.assertEqual(charge.base_amount, 40)
+
+    def test_adaptation_warning_survives_blocked_confirmation(self):
+        self.family.manual_member = False
+        wizard = self._import(
+            self._csv(
+                [
+                    {'hours': '5', 'base': '25,00 €', 'september': '25,00 €'},
+                    {'family': 'Unknown Family'},
+                ]
+            ),
+            month='9',
+        )
+        good = wizard.line_ids.filtered('family_id')
+        bad = wizard.line_ids - good
+        self.assertTrue(bad)
+        self.assertEqual(set(bad.mapped('action')), {'error'})
+
+        wizard.action_confirm()  # Blocked by the unresolved family row.
+
+        self.assertEqual(good.amount, 35)
+        self.assertIn('was adapted from', good.warnings)
+
+    def test_later_membership_change_drops_stale_adaptation(self):
+        self.family.manual_member = False
+        wizard = self._import(
+            self._csv([{'hours': '5', 'base': '25,00 €', 'september': '25,00 €'}]), month='9'
+        )
+        self.assertEqual(wizard.line_ids.amount, 35)
+
+        self.family.manual_member = True
+        wizard.action_confirm()
+
+        charge = self.env['afa.acollida.charge'].search([('family_id', '=', self.family.id)])
+        self.assertEqual((charge.amount, charge.base_amount), (25, 25))
+
+    def test_custom_base_with_correct_fee_warns_without_rewriting(self):
+        wizard = self._import(
+            self._csv([{'hours': '5', 'base': '20,00 €', 'september': '25,00 €'}]), month='9'
+        )
+        self.assertEqual(wizard.line_ids.amount, 25)
+        self.assertEqual(wizard.line_ids.base_amount, 20)
+        self.assertIn('base monthly amount does not match the tariff', wizard.line_ids.warnings)
+        wizard.action_confirm()
+        charge = self.env['afa.acollida.charge'].search([('family_id', '=', self.family.id)])
+        self.assertEqual((charge.amount, charge.base_amount), (25, 20))
 
     def test_import_matches_family_without_student_or_course(self):
         wizard = self._import(self._csv([{'student': '', 'course': ''}]))
@@ -311,7 +463,7 @@ class TestAcollida(TransactionCase):
         self.assertEqual(invoice.afa_service_month, date(2026, 9, 1))
         self.assertEqual(invoice.date, date(2026, 9, 30))
         self.assertEqual(invoice.invoice_date, generation_date)
-        self.assertEqual(invoice.invoice_line_ids.mapped('price_unit'), [18])
+        self.assertEqual(invoice.invoice_line_ids.mapped('price_unit'), [18.75])
         self.assertEqual(len(invoice.afa_acollida_charge_ids), 1)
         self.assertFalse(invoice.afa_acollida_charge_ids.student_id)
 
@@ -436,9 +588,9 @@ class TestAcollida(TransactionCase):
                 '3er',
                 '1r',
                 3.45,
-                24,
-                18,
-                24,
+                25,
+                18.75,
+                25,
                 None,
                 None,
                 None,
@@ -462,5 +614,5 @@ class TestAcollida(TransactionCase):
 
         wizard.action_preview()
 
-        self.assertEqual(wizard.line_ids.mapped('amount'), [18])
+        self.assertEqual(wizard.line_ids.mapped('amount'), [18.75])
         self.assertFalse(any(wizard.line_ids.mapped('error')))
