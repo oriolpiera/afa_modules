@@ -177,6 +177,11 @@ msgid "Member"
 msgstr "Soci/a"
 
 #. module: afa_membership
+#: model:ir.ui.menu,name:afa_membership.menu_afa_membership_root
+msgid "Members"
+msgstr "Soci/es"
+
+#. module: afa_membership
 #: model_terms:ir.ui.view,arch_db:afa_membership.view_afa_family_membership_form
 msgid "Membership"
 msgstr "Soci/a"

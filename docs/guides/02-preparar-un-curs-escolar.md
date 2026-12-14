@@ -33,7 +33,7 @@ Un curs tancat no es pot promocionar dues vegades.
 
 1. Creeu el producte de quota del nou curs (o reutilitzeu el mateix amb preu
    nou) i, si escau, el de fill addicional.
-2. **AFA → Family Period Links**: nou enllaç per família pel curs 2027/28 amb
+2. **AFA → Members → Family Period Links**: nou enllaç per família pel curs 2027/28 amb
    **Create Dues Invoice**; si la família té més d'un alumne actiu cal
    configurar també l'**Additional Child Product** o el botó roman ocult.
    L'import és una fotografia feta en crear la factura; canvis familiars
