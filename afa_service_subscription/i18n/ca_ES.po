@@ -220,7 +220,6 @@ msgstr "Diari"
 #. module: afa_service_subscription
 #: model:ir.model,name:afa_service_subscription.model_account_move
 #: model:ir.model.fields,field_description:afa_service_subscription.field_afa_service_charge__invoice_id
-#: model:ir.model.fields,field_description:afa_service_subscription.field_afa_service_charge__sponsor_invoice_id
 msgid "Journal Entry"
 msgstr "Assentament comptable"
 
@@ -398,6 +397,11 @@ msgstr "Entitat finançadora"
 #: model:ir.model.fields,field_description:afa_service_subscription.field_afa_service_charge__sponsor_price
 msgid "Sponsor Amount"
 msgstr "Import a càrrec de l'entitat finançadora"
+
+#. module: afa_service_subscription
+#: model:ir.model.fields,field_description:afa_service_subscription.field_afa_service_charge__sponsor_invoice_id
+msgid "Sponsor Invoice"
+msgstr "Factura de l'entitat finançadora"
 
 #. module: afa_service_subscription
 #: model:ir.model.fields,field_description:afa_service_subscription.field_afa_service_charge__sponsor_invoice_line_id

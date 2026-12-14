@@ -33,7 +33,6 @@ msgstr "Confirma la importació"
 
 #. module: afa_family_import
 #: model:ir.model.fields,field_description:afa_family_import.field_afa_family_import_line__course
-#: model:ir.model.fields,field_description:afa_family_import.field_afa_family_import_line__course_id
 msgid "Course"
 msgstr "Curs"
 
@@ -144,6 +143,11 @@ msgstr "Carrega el fitxer"
 #: model:ir.model.fields,field_description:afa_family_import.field_afa_family_import_line__mandate_date
 msgid "Mandate Date"
 msgstr "Data del mandat"
+
+#. module: afa_family_import
+#: model:ir.model.fields,field_description:afa_family_import.field_afa_family_import_line__course_id
+msgid "Matched Course"
+msgstr "Curs coincident"
 
 #. module: afa_family_import
 #: model:ir.model.fields,field_description:afa_family_import.field_afa_family_import_line__membership_intent
