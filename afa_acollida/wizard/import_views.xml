@@ -39,6 +39,8 @@
                             <field name="base_amount"/>
                             <field name="month"/>
                             <field name="amount"/>
+                            <field name="original_amount" string="Workbook Fee" optional="hide"/>
+                            <field name="original_base_amount" string="Workbook Base" optional="hide"/>
                             <field name="member_status" string="Member in Odoo"/>
                             <field name="family_id" optional="hide"/>
                             <field name="action"/>

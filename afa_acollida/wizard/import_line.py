@@ -18,6 +18,16 @@ class AfaAcollidaImportLine(models.TransientModel):
     tranche = fields.Char(readonly=True)
     weekly_hours = fields.Char(readonly=True)
     base_amount = fields.Monetary(readonly=True, currency_field='currency_id')
+    original_amount = fields.Monetary(
+        readonly=True,
+        currency_field='currency_id',
+        help='Amount as read from the workbook, before any membership adaptation.',
+    )
+    original_base_amount = fields.Monetary(
+        readonly=True,
+        currency_field='currency_id',
+        help='Base amount as read from the workbook, before any membership adaptation.',
+    )
     month = fields.Date(readonly=True)
     amount = fields.Monetary(readonly=True, currency_field='currency_id')
     currency_id = fields.Many2one(related='wizard_id.config_id.currency_id')

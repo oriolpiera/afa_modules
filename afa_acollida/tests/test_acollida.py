@@ -288,6 +288,52 @@ class TestAcollida(TransactionCase):
             20,
         )
 
+    def test_tariff_change_after_preview_readapts_the_workbook_amount(self):
+        self.family.manual_member = False
+        wizard = self._import(
+            self._csv([{'hours': '5', 'base': '25,00 €', 'september': '25,00 €'}]), month='9'
+        )
+        self.assertEqual(wizard.line_ids.amount, 35)
+
+        self.config.tranche1_nonmember_price = 40.0
+        wizard.action_confirm()
+
+        charge = self.env['afa.acollida.charge'].search([('family_id', '=', self.family.id)])
+        self.assertEqual(charge.amount, 40)
+        self.assertEqual(charge.base_amount, 40)
+
+    def test_adaptation_warning_survives_blocked_confirmation(self):
+        self.family.manual_member = False
+        wizard = self._import(
+            self._csv(
+                [
+                    {'hours': '5', 'base': '25,00 €', 'september': '25,00 €'},
+                    {'family': 'Unknown Family'},
+                ]
+            ),
+            month='9',
+        )
+        good = wizard.line_ids.filtered('family_id')
+        bad = wizard.line_ids - good
+        self.assertTrue(bad)
+        self.assertEqual(set(bad.mapped('action')), {'error'})
+
+        wizard.action_confirm()  # Blocked by the unresolved family row.
+
+        self.assertEqual(good.amount, 35)
+        self.assertIn('was adapted from', good.warnings)
+
+    def test_custom_base_with_correct_fee_warns_without_rewriting(self):
+        wizard = self._import(
+            self._csv([{'hours': '5', 'base': '20,00 €', 'september': '25,00 €'}]), month='9'
+        )
+        self.assertEqual(wizard.line_ids.amount, 25)
+        self.assertEqual(wizard.line_ids.base_amount, 20)
+        self.assertIn('base monthly amount does not match the tariff', wizard.line_ids.warnings)
+        wizard.action_confirm()
+        charge = self.env['afa.acollida.charge'].search([('family_id', '=', self.family.id)])
+        self.assertEqual((charge.amount, charge.base_amount), (25, 20))
+
     def test_import_matches_family_without_student_or_course(self):
         wizard = self._import(self._csv([{'student': '', 'course': ''}]))
         self.assertEqual(set(wizard.line_ids.mapped('family_id').ids), {self.family.id})

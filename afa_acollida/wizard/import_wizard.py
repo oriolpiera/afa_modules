@@ -145,13 +145,20 @@ class AfaAcollidaImportWizard(models.TransientModel):
             'tranche': record['tranche'],
             'weekly_hours': str(record['weekly_hours'] or ''),
             'base_amount': float(base_amount or 0),
+            'original_base_amount': float(base_amount or 0),
         }
         if not amount:
             line_values = dict(
-                common, amount=0, action='skip', message=_('No monthly amounts to import.')
+                common,
+                amount=0,
+                original_amount=0,
+                action='skip',
+                message=_('No monthly amounts to import.'),
             )
             return [line_values], parse_error
-        return [dict(common, month=month, amount=float(amount))], parse_error
+        return [
+            dict(common, month=month, amount=float(amount), original_amount=float(amount))
+        ], parse_error
 
     def _month_date(self, month_number):
         self.ensure_one()
@@ -324,11 +331,15 @@ class AfaAcollidaImportWizard(models.TransientModel):
         The workbook is often priced from a member list kept outside Odoo.
         When the amount matches the tariff for the other membership status,
         adapt the preview line to the correct price, preserving the three-week
-        (75%) proportion, and warn about it.
+        (75%) proportion, and warn about it. Decisions always start from the
+        amounts as read from the workbook, so revalidations stay deterministic
+        and follow tariff changes made after the first preview.
         """
         self.ensure_one()
         hours_text = (line.weekly_hours or '').strip()
-        if not hours_text or not line.amount or not line.month:
+        amount = line.original_amount or line.amount
+        base = line.original_base_amount or line.base_amount
+        if not hours_text or not amount or not line.month:
             return ''
         try:
             hours = file_format.parse_hours(hours_text)
@@ -341,8 +352,7 @@ class AfaAcollidaImportWizard(models.TransientModel):
             return ''
         reduced = round(full * 0.75, 2) if full else False
         wrong_reduced = round(wrong * 0.75, 2) if wrong else False
-        amount = line.amount
-        row_on_other_tariff = bool(wrong and line.base_amount and line.base_amount == wrong)
+        row_on_other_tariff = bool(wrong and base and base == wrong)
         status = _('is a member') if member else _('is not a member')
         other_tariff = _('non-member') if member else _('member')
         correct_values = tuple(value for value in (full, reduced) if value)
@@ -359,17 +369,23 @@ class AfaAcollidaImportWizard(models.TransientModel):
                     'The fee matches the tariff, but the base monthly amount uses '
                     'the %s tariff and the family %s in Odoo.'
                 ) % (other_tariff, status)
+            if base and full and base != full:
+                return _('The base monthly amount does not match the tariff.')
             return ''
         if full and amount in other_values:
             return self._adapt_tariff(
                 line, amount, full if amount == wrong else reduced, False, status, other_tariff
             )
+        warnings = []
         if row_on_other_tariff:
-            return _('The base monthly amount uses the %s tariff, but the family %s in Odoo.') % (
-                other_tariff,
-                status,
+            warnings.append(
+                _('The base monthly amount uses the %s tariff, but the family %s in Odoo.')
+                % (other_tariff, status)
             )
-        return _('The monthly amount does not match the member or non-member tariff.')
+        elif base and full and base != full:
+            warnings.append(_('The base monthly amount does not match the tariff.'))
+        warnings.append(_('The monthly amount does not match the member or non-member tariff.'))
+        return '; '.join(warnings)
 
     def _adapt_tariff(self, line, original, adapted, correct_base, status, other_tariff):
         values = {'amount': adapted}
