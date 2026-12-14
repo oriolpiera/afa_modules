@@ -67,9 +67,8 @@
 
     <!-- Menu hub for every AFA module. Children live in their owning
          module and must use sequence steps of 10 to keep a stable order:
-         Families 10, Family Period Links 20, Membership Applications 30,
-         School 40, Services 50, Votings 60, Billing Runs 70,
-         Data Import 80, Configuration 90. -->
+         Families 10, Members 20, School 40, Services 50, Votings 60,
+         Billing Runs 70, Data Import 80, Configuration 90. -->
     <menuitem id="menu_afa_family_root" name="AFA"
               groups="afa_family.group_family_manager" sequence="50"/>
     <menuitem id="menu_afa_family" name="Families" parent="menu_afa_family_root"

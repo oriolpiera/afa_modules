@@ -56,7 +56,7 @@ juny i `canceled` quan la vinculació s'arxiva. Els valors Vàlid des de i Vàli
 fins al provenen del seu curs escolar i no es poden editar a la vinculació.
 Arxivar-la és una operació administrativa; una vinculació arxivada no compta
 mai com a idoneïtat de factura. Les vinculacions arxivades segueixen visibles a
-**AFA → Vinculacions de la família als períodes** perquè els gestors en puguin
+**AFA → Soci/es → Vinculacions de la família als períodes** perquè els gestors en puguin
 inspeccionar l'estat de cancel·lació. El formulari de la família mostra el curs
 escolar actual i la referència de la factura de la quota (no un enllaç a un
 registre comptable que els gestors només de famílies no poden obrir). Només els

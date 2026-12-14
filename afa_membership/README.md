@@ -43,7 +43,7 @@ qualifies during the year, `expired` after June 30, and `canceled` when the link
 is archived. Valid From/Through come from its school year and cannot be edited
 on the link. Archiving is administrative; an archived link never counts as
 invoice eligibility. Archived links remain visible under
-**AFA → Family Period Links** so managers can inspect
+**AFA → Members → Family Period Links** so managers can inspect
 their canceled status. The family form shows the current
 school year and dues invoice reference (not a link to an accounting record that
 family-only managers cannot open). The intention and derived status can only be

@@ -83,7 +83,7 @@ autorització SEPA) i l'aprovació crea contactes i mandat esborrany.
 Amb les famílies donades d'alta (i la intenció de sòcia marcada, via la
 columna `membership_intent` de la importació o el formulari, o manualment):
 
-1. **AFA → Family Period Links**: per a cada família sòcia, un enllaç amb el
+1. **AFA → Members → Family Period Links**: per a cada família sòcia, un enllaç amb el
    curs escolar del pas 3 i el producte de quota. Si la família tindrà més d'un
    alumne actiu, seleccioneu també l'**Additional Child Product**: sense ell, el
    botó **Create Dues Invoice** roman ocult.
