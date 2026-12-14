@@ -14,8 +14,13 @@ class AfaServiceCharge(models.Model):
     invoice_line_id = fields.Many2one('account.move.line', ondelete='set null')
     invoice_id = fields.Many2one('account.move', related='invoice_line_id.move_id', store=True)
     sponsor_invoice_line_id = fields.Many2one('account.move.line', ondelete='set null')
+    # Explicit string: both invoice fields point at account.move, whose label
+    # ("Journal Entry") would otherwise collide and warn on registry load.
     sponsor_invoice_id = fields.Many2one(
-        'account.move', related='sponsor_invoice_line_id.move_id', store=True
+        'account.move',
+        related='sponsor_invoice_line_id.move_id',
+        string='Sponsor Invoice',
+        store=True,
     )
     family_id = fields.Many2one('afa.family', required=True, ondelete='restrict')
     payer_id = fields.Many2one('res.partner', required=True, ondelete='restrict')
