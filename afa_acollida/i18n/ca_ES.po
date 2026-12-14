@@ -514,13 +514,13 @@ msgstr "Hores setmanals"
 msgid "Wizard"
 msgstr "Assistent"
 #. module: afa_acollida
-#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:afa_acollida.view_afa_acollida_import_wizard_form
 #, python-format
 msgid "Workbook Base"
 msgstr "Base del full"
 
 #. module: afa_acollida
-#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:afa_acollida.view_afa_acollida_import_wizard_form
 #, python-format
 msgid "Workbook Fee"
 msgstr "Import del full"
