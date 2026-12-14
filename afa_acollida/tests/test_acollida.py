@@ -323,6 +323,19 @@ class TestAcollida(TransactionCase):
         self.assertEqual(good.amount, 35)
         self.assertIn('was adapted from', good.warnings)
 
+    def test_later_membership_change_drops_stale_adaptation(self):
+        self.family.manual_member = False
+        wizard = self._import(
+            self._csv([{'hours': '5', 'base': '25,00 €', 'september': '25,00 €'}]), month='9'
+        )
+        self.assertEqual(wizard.line_ids.amount, 35)
+
+        self.family.manual_member = True
+        wizard.action_confirm()
+
+        charge = self.env['afa.acollida.charge'].search([('family_id', '=', self.family.id)])
+        self.assertEqual((charge.amount, charge.base_amount), (25, 25))
+
     def test_custom_base_with_correct_fee_warns_without_rewriting(self):
         wizard = self._import(
             self._csv([{'hours': '5', 'base': '20,00 €', 'september': '25,00 €'}]), month='9'

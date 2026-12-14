@@ -244,7 +244,16 @@ class AfaAcollidaImportWizard(models.TransientModel):
         resolved_family_rows[family.id] = row_lines
 
         for line in row_lines:
-            line.family_id = family
+            # Re-derive every line from the workbook values first: membership
+            # or tariff changes since the last pass must not leave a stale
+            # adapted amount behind.
+            line.write(
+                {
+                    'family_id': family,
+                    'amount': line.original_amount,
+                    'base_amount': line.original_base_amount,
+                }
+            )
             warnings = [
                 self._row_warnings(row, monthly_amount=line.amount if line.month else False)
             ]
