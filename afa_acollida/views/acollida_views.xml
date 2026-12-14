@@ -10,8 +10,6 @@
                 <field name="product_id"/>
                 <field name="invoice_journal_id"/>
                 <field name="payment_mode_id"/>
-                <field name="tranche1_price"/>
-                <field name="tranche2_price"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -34,8 +32,18 @@
                         <field name="payment_mode_id"/>
                     </group>
                     <group string="Fixed-Fee Tariffs">
-                        <field name="tranche1_price"/>
-                        <field name="tranche2_price"/>
+                        <group string="Members">
+                            <field name="tranche1_member_price"/>
+                            <field name="tranche2_member_price"/>
+                            <field name="tranche3_member_price"/>
+                            <field name="tranche4_member_price"/>
+                        </group>
+                        <group string="Non-members">
+                            <field name="tranche1_nonmember_price"/>
+                            <field name="tranche2_nonmember_price"/>
+                            <field name="tranche3_nonmember_price"/>
+                            <field name="tranche4_nonmember_price"/>
+                        </group>
                     </group>
                     <group string="Imported Charges">
                         <field name="charge_ids" readonly="1" context="{'active_test': False}">

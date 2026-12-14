@@ -39,6 +39,7 @@
                             <field name="base_amount"/>
                             <field name="month"/>
                             <field name="amount"/>
+                            <field name="member_status" string="Member in Odoo"/>
                             <field name="family_id" optional="hide"/>
                             <field name="action"/>
                             <field name="message" optional="hide"/>

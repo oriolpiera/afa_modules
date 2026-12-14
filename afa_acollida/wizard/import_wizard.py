@@ -210,6 +210,7 @@ class AfaAcollidaImportWizard(models.TransientModel):
                     'message': '',
                     'warnings': '',
                     'error': '',
+                    'member_status': False,
                 }
             )
         parse_error = next((line.parse_error for line in row_lines if line.parse_error), False)
@@ -237,9 +238,14 @@ class AfaAcollidaImportWizard(models.TransientModel):
 
         for line in row_lines:
             line.family_id = family
-            line.warnings = self._row_warnings(
-                row, monthly_amount=line.amount if line.month else False
-            )
+            warnings = [
+                self._row_warnings(row, monthly_amount=line.amount if line.month else False)
+            ]
+            if line.month and line.amount:
+                member = family.is_member_on(line.month)
+                line.member_status = 'member' if member else 'nonmember'
+                warnings.append(self._check_tariff(line, member))
+            line.warnings = '; '.join(filter(None, warnings))
             self._validate_charge_line(line, family, existing_by_key)
 
     def _resolve_family(self, line, families_by_key):
@@ -275,6 +281,17 @@ class AfaAcollidaImportWizard(models.TransientModel):
         for line in lines:
             line.write({'action': 'error', 'error': message, 'message': ''})
 
+    @staticmethod
+    def _hours_tranche(hours):
+        """Map weekly hours to the tariff tranche (1-4) used by the price table."""
+        if hours <= 5:
+            return 1
+        if hours <= 10:
+            return 2
+        if hours <= 15:
+            return 3
+        return 4
+
     def _row_warnings(self, line, monthly_amount=None):
         warnings = []
         if not (line.weekly_hours or '').strip():
@@ -297,18 +314,77 @@ class AfaAcollidaImportWizard(models.TransientModel):
         if tranche and expected_tranche and tranche != expected_tranche:
             warnings.append(_('The tranche does not match the weekly hours.'))
 
-        check_tranche = tranche or expected_tranche
-        base_price = self.config_id.tranche_price(check_tranche) if check_tranche else False
-        if base_price and line.base_amount:
-            expected_base = base_price
-            if line.base_amount != expected_base:
-                warnings.append(_('The base monthly amount does not match the tranche.'))
-            reduced_base = round(expected_base * 0.75, 2)
-            if monthly_amount and monthly_amount not in {expected_base, reduced_base}:
-                warnings.append(_('The monthly amount differs from the base or three-week tariff.'))
-        elif monthly_amount and not line.base_amount:
+        if monthly_amount and not line.base_amount:
             warnings.append(_('The base monthly amount is missing.'))
         return '; '.join(warnings)
+
+    def _check_tariff(self, line, member):
+        """Validate the monthly amount against the membership tariff table.
+
+        The workbook is often priced from a member list kept outside Odoo.
+        When the amount matches the tariff for the other membership status,
+        adapt the preview line to the correct price, preserving the three-week
+        (75%) proportion, and warn about it.
+        """
+        self.ensure_one()
+        hours_text = (line.weekly_hours or '').strip()
+        if not hours_text or not line.amount or not line.month:
+            return ''
+        try:
+            hours = file_format.parse_hours(hours_text)
+        except (ValueError, TypeError):
+            return ''
+        tranche = self._hours_tranche(hours)
+        full = self.config_id.tariff_price(tranche, member)
+        wrong = self.config_id.tariff_price(tranche, not member)
+        if not full and not wrong:
+            return ''
+        reduced = round(full * 0.75, 2) if full else False
+        wrong_reduced = round(wrong * 0.75, 2) if wrong else False
+        amount = line.amount
+        row_on_other_tariff = bool(wrong and line.base_amount and line.base_amount == wrong)
+        status = _('is a member') if member else _('is not a member')
+        other_tariff = _('non-member') if member else _('member')
+        correct_values = tuple(value for value in (full, reduced) if value)
+        other_values = tuple(value for value in (wrong, wrong_reduced) if value)
+        if row_on_other_tariff and full and amount in other_values:
+            # The whole row follows the other membership table: rescale both
+            # the base and the fee to the correct prices.
+            return self._adapt_tariff(
+                line, amount, full if amount == wrong else reduced, full, status, other_tariff
+            )
+        if amount in correct_values:
+            if row_on_other_tariff:
+                return _(
+                    'The fee matches the tariff, but the base monthly amount uses '
+                    'the %s tariff and the family %s in Odoo.'
+                ) % (other_tariff, status)
+            return ''
+        if full and amount in other_values:
+            return self._adapt_tariff(
+                line, amount, full if amount == wrong else reduced, False, status, other_tariff
+            )
+        if row_on_other_tariff:
+            return _('The base monthly amount uses the %s tariff, but the family %s in Odoo.') % (
+                other_tariff,
+                status,
+            )
+        return _('The monthly amount does not match the member or non-member tariff.')
+
+    def _adapt_tariff(self, line, original, adapted, correct_base, status, other_tariff):
+        values = {'amount': adapted}
+        if correct_base and line.base_amount:
+            values['base_amount'] = correct_base
+        line.write(values)
+        return _(
+            'The fee was adapted from %(original)s to %(adapted)s: the file used the '
+            '%(tariff)s tariff, but the family %(status)s in Odoo.'
+        ) % {
+            'original': line.currency_id.format(original),
+            'adapted': line.currency_id.format(adapted),
+            'tariff': other_tariff,
+            'status': status,
+        }
 
     def action_confirm(self):
         self.ensure_one()

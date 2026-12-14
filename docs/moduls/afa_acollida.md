@@ -5,8 +5,9 @@
 > amb el codi.
 
 Importa a Odoo el full de càlcul de quotes fixes que l'AFA ja utilitza, i
-revisa i factura l'import importat per a cada alumne/a i cada mes. Odoo no
-recalcula la quota.
+revisa i factura l'import importat per a cada alumne/a i cada mes. L'Odoo
+manté l'import importat; només adapta les files que aplican clarament la
+tarifa equivocada de socis o de no socis.
 
 ## Procediment ràpid
 
@@ -15,10 +16,12 @@ recalcula la quota.
 2. A **AFA → Configuració → Configuració de la facturació d'acollida**, crea
    una configuració per al curs escolar. Selecciona-hi el període del curs
    escolar, un producte d'acollida vendable, el diari de vendes, el mètode de
-   pagament d'entrada i l'empresa. Defineix el preu base per tram per a aquell
-   any (valors per defecte: Tram 1 = 24, Tram 2 = 43); l'importador valida els
-   imports del full de càlcul contra aquests valors i la tarifa de tres
-   setmanes (el 75 % del preu base).
+   pagament d'entrada i l'empresa. Defineix el preu base mensual per tram
+   d'hores per a socis i per a no socis (valors per defecte del curs
+   2026-2027: fins a 5 h 25 €/35 €, de 5 a 10 h 45 €/60 €, de 10 a 15 h
+   65 €/80 €, més de 15 h 80 €/105 €); l'importador valida els imports del
+   full de càlcul contra aquests valors i la tarifa de tres setmanes (el
+   75 % del preu base).
 3. Obre **Importa les quotes fixes**, selecciona la configuració, carrega el
    full de càlcul `.xlsx` actual o un `.csv` en UTF-8 i en previsualitza el
    contingut. Confirma-ho un cop resolts els errors de les files.
@@ -35,8 +38,8 @@ L'importador espera una fila per alumne/a amb aquestes columnes:
 | `Alumne` | Nom de l'alumne/a, que es confronta amb el curs de més avall. |
 | `PARE` | Es mostra per revisar-lo; el tutor/a de facturació de la família configurat a Odoo continua sent el pagador. |
 | `Curs` | Curs escolar, que serveix per desambiguar alumnes amb el mateix nom. |
-| `TRAM`, `HORES/SETMANA` | Detalls de la tarifa importada que serveixen per als avisos, no per al càlcul de la quota. |
-| `IMPORT/MES` | Referència de la tarifa base: 24 € per al primer tram (fins a 5 hores/setmana), 43 € per al segon (més de 5 hores/setmana). |
+| `TRAM`, `HORES/SETMANA` | Detalls de la tarifa importada per als avisos; les hores setmanals també trien el tram de preus a la comprovació de societat. |
+| `IMPORT/MES` | Referència de la tarifa base que va assumir qui fa el full (vegeu els preus configurats per a socis i no socis). |
 | De `SETEMBRE` a `JUNY` | Imports mensuals finals a facturar. Una cel·la buida no genera cap càrrec. |
 
 Les capçaleres ignoren majúscules i accents. Les cel·les dels XLSX poden
@@ -51,6 +54,17 @@ valors de tarifa esperats. L'operador pot confirmar igualment aquestes files.
 Cal resoldre, abans de confirmar, els alumnes que falten o que són ambigus,
 els imports no vàlids, les files duplicades i els conflictes amb un import ja
 importat per al mateix alumne/a i mes.
+
+## Comprovació de societat
+
+El full de càlcul sol preuar-se des d'una llista de socis fora de l'Odoo, per
+això la previsualització també comprova la condició de soci de cada família a
+l'Odoo per al mes importat. Quan una fila aplica la tarifa de l'altre estat
+(precis de socis per a una família que no en és, o a l'inrevés), l'assistent
+adapta la quota als preus correctes — una quota de tres setmanes s'escala al
+75 % de la base corregida — i hi registra un avís revisable. Els imports que no
+coincideixen amb cap tarifa no es reescriben mai; només generen un avís. La
+columna **Soci a l'Odoo** de la previsualització mostra la condició aplicada.
 
 ## Facturació i historial
 

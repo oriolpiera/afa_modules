@@ -34,28 +34,86 @@ class AfaAcollidaConfig(models.Model):
         'res.company', required=True, default=lambda self: self.env.company
     )
     currency_id = fields.Many2one(related='company_id.currency_id')
-    # Base monthly amount per tranche, used by the fixed-fee importer to flag
-    # CSV rows whose base does not match the school year's tariff. Defaults
-    # mirror the association's 2026-2027 prices; adjust per config each year.
-    tranche1_price = fields.Monetary(
+    # Base monthly amount per hours tranche and membership status, used by the
+    # fixed-fee importer to validate and adapt CSV amounts to the family's
+    # effective membership. Defaults mirror the association's published
+    # 2026-2027 prices; adjust per config each year.
+    tranche1_member_price = fields.Monetary(
         currency_field='currency_id',
-        default=24.0,
-        string='Tranche 1 Base Price',
-        help='Monthly base amount for tranche 1 (5 hours or fewer per week).',
+        default=25.0,
+        string='Up to 5 h/week - Member',
+        help='Monthly base amount for members using up to 5 hours per week.',
     )
-    tranche2_price = fields.Monetary(
+    tranche1_nonmember_price = fields.Monetary(
         currency_field='currency_id',
-        default=43.0,
-        string='Tranche 2 Base Price',
-        help='Monthly base amount for tranche 2 (more than 5 hours per week).',
+        default=35.0,
+        string='Up to 5 h/week - Non-member',
+        help='Monthly base amount for non-members using up to 5 hours per week.',
+    )
+    tranche2_member_price = fields.Monetary(
+        currency_field='currency_id',
+        default=45.0,
+        string='5 to 10 h/week - Member',
+        help='Monthly base amount for members using more than 5 and up to 10 hours per week.',
+    )
+    tranche2_nonmember_price = fields.Monetary(
+        currency_field='currency_id',
+        default=60.0,
+        string='5 to 10 h/week - Non-member',
+        help=('Monthly base amount for non-members using more than 5 and up to 10 hours per week.'),
+    )
+    tranche3_member_price = fields.Monetary(
+        currency_field='currency_id',
+        default=65.0,
+        string='10 to 15 h/week - Member',
+        help='Monthly base amount for members using more than 10 and up to 15 hours per week.',
+    )
+    tranche3_nonmember_price = fields.Monetary(
+        currency_field='currency_id',
+        default=80.0,
+        string='10 to 15 h/week - Non-member',
+        help=(
+            'Monthly base amount for non-members using more than 10 and up to 15 hours per week.'
+        ),
+    )
+    tranche4_member_price = fields.Monetary(
+        currency_field='currency_id',
+        default=80.0,
+        string='More than 15 h/week - Member',
+        help='Monthly base amount for members using more than 15 hours per week.',
+    )
+    tranche4_nonmember_price = fields.Monetary(
+        currency_field='currency_id',
+        default=105.0,
+        string='More than 15 h/week - Non-member',
+        help='Monthly base amount for non-members using more than 15 hours per week.',
     )
     charge_ids = fields.One2many('afa.acollida.charge', 'config_id', readonly=True)
+
+    _tariff_fields = (
+        'tranche1_member_price',
+        'tranche1_nonmember_price',
+        'tranche2_member_price',
+        'tranche2_nonmember_price',
+        'tranche3_member_price',
+        'tranche3_nonmember_price',
+        'tranche4_member_price',
+        'tranche4_nonmember_price',
+    )
 
     def init(self):
         self.env.cr.execute(
             'CREATE UNIQUE INDEX IF NOT EXISTS afa_acollida_config_period_uniq '
             'ON afa_acollida_config (period_id)'
         )
+        # Configurations created before the member/non-member tariff table
+        # existed carry NULLs; seed them with the published defaults so the
+        # importer keeps validating until the operator reviews the prices.
+        for field_name in self._tariff_fields:
+            self.env.cr.execute(
+                f'UPDATE afa_acollida_config SET {field_name} = %s WHERE {field_name} IS NULL',
+                [self._fields[field_name].default(self)],
+            )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -118,14 +176,13 @@ class AfaAcollidaConfig(models.Model):
                 )
 
     @api.private
-    def tranche_price(self, tranche):
-        """Base monthly amount configured for a tranche number (1 or 2)."""
+    def tariff_price(self, tranche, member):
+        """Base monthly amount for an hours tranche (1-4) by membership status."""
         self.ensure_one()
-        if tranche == 1:
-            return self.tranche1_price
-        if tranche == 2:
-            return self.tranche2_price
-        return False
+        if tranche not in (1, 2, 3, 4):
+            return False
+        field_name = f'tranche{tranche}_{"member" if member else "nonmember"}_price'
+        return self[field_name] or False
 
     def unlink(self):
         if (

@@ -26,6 +26,11 @@ class AfaAcollidaImportLine(models.TransientModel):
     action = fields.Selection(
         [('create', 'Import'), ('skip', 'Skip'), ('error', 'Error')], readonly=True
     )
+    member_status = fields.Selection(
+        [('member', 'Member'), ('nonmember', 'Non-member')],
+        readonly=True,
+        help='The family membership in Odoo for the imported month.',
+    )
     message = fields.Char(readonly=True)
     warnings = fields.Char(readonly=True)
     parse_error = fields.Char(readonly=True)

@@ -12,6 +12,26 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: afa_acollida
+#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche3_member_price
+msgid "10 to 15 h/week - Member"
+msgstr "De 10 a 15 h/setmana - Socis"
+
+#. module: afa_acollida
+#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche3_nonmember_price
+msgid "10 to 15 h/week - Non-member"
+msgstr "De 10 a 15 h/setmana - No socis"
+
+#. module: afa_acollida
+#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche2_member_price
+msgid "5 to 10 h/week - Member"
+msgstr "De 5 a 10 h/setmana - Socis"
+
+#. module: afa_acollida
+#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche2_nonmember_price
+msgid "5 to 10 h/week - Non-member"
+msgstr "De 5 a 10 h/setmana - No socis"
+
+#. module: afa_acollida
 #: model:ir.actions.act_window,name:afa_acollida.action_afa_acollida_config
 #: model:ir.ui.menu,name:afa_acollida.menu_afa_acollida_config
 msgid "Acollida Billing Setup"
@@ -391,14 +411,56 @@ msgid "Tranche"
 msgstr "Tram"
 
 #. module: afa_acollida
-#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche1_price
-msgid "Tranche 1 Base Price"
-msgstr "Preu base del Tram 1"
+#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche1_member_price
+msgid "Up to 5 h/week - Member"
+msgstr "Fins a 5 h/setmana - Socis"
 
 #. module: afa_acollida
-#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche2_price
-msgid "Tranche 2 Base Price"
-msgstr "Preu base del Tram 2"
+#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche1_nonmember_price
+msgid "Up to 5 h/week - Non-member"
+msgstr "Fins a 5 h/setmana - No socis"
+
+#. module: afa_acollida
+#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche4_member_price
+msgid "More than 15 h/week - Member"
+msgstr "Més de 15 h/setmana - Socis"
+
+#. module: afa_acollida
+#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_config__tranche4_nonmember_price
+msgid "More than 15 h/week - Non-member"
+msgstr "Més de 15 h/setmana - No socis"
+
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_line.py:0
+#, python-format
+msgid "Member"
+msgstr "Soci"
+
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_line.py:0
+#, python-format
+msgid "Non-member"
+msgstr "No soci"
+
+#. module: afa_acollida
+#: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_import_line__member_status
+msgid "Member Status"
+msgstr "Estat de soci"
+
+#. module: afa_acollida
+#: model_terms:ir.ui.view,arch_db:afa_acollida.view_afa_acollida_import_wizard_form
+msgid "Member in Odoo"
+msgstr "Soci a l'Odoo"
+
+#. module: afa_acollida
+#: model_terms:ir.ui.view,arch_db:afa_acollida.view_afa_acollida_config_form
+msgid "Members"
+msgstr "Socis"
+
+#. module: afa_acollida
+#: model_terms:ir.ui.view,arch_db:afa_acollida.view_afa_acollida_config_form
+msgid "Non-members"
+msgstr "No socis"
 
 #. module: afa_acollida
 #: model_terms:ir.ui.view,arch_db:afa_acollida.view_afa_acollida_import_wizard_form
