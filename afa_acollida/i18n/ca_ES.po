@@ -405,6 +405,36 @@ msgid "Student Name"
 msgstr "Nom de l'alumne/a"
 
 #. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#, python-format
+msgid "The base monthly amount does not match the tariff."
+msgstr "L'import base no coincideix amb la tarifa."
+
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#, python-format
+msgid "The base monthly amount uses the %s tariff, but the family %s in Odoo."
+msgstr "L'import base fa servir la tarifa de %s, però la família %s a l'Odoo."
+
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#, python-format
+msgid "The fee matches the tariff, but the base monthly amount uses the %s tariff and the family %s in Odoo."
+msgstr "La quota coincideix amb la tarifa, però l'import base fa servir la tarifa de %s i la família %s a l'Odoo."
+
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#, python-format
+msgid "The fee was adapted from %(original)s to %(adapted)s: the file used the %(tariff)s tariff, but the family %(status)s in Odoo."
+msgstr "La quota s'ha adaptat de %(original)s a %(adapted)s: el fitxer aplicava la tarifa de %(tariff)s, però la família %(status)s a l'Odoo."
+
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#, python-format
+msgid "The monthly amount does not match the member or non-member tariff."
+msgstr "L'import mensual no coincideix amb cap tarifa de socis ni de no socis."
+
+#. module: afa_acollida
 #: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_charge__tranche
 #: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_import_line__tranche
 msgid "Tranche"
@@ -483,3 +513,39 @@ msgstr "Hores setmanals"
 #: model:ir.model.fields,field_description:afa_acollida.field_afa_acollida_import_line__wizard_id
 msgid "Wizard"
 msgstr "Assistent"
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#, python-format
+msgid "Workbook Base"
+msgstr "Base del full"
+
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#, python-format
+msgid "Workbook Fee"
+msgstr "Import del full"
+
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#, python-format
+msgid "is a member"
+msgstr "és sòcia"
+
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#, python-format
+msgid "is not a member"
+msgstr "no és sòcia"
+
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#, python-format
+msgid "member"
+msgstr "soci"
+
+#. module: afa_acollida
+#: code:addons/afa_acollida/wizard/import_wizard.py:0
+#, python-format
+msgid "non-member"
+msgstr "no soci"
+
