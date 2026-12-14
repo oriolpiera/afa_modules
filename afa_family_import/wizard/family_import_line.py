@@ -21,8 +21,10 @@ class AfaFamilyImportLine(models.TransientModel):
     course = fields.Char()
     iban = fields.Char()
     mandate_date = fields.Char()
-    # Resolved during validation.
-    course_id = fields.Many2one('afa.school.course', readonly=True)
+    # Resolved during validation. Explicit string: without it both this and
+    # the raw ``course`` field default to the label "Course", which Odoo 19
+    # flags as an ambiguous-label warning on every registry load.
+    course_id = fields.Many2one('afa.school.course', string='Matched Course', readonly=True)
     is_payer = fields.Boolean(readonly=True)
     action = fields.Selection(
         [
