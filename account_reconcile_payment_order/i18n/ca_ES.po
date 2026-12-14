@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: AFA Odoo 19 addons\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-14 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: Catalan\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ca_ES\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: account_reconcile_payment_order
+#: model:ir.model.fields,field_description:account_reconcile_payment_order.field_account_bank_statement_line__add_payment_order_id
+msgid "Pending order"
+msgstr "Remesa pendent"
+
+#. module: account_reconcile_payment_order
+#: model_terms:ir.ui.view,arch_db:account_reconcile_payment_order.bank_statement_line_form_reconcile_view_payment_order
+msgid "Payment Orders"
+msgstr "Remeses"
+
+#. module: account_reconcile_payment_order
+#: model:ir.model.fields,field_description:account_reconcile_payment_order.field_account_bank_statement_line__payment_order_pending_amount
+msgid "Order Unreconciled Total"
+msgstr "Total pendent de la remesa"
+
+#. module: account_reconcile_payment_order
+#: model:ir.model.fields,field_description:account_reconcile_payment_order.field_account_bank_statement_line__payment_order_difference
+msgid "Order Difference"
+msgstr "Diferència amb la remesa"
+
+#. module: account_reconcile_payment_order
+#: model_terms:ir.ui.view,arch_db:account_reconcile_payment_order.bank_statement_line_form_reconcile_view_payment_order
+msgid ""
+"No pending payment order matches this amount. Use the Reconcile tab to "
+"match individual invoices."
+msgstr ""
+"Cap remesa pendent coincideix amb aquest import. Fes servir la pestanya de "
+"conciliació per embridar factures individuals."
