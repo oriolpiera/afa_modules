@@ -16,7 +16,7 @@ LOGIN ?= admin / admin
 # The addons an AFA uses daily. The shop, website, webform, kiosk, voting,
 # Sentry and WhatsApp addons need extra configuration (or the proprietary
 # Cybrosys module), so they stay out of the demo; docs/provar.md says so.
-DEMO_ADDONS := afa_family,afa_membership,afa_member_pricing,afa_service_subscription,afa_school_course,afa_school_calendar,afa_extracurricular,afa_acollida,afa_sepa,afa_sepa_return_fee,afa_invoice_receipt,afa_account_reconcile,afa_family_import
+DEMO_ADDONS := afa_family,afa_membership,afa_member_pricing,afa_service_subscription,afa_school_course,afa_school_calendar,afa_extracurricular,afa_acollida,afa_sepa,afa_sepa_return_fee,account_reconcile_payment_order,afa_invoice_receipt,afa_account_reconcile,afa_family_import
 
 # Pinned OCA checkouts those addons depend on, prepared by tools/fetch-oca-deps.sh.
 OCA_DIRS := .oca-account-reconcile .oca-bank-payment .oca-account-payment

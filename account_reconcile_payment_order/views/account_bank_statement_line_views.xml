@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record
+        id="bank_statement_line_form_reconcile_view_payment_order"
+        model="ir.ui.view"
+    >
+        <field name="name">account.bank.statement.line.form.reconcile.payment.order</field>
+        <field name="model">account.bank.statement.line</field>
+        <field
+            name="inherit_id"
+            ref="account_reconcile_oca.bank_statement_line_form_reconcile_view"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='reconcile_line']" position="after">
+                <page name="payment_orders" string="Payment Orders" invisible="is_reconciled">
+                    <field name="payment_order_direction" invisible="1" />
+                    <field name="payment_order_amount_floor" invisible="1" />
+                    <field name="payment_order_amount_ceiling" invisible="1" />
+                    <div class="mb-2">
+                        <field
+                            name="add_payment_order_id"
+                            widget="selection_badge_uncheck"
+                            nolabel="1"
+                        />
+                    </div>
+                    <group invisible="not add_payment_order_id">
+                        <field name="payment_order_pending_amount" />
+                        <field name="payment_order_difference" />
+                    </group>
+                    <p
+                        class="text-muted"
+                        invisible="add_payment_order_id"
+                    >No pending payment order matches this amount. Use the Reconcile tab to match individual invoices.</p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

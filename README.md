@@ -75,7 +75,7 @@ make demo
 ```
 
 `make demo` comprova que Docker i Compose hi són, baixa les dependències OCA amb
-les revisions fixades, crea la base de dades `afa_demo` amb els 13 addons d'ús
+les revisions fixades, crea la base de dades `afa_demo` amb els 14 addons d'ús
 diari i les dades fictícies, i arrenca l'Odoo. Quan acaba imprimeix l'URL, el nom
 de la base de dades i l'avís de les credencials.
 
