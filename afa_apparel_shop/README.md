@@ -1,10 +1,11 @@
 # AFA Apparel Shop
 
-`afa_apparel_shop` adds a school-pickup checkout to the AFA website: it reserves
-stock for seven days on bank-transfer orders and supports card payments through
-Odoo's built-in Stripe provider. It uses Odoo product variants, Inventory, the
-existing AFA member pricelists, the built-in Wire Transfer provider, and Stripe.
-Orders are collected at the school using a zero-cost pickup delivery method.
+`afa_apparel_shop` adds a school-pickup checkout to the AFA website: it supports
+card payments through Odoo's built-in Stripe provider, reserves stock for seven
+days on bank-transfer orders and briefly while Stripe confirms a card payment.
+It uses Odoo product variants, Inventory, the existing AFA member pricelists, the
+built-in Wire Transfer provider, and Stripe. Orders are collected at the school
+using a zero-cost pickup delivery method.
 
 ## Production setup
 
@@ -71,12 +72,13 @@ Orders are collected at the school using a zero-cost pickup delivery method.
 - At Wire Transfer checkout, Odoo places the order in **Quotation Sent**. This
   addon reserves the selected variants for seven days and shows the deadline on
   the sales order.
-- At Stripe checkout, the customer enters the card details in Odoo's payment
-  form. Stripe reports the final payment status through the webhook and return
-  page; Odoo then confirms the order and reserves stock with its normal
-  confirmation flow. Stripe orders do not get the seven-day bank-transfer
-  reservation. A failed or abandoned Stripe payment leaves the order unconfirmed
-  and unpaid, so the customer can try again.
+- At Stripe checkout, Odoo holds the selected variants for 30 minutes while the
+  customer completes the card payment (including 3-D Secure). Stripe reports the
+  final payment status through the webhook and return page; Odoo then confirms
+  the order and reserves stock with its normal confirmation flow. If Stripe
+  reports a failure or cancellation, the hold is released immediately so the
+  customer can try again. An abandoned payment leaves the order unconfirmed and
+  unpaid, and the expired hold is released by the scheduled cleanup.
 - The website and other sales-order confirmations account for active website
   reservations. This prevents another order from consuming held units while
   preserving Odoo's normal backorder flow when no web reservation conflicts.
@@ -94,9 +96,10 @@ Orders are collected at the school using a zero-cost pickup delivery method.
   the order form.
 - An hourly scheduled action cancels unpaid orders after their reservation
   deadline and releases their sizes. Expired orders cannot be confirmed.
-- This reservation applies only to the built-in Wire Transfer provider. Stripe
-  card payments use Odoo's normal successful-payment and stock confirmation
-  flow.
+- The seven-day reservation applies to the built-in Wire Transfer provider.
+  Stripe direct card payments use the same reservation mechanism with a
+  30-minute hold until the payment outcome is known, then Odoo's normal
+  successful-payment and stock confirmation flow.
 
 ## Local tests
 

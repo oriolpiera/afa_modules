@@ -5,12 +5,13 @@
 > amb el codi.
 
 `afa_apparel_shop` afegeix al lloc web de l'AFA un procés de pagament amb
-recollida a l'escola: reserva l'estoc durant set dies a les comandes pagades per
-transferència bancària i admet el pagament amb targeta mitjançant el proveïdor
-Stripe integrat d'Odoo. Fa servir les variants de producte d'Odoo, l'aplicació
-Inventari, les tarifes per a socis de l'AFA existents, el proveïdor de pagament
-Transferència bancària integrat i Stripe. Les comandes es recullen a l'escola
-amb un mètode d'enviament de recollida sense cost.
+recollida a l'escola: admet el pagament amb targeta mitjançant el proveïdor
+Stripe integrat d'Odoo, reserva l'estoc durant set dies a les comandes pagades
+per transferència bancària i breument mentre Stripe confirma el pagament amb
+targeta. Fa servir les variants de producte d'Odoo, l'aplicació Inventari, les
+tarifes per a socis de l'AFA existents, el proveïdor de pagament Transferència
+bancària integrat i Stripe. Les comandes es recullen a l'escola amb un mètode
+d'enviament de recollida sense cost.
 
 ## Configuració en producció
 
@@ -85,13 +86,14 @@ amb un mètode d'enviament de recollida sense cost.
 - Amb el pagament per transferència bancària, Odoo deixa la comanda en estat
   **Pressupost enviat**. Aquest mòdul reserva les variants seleccionades durant
   set dies i mostra el venciment a la comanda de venda.
-- Amb el pagament amb targeta Stripe, el client introdueix les dades de la
-  targeta al formulari de pagament d'Odoo. Stripe comunica l'estat final del
-  pagament mitjançant el webhook i la pàgina de retorn; aleshores Odoo confirma
-  la comanda i reserva l'estoc amb el seu flux normal de confirmació. Les
-  comandes amb Stripe no tenen la reserva de set dies de la transferència
-  bancària. Un pagament amb Stripe fallit o abandonat deixa la comanda sense
-  confirmar i sense pagar, de manera que el client la pot tornar a provar.
+- Amb el pagament amb targeta Stripe, Odoo reté les variants seleccionades
+  durant 30 minuts mentre el client completa el pagament amb targeta (incloent-hi
+  3-D Secure). Stripe comunica l'estat final del pagament mitjançant el webhook i
+  la pàgina de retorn; aleshores Odoo confirma la comanda i reserva l'estoc amb
+  el seu flux normal de confirmació. Si Stripe informa d'un error o d'una
+  cancel·lació, la retenció s'allibera immediatament perquè el client ho pugui
+  tornar a provar. Un pagament abandonat deixa la comanda sense confirmar i sense
+  pagar, i la neteja programada allibera la retenció vençuda.
 - El lloc web i les altres confirmacions de comandes de venda tenen en compte les
   reserves actives del lloc web. Això evita que una altra comanda consumeixi les
   unitats retingudes i, alhora, manté el flux habitual de *backorders* d'Odoo
@@ -112,9 +114,11 @@ amb un mètode d'enviament de recollida sense cost.
 - Una acció programada horària cancel·la les comandes no pagades després del
   venciment de la reserva i en allibera les talles. Les comandes caducades no es
   poden confirmar.
-- Aquesta reserva s'aplica només al proveïdor integrat Transferència bancària.
-  Els pagaments amb targeta Stripe fan servir el flux normal d'Odoo de pagament
-  satisfactori i confirmació d'estoc.
+- La reserva de set dies s'aplica al proveïdor integrat Transferència bancària.
+  Els pagaments directes amb targeta Stripe fan servir el mateix mecanisme de
+  reserva amb una retenció de 30 minuts fins que es coneix el resultat del
+  pagament; després Odoo segueix el flux normal de pagament satisfactori i
+  confirmació d'estoc.
 
 ## Proves locals
 
