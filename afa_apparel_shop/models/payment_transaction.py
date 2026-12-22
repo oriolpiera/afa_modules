@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import models
 
+BANK_TRANSFER_STOCK_RESERVATION = timedelta(days=7)
 STRIPE_STOCK_RESERVATION = timedelta(minutes=30)
 
 
@@ -21,7 +22,10 @@ class PaymentTransaction(models.Model):
         ).mapped('sale_order_ids')
         wire_transfer_orders.filtered(
             lambda order: order.website_id and order.state in ('draft', 'sent')
-        ).sudo()._afa_reserve_web_stock()
+        ).sudo()._afa_reserve_web_stock(
+            duration=BANK_TRANSFER_STOCK_RESERVATION,
+            reservation_kind='bank_transfer',
+        )
         return pending_transactions
 
     def _get_specific_processing_values(self, processing_values):
@@ -33,7 +37,10 @@ class PaymentTransaction(models.Model):
         ):
             self.sale_order_ids.sudo().filtered(
                 lambda order: order.website_id and order.state in ('draft', 'sent')
-            )._afa_reserve_web_stock(duration=STRIPE_STOCK_RESERVATION)
+            )._afa_reserve_web_stock(
+                duration=STRIPE_STOCK_RESERVATION,
+                reservation_kind='stripe',
+            )
         return values
 
     def _set_error(self, state_message, extra_allowed_states=()):

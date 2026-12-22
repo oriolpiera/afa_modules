@@ -94,6 +94,11 @@ d'enviament de recollida sense cost.
   cancel·lació, la retenció s'allibera immediatament perquè el client ho pugui
   tornar a provar. Un pagament abandonat deixa la comanda sense confirmar i sense
   pagar, i la neteja programada allibera la retenció vençuda.
+- Si una família canvia la mateixa comanda del pagament Stripe a la
+  transferència bancària, la retenció curta de la targeta esdevé la reserva de
+  set dies de la transferència. Tornar a iniciar Stripe no escurça una retenció
+  de transferència existent, i repetir el pagament per transferència no
+  l'allarga.
 - El lloc web i les altres confirmacions de comandes de venda tenen en compte les
   reserves actives del lloc web. Això evita que una altra comanda consumeixi les
   unitats retingudes i, alhora, manté el flux habitual de *backorders* d'Odoo

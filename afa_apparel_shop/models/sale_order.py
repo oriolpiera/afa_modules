@@ -1,10 +1,11 @@
 import logging
 from collections import defaultdict
-from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import float_compare
+
+from .payment_transaction import BANK_TRANSFER_STOCK_RESERVATION
 
 _logger = logging.getLogger(__name__)
 
@@ -17,6 +18,13 @@ class SaleOrder(models.Model):
         copy=False,
         readonly=True,
         index=True,
+        groups='sales_team.group_sale_salesman',
+    )
+    afa_stock_reservation_kind = fields.Selection(
+        selection=[('bank_transfer', 'Bank Transfer'), ('stripe', 'Stripe')],
+        string='Web Stock Reservation Kind',
+        copy=False,
+        readonly=True,
         groups='sales_team.group_sale_salesman',
     )
     afa_paid_order_email_sent = fields.Boolean(
@@ -275,8 +283,8 @@ class SaleOrder(models.Model):
                     )
                 )
 
-    def _afa_reserve_web_stock(self, duration=None):
-        reservation_duration = duration or timedelta(days=7)
+    def _afa_reserve_web_stock(self, duration=None, reservation_kind='bank_transfer'):
+        reservation_duration = duration or BANK_TRANSFER_STOCK_RESERVATION
         now = fields.Datetime.now()
         for order in self:
             if not order.website_id or order.state not in ('draft', 'sent'):
@@ -285,15 +293,35 @@ class SaleOrder(models.Model):
                 if order.afa_stock_reserved_until <= now:
                     raise ValidationError(_('The website stock reservation has expired.'))
                 order._afa_check_web_reserved_stock()
+                if (
+                    reservation_kind == 'bank_transfer'
+                    and order.afa_stock_reservation_kind == 'stripe'
+                ):
+                    order.write(
+                        {
+                            'afa_stock_reserved_until': now + reservation_duration,
+                            'afa_stock_reservation_kind': reservation_kind,
+                        }
+                    )
                 continue
 
             order._afa_check_web_reserved_stock()
-            order.afa_stock_reserved_until = now + reservation_duration
+            order.write(
+                {
+                    'afa_stock_reserved_until': now + reservation_duration,
+                    'afa_stock_reservation_kind': reservation_kind,
+                }
+            )
 
     def _afa_release_web_stock_reservation(self):
         self.filtered(
             lambda order: order.website_id and order.state in ('draft', 'sent')
-        ).sudo().write({'afa_stock_reserved_until': False})
+        ).sudo().write(
+            {
+                'afa_stock_reserved_until': False,
+                'afa_stock_reservation_kind': False,
+            }
+        )
 
     def action_confirm(self):
         now = fields.Datetime.now()

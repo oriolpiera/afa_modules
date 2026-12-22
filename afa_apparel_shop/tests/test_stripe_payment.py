@@ -72,12 +72,21 @@ class TestAfaApparelStripePayment(TransactionCase):
         order.currency_id.active = True
         return order
 
+    def _transaction_reference(self, order):
+        prefix = order.name
+        count = (
+            self.env['payment.transaction']
+            .sudo()
+            .search_count([('reference', 'like', f'{prefix}%')])
+        )
+        return prefix if count == 0 else f'{prefix}-{count}'
+
     def _stripe_transaction(self, order):
         return self.env['payment.transaction'].create(
             {
                 'provider_id': self.provider.id,
                 'payment_method_id': self.card_method.id,
-                'reference': order.name,
+                'reference': self._transaction_reference(order),
                 'amount': order.amount_total,
                 'currency_id': order.currency_id.id,
                 'partner_id': order.partner_id.id,
@@ -92,7 +101,7 @@ class TestAfaApparelStripePayment(TransactionCase):
             {
                 'provider_id': self.env.ref('payment.payment_provider_transfer').id,
                 'payment_method_id': self.env.ref('payment_custom.payment_method_wire_transfer').id,
-                'reference': order.name,
+                'reference': self._transaction_reference(order),
                 'amount': order.amount_total,
                 'currency_id': order.currency_id.id,
                 'partner_id': order.partner_id.id,
@@ -165,8 +174,36 @@ class TestAfaApparelStripePayment(TransactionCase):
             delta=2,
         )
         self.assertEqual(STRIPE_STOCK_RESERVATION, timedelta(minutes=30))
+        self.assertEqual(order.afa_stock_reservation_kind, 'stripe')
         self.assertEqual(transaction.state, 'draft')
         self.assertEqual(self.website._get_product_available_qty(self.product), 0)
+
+    def test_switching_stripe_order_to_bank_transfer_extends_hold_to_seven_days(self):
+        order = self._order()
+        self._start_stripe_payment(order)
+        self.assertEqual(order.afa_stock_reservation_kind, 'stripe')
+        transfer_transaction = self._wire_transfer_transaction(order)
+
+        before = fields.Datetime.now()
+        transfer_transaction._set_pending()
+
+        expected_until = before + timedelta(days=7)
+        self.assertAlmostEqual(
+            (order.afa_stock_reserved_until - expected_until).total_seconds(),
+            0,
+            delta=2,
+        )
+        self.assertEqual(order.afa_stock_reservation_kind, 'bank_transfer')
+
+    def test_repeated_bank_transfer_payment_does_not_extend_the_hold(self):
+        order = self._order()
+        self._wire_transfer_transaction(order)._set_pending()
+        reserved_until = order.afa_stock_reserved_until
+
+        self._wire_transfer_transaction(order)._set_pending()
+
+        self.assertEqual(order.afa_stock_reserved_until, reserved_until)
+        self.assertEqual(order.afa_stock_reservation_kind, 'bank_transfer')
 
     def test_stripe_reservation_blocks_bank_transfer_order(self):
         stripe_order = self._order()
@@ -240,5 +277,6 @@ class TestAfaApparelStripePayment(TransactionCase):
         self.assertEqual(transaction.state, 'error')
         self.assertEqual(order.state, 'draft')
         self.assertFalse(order.afa_stock_reserved_until)
+        self.assertFalse(order.afa_stock_reservation_kind)
         self.assertFalse(order.afa_is_paid)
         self.assertEqual(self.website._get_product_available_qty(self.product), 1)

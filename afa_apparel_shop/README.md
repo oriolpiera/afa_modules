@@ -79,6 +79,10 @@ using a zero-cost pickup delivery method.
   reports a failure or cancellation, the hold is released immediately so the
   customer can try again. An abandoned payment leaves the order unconfirmed and
   unpaid, and the expired hold is released by the scheduled cleanup.
+- If a family switches the same order from Stripe checkout to bank transfer,
+  the short card hold becomes the seven-day transfer reservation. Starting
+  Stripe again does not shorten an existing transfer hold, and repeating a
+  transfer payment does not extend it.
 - The website and other sales-order confirmations account for active website
   reservations. This prevents another order from consuming held units while
   preserving Odoo's normal backorder flow when no web reservation conflicts.
