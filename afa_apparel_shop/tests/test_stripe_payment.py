@@ -226,6 +226,7 @@ class TestAfaApparelStripePayment(TransactionCase):
         self.assertTrue(order.afa_paid_order_email_sent)
 
         self.env['sale.order']._cron_send_paid_order_notifications()
+        notices = self.env['mail.mail'].sudo().search([('subject', 'like', 'Comanda pagada')])
         self.assertEqual(len(notices), 1)
 
     def test_stripe_payment_failure_releases_reservation(self):
