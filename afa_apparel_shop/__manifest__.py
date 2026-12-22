@@ -1,11 +1,11 @@
 {
     'name': 'AFA Apparel Shop',
     'author': 'Oriol Piera',
-    'version': '19.0.1.3.2',
-    'summary': 'Reserve website stock for AFA bank-transfer orders',
+    'version': '19.0.1.4.0',
+    'summary': 'School apparel shop with pickup, bank transfer and Stripe card payments',
     'category': 'Sales',
     'license': 'AGPL-3',
-    'depends': ['afa_member_pricing', 'payment_custom', 'website_sale_stock'],
+    'depends': ['afa_member_pricing', 'payment_custom', 'payment_stripe', 'website_sale_stock'],
     'data': [
         'data/ir_cron.xml',
         'data/mail_template_paid_order.xml',

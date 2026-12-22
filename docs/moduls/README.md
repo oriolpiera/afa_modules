@@ -6,7 +6,7 @@ Una pàgina per a cada addon: abast, configuració i regles de negoci, en traduc
 |-------|-------|----------------|
 | [afa_account_reconcile](./afa_account_reconcile.md) | Conciliació comptable de l'AFA | Aquest mòdul filtra els contactes que es poden seleccionar a les línies d'extracte bancari i a la co… |
 | [afa_acollida](./afa_acollida.md) | Quotes fixes d'acollida | Importa a Odoo el full de càlcul de quotes fixes que l'AFA ja utilitza, i revisa i factura l'import … |
-| [afa_apparel_shop](./afa_apparel_shop.md) | Botiga de roba de l'AFA | afa_apparel_shop afegeix una reserva d'estoc de set dies a les comandes del lloc web pagades per t… |
+| [afa_apparel_shop](./afa_apparel_shop.md) | Botiga de roba de l'AFA | afa_apparel_shop afegeix una reserva d'estoc de set dies a les comandes del lloc web pagades per transferència bancària i admet el pagament amb targeta amb Stripe. |
 | [afa_attendance_kiosk_pwa](./afa_attendance_kiosk_pwa.md) | Kiosk d'assistència PWA | Afegeix un manifest d'aplicació web a la ruta del kiosk d'assistència d'Odoo 19. El manifest s'ajust… |
 | [afa_extracurricular](./afa_extracurricular.md) | Activitats extraescolars | L'equip defineix les activitats extraescolars per curs escolar, amb un període informatiu d'inscripc… |
 | [afa_family](./afa_family.md) | Famílies de l'AFA | S'instal·la sobre Odoo 19 Community amb base i contacts; no cal cap mòdul de comptabilitat. Ator… |
