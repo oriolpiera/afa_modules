@@ -4,11 +4,14 @@
 > [README en anglès](../../afa_apparel_shop/README.md), que es manté sincronitzat
 > amb el codi.
 
-`afa_apparel_shop` afegeix una reserva d'estoc de set dies a les comandes del
-lloc web pagades per transferència bancària. Fa servir les variants de producte
-d'Odoo, l'aplicació Inventari, les tarifes per a socis de l'AFA existents i el
-proveïdor de pagament Transferència bancària integrat. Les comandes es recullen
-a l'escola amb un mètode d'enviament de recollida sense cost.
+`afa_apparel_shop` afegeix al lloc web de l'AFA un procés de pagament amb
+recollida a l'escola: admet el pagament amb targeta mitjançant el proveïdor
+Stripe integrat d'Odoo, reserva l'estoc durant set dies a les comandes pagades
+per transferència bancària i breument mentre Stripe confirma el pagament amb
+targeta. Fa servir les variants de producte d'Odoo, l'aplicació Inventari, les
+tarifes per a socis de l'AFA existents, el proveïdor de pagament Transferència
+bancària integrat i Stripe. Les comandes es recullen a l'escola amb un mètode
+d'enviament de recollida sense cost.
 
 ## Configuració en producció
 
@@ -45,7 +48,28 @@ a l'escola amb un mètode d'enviament de recollida sense cost.
    l'escola (sense adreça)**, perquè el procés de pagament ofereixi primer
    l'opció de recollida i mai no demani una adreça d'entrega quan les famílies
    recullin a l'escola.
-5. A **Configuració → AFA** (Notificacions de comandes), establiu **Correu de
+5. Configureu el proveïdor de pagament Stripe per als pagaments amb targeta:
+   - Obriu **Website → Configuration → eCommerce → Payment Providers → Stripe**
+     (o **Invoicing → Configuration → Online Payments → Payment Providers →
+     Stripe**).
+   - Enganxeu-hi la **Publishable Key** i la **Secret Key** del tauler de
+     Stripe. Feu servir claus de prova (`pk_test_…` / `sk_test_…`) en una base de
+     dades de proves i claus de producció a producció. En producció, preferiu una
+     clau d'API restringida amb només els permisos que necessita el proveïdor.
+     No deseu mai aquestes claus en aquest repositori.
+   - Deixeu l'estat a **Test Mode** mentre feu servir claus de prova; passeu-lo
+     a **Enabled** amb claus de producció. Manteniu **Published** actiu perquè el
+     procés de pagament ofereixi el proveïdor.
+   - Comproveu que el mètode de pagament **Card** estigui actiu. En activar el
+     proveïdor s'activen els mètodes de pagament predeterminats de Stripe.
+   - Amb una adreça base HTTPS pública, feu clic a **Create Stripe Webhook** al
+     formulari del proveïdor. Odoo registra `/payment/stripe/webhook` i desa el
+     secret de signatura del webhook. En una base de dades local sense URL
+     pública, reenvieu els webhooks amb la Stripe CLI i enganxeu el secret de
+     signatura a **Webhook Signing Secret**. El webhook és necessari perquè
+     Stripe comuniqui a Odoo els resultats asíncrons del pagament (3-D Secure,
+     mètodes ajornats).
+6. A **Configuració → AFA** (Notificacions de comandes), establiu **Correu de
    comanda pagada** amb l'adreça interna (o una llista separada per comes) que ha
    de rebre les comandes pagades per preparar l'entrega. Deixeu-ho buit perquè no
    s'enviï res.
@@ -62,6 +86,19 @@ a l'escola amb un mètode d'enviament de recollida sense cost.
 - Amb el pagament per transferència bancària, Odoo deixa la comanda en estat
   **Pressupost enviat**. Aquest mòdul reserva les variants seleccionades durant
   set dies i mostra el venciment a la comanda de venda.
+- Amb el pagament amb targeta Stripe, Odoo reté les variants seleccionades
+  durant 30 minuts mentre el client completa el pagament amb targeta (incloent-hi
+  3-D Secure). Stripe comunica l'estat final del pagament mitjançant el webhook i
+  la pàgina de retorn; aleshores Odoo confirma la comanda i reserva l'estoc amb
+  el seu flux normal de confirmació. Si Stripe informa d'un error o d'una
+  cancel·lació, la retenció s'allibera immediatament perquè el client ho pugui
+  tornar a provar. Un pagament abandonat deixa la comanda sense confirmar i sense
+  pagar, i la neteja programada allibera la retenció vençuda.
+- Si una família canvia la mateixa comanda del pagament Stripe a la
+  transferència bancària, la retenció curta de la targeta esdevé la reserva de
+  set dies de la transferència. Tornar a iniciar Stripe no escurça una retenció
+  de transferència existent, i repetir el pagament per transferència no
+  l'allarga.
 - El lloc web i les altres confirmacions de comandes de venda tenen en compte les
   reserves actives del lloc web. Això evita que una altra comanda consumeixi les
   unitats retingudes i, alhora, manté el flux habitual de *backorders* d'Odoo
@@ -82,9 +119,11 @@ a l'escola amb un mètode d'enviament de recollida sense cost.
 - Una acció programada horària cancel·la les comandes no pagades després del
   venciment de la reserva i en allibera les talles. Les comandes caducades no es
   poden confirmar.
-- Aquesta reserva s'aplica només al proveïdor integrat Transferència bancària. Un
-  futur proveïdor de pagament en línia podrà fer servir el flux normal d'Odoo de
-  pagament satisfactori i confirmació d'estoc.
+- La reserva de set dies s'aplica al proveïdor integrat Transferència bancària.
+  Els pagaments directes amb targeta Stripe fan servir el mateix mecanisme de
+  reserva amb una retenció de 30 minuts fins que es coneix el resultat del
+  pagament; després Odoo segueix el flux normal de pagament satisfactori i
+  confirmació d'estoc.
 
 ## Proves locals
 

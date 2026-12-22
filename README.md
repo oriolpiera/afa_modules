@@ -44,7 +44,8 @@ infraestructura Odoo i algú que se'n faci càrrec (vegeu
 - **[Formulari d'alta web](afa_membership_webform/README.md)** — peticions
   d'alta de sòcia des del lloc web amb revisió prèvia de la junta.
 - **[Botiga de roba](afa_apparel_shop/README.md)** — samarretes i jaquetes amb
-  transferència bancària, reserva d'estoc de set dies i recollida a l'escola.
+  transferència bancària o targeta amb Stripe, reserva d'estoc de set dies i
+  recollida a l'escola.
 - **[Votacions](afa_voting/README.md)** — votacions a les famílies amb enllaços
   privats i resultats agregats.
 - **[Kiosc de presència](afa_attendance_kiosk_pwa/README.rst)**,
@@ -141,7 +142,7 @@ contrastar-la i detectar desviacions.
 
 | Mòdul | Què fa | Dependències |
 | --- | --- | --- |
-| [afa_apparel_shop](afa_apparel_shop/README.md) | Botiga de roba amb transferència i recollida a l'escola | `afa_member_pricing`, `payment_custom`, `website_sale_stock` |
+| [afa_apparel_shop](afa_apparel_shop/README.md) | Botiga de roba amb transferència, targeta amb Stripe i recollida a l'escola | `afa_member_pricing`, `payment_custom`, `payment_stripe`, `website_sale_stock` |
 | [afa_website](afa_website/README.md) | Lloc web de l'AFA Escola La Bòbila; plantilla per adaptar | `website` |
 | [afa_whatsapp](afa_whatsapp/README.md) | Plantilles de WhatsApp configurables | ⚠️ `whatsapp_mail_messaging` (Cybrosys, propietari) |
 
