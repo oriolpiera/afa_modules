@@ -183,7 +183,7 @@ class AfaFamily(models.Model):
             rows.append(
                 {
                     'student_name': charge.student_id.name or '',
-                    'weekly_hours': hours_text or charge.tranche or '',
+                    'weekly_hours': hours_text,
                     'tariff_key': 'member' if member else 'nonmember',
                     'price': tariff,
                     'price_display': format_amount(self.env, tariff, currency),

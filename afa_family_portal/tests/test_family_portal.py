@@ -356,6 +356,31 @@ class TestFamilyPortal(HttpCase):
         self.assertIn('Tarifa de soci/a', response.text)
         self.assertIn('Tarifa de no soci/a', response.text)
 
+    def test_acollida_without_weekly_hours_does_not_label_tranche_as_hours(self):
+        self.env['afa.acollida.charge'].with_context(_afa_import_acollida_charges=True).create(
+            {
+                'config_id': self.acollida_charge.config_id.id,
+                'student_id': self.second_student.id,
+                'family_id': self.family.id,
+                'month': fields.Date.to_string(self.month),
+                'amount': 25.0,
+                'base_amount': 25.0,
+                'tranche': '1r',
+                'weekly_hours': '',
+            }
+        )
+
+        summary = self.guardian.with_user(self.portal_user)._afa_family_portal_summary()
+        rows = {row['student_name']: row for row in summary['acollida']}
+        self.assertEqual(rows['Laia Sol']['weekly_hours'], '5')
+        self.assertEqual(rows['Ferran Sol']['weekly_hours'], '')
+
+        self.authenticate('aina@example.cat', PORTAL_PASSWORD)
+        response = self.url_open('/my/home')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('5 h/setmana', response.text)
+        self.assertNotIn('1r h/setmana', response.text)
+
     def test_non_billing_guardian_sees_summary(self):
         self.authenticate('jordi@example.cat', PORTAL_PASSWORD)
         response = self.url_open('/my/home')
