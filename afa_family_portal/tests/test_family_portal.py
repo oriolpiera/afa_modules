@@ -381,6 +381,29 @@ class TestFamilyPortal(HttpCase):
         self.assertIn('5 h/setmana', response.text)
         self.assertNotIn('1r h/setmana', response.text)
 
+    def test_member_without_dues_link_shows_pending_payment(self):
+        self.membership.unlink()
+
+        summary = self.guardian.with_user(self.portal_user)._afa_family_portal_summary()
+
+        self.assertTrue(summary['is_member'])
+        self.assertFalse(summary['dues_display'])
+        self.authenticate('aina@example.cat', PORTAL_PASSWORD)
+        response = self.url_open('/my/home')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('Quota pendent de pagament.', response.text)
+        self.assertNotIn('Sense quota configurada', response.text)
+
+    def test_non_member_without_dues_link_does_not_show_pending_payment(self):
+        self.membership.unlink()
+        self.family.manual_member = False
+
+        self.authenticate('aina@example.cat', PORTAL_PASSWORD)
+        response = self.url_open('/my/home')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('No hi ha cap quota anual activa.', response.text)
+        self.assertNotIn('Quota pendent de pagament.', response.text)
+
     def test_non_billing_guardian_sees_summary(self):
         self.authenticate('jordi@example.cat', PORTAL_PASSWORD)
         response = self.url_open('/my/home')
