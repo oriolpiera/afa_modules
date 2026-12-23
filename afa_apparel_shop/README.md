@@ -67,7 +67,9 @@ using a zero-cost pickup delivery method.
   method marked **School Pickup (No Address)** never asks for a delivery
   address: families see the pickup choice, confirm, and pay without providing
   street, city, or postal code. Orders selected for home delivery keep Odoo's
-  normal address requirement.
+  normal address requirement. The payment page also hides the "Want an
+  invoice?" billing-address prompt for pickup orders that do not need an
+  address.
 
 - At Wire Transfer checkout, Odoo places the order in **Quotation Sent**. This
   addon reserves the selected variants for seven days and shows the deadline on

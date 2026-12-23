@@ -141,3 +141,27 @@ class TestAfaSchoolPickupCheckout(TransactionCase):
         self.assertIsNotNone(block)
         self.assertNotIn('d-none', block.group(1).split())
         self.assertIn('data-afa-school-pickup="false"', html)
+
+    def _render_invoice_prompt(self, cart):
+        website = self.website.with_env(self.env)
+        with MockRequest(
+            website.env, website=website, sale_order_id=cart.id, url_root='http://localhost/'
+        ) as request:
+            request.cart = cart
+            return request.env['ir.ui.view']._render_template(
+                'website_sale.address_edit_button',
+                {'order': cart, 'xmlid': 'website_sale.payment'},
+            )
+
+    def test_payment_page_hides_invoice_prompt_for_pickup(self):
+        cart = self._cart()
+        cart.carrier_id = self.pickup_carrier
+        html = self._render_invoice_prompt(cart)
+        self.assertNotIn('/shop/address', html)
+
+    def test_payment_page_keeps_invoice_prompt_when_address_is_needed(self):
+        cart = self._cart()
+        cart.carrier_id = self.home_carrier
+        html = self._render_invoice_prompt(cart)
+        self.assertIn('/shop/address', html)
+        self.assertIn('address_type=billing', html)
