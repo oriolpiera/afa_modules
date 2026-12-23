@@ -327,6 +327,35 @@ class TestFamilyPortal(HttpCase):
         self.assertIn('No sòcia', response.text)
         self.assertIn('Tarifa de no soci/a', response.text)
 
+    def test_extracurricular_scholarship_uses_member_tariff(self):
+        self.family.manual_member = False
+        sponsor = self.env['res.partner'].create(
+            {'name': 'Consell Comarcal de Prova', 'is_company': True}
+        )
+        self.env['afa.extracurricular.aid'].create(
+            {
+                'family_id': self.family.id,
+                'period_id': self.period.id,
+                'sponsor_id': sponsor.id,
+                'subsidy_percent': 40.0,
+                'tariff_basis': 'member',
+            }
+        )
+
+        summary = self.guardian.with_user(self.portal_user)._afa_family_portal_summary()
+
+        self.assertEqual(summary['services'][0]['tariff_key'], 'member')
+        self.assertEqual(summary['services'][0]['price'], 25.0)
+        self.assertEqual(summary['acollida'][0]['tariff_key'], 'nonmember')
+        self.assertEqual(summary['acollida'][0]['price'], 35.0)
+
+        self.authenticate('aina@example.cat', PORTAL_PASSWORD)
+        response = self.url_open('/my/home')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('No sòcia', response.text)
+        self.assertIn('Tarifa de soci/a', response.text)
+        self.assertIn('Tarifa de no soci/a', response.text)
+
     def test_non_billing_guardian_sees_summary(self):
         self.authenticate('jordi@example.cat', PORTAL_PASSWORD)
         response = self.url_open('/my/home')

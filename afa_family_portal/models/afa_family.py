@@ -103,6 +103,12 @@ class AfaFamily(models.Model):
                 ]
             )
         )
+        aid_by_period = {
+            aid.period_id.id: aid
+            for aid in self.env['afa.extracurricular.aid']
+            .sudo()
+            .search([('family_id', '=', self.id)])
+        }
         rows = []
         for subscription in subscriptions.sorted(
             key=lambda sub: (
@@ -112,14 +118,19 @@ class AfaFamily(models.Model):
             )
         ):
             service = subscription.service_id
+            tariff_key = 'member' if member else 'nonmember'
             price = service.member_price if member else service.nonmember_price
+            aid = aid_by_period.get(service.period_id.id) if service.is_extracurricular else None
+            if aid and aid.tariff_basis == 'member':
+                price = service.member_price
+                tariff_key = 'member'
             currency = service.currency_id or self.env.company.currency_id
             rows.append(
                 {
                     'student_name': subscription.student_id.name or '',
                     'service_name': service.name or '',
                     'group_name': subscription.group_id.name or '',
-                    'tariff_key': 'member' if member else 'nonmember',
+                    'tariff_key': tariff_key,
                     'price': price,
                     'price_display': format_amount(self.env, price, currency),
                 }
