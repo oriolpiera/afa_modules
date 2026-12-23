@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import AccessError
@@ -403,6 +404,19 @@ class TestFamilyPortal(HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('No hi ha cap quota anual activa.', response.text)
         self.assertNotIn('Quota pendent de pagament.', response.text)
+
+    def test_member_outside_school_year_shows_no_active_course_message(self):
+        outside_date = date(self.period_end.year + 5, 1, 15)
+        with patch('odoo.fields.Date.context_today', return_value=outside_date):
+            summary = self.guardian.with_user(self.portal_user)._afa_family_portal_summary()
+            self.assertFalse(summary['period_name'])
+            self.assertTrue(summary['is_member'])
+            self.authenticate('aina@example.cat', PORTAL_PASSWORD)
+            response = self.url_open('/my/home')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('Fora de curs escolar.', response.text)
+        self.assertNotIn('Quota pendent de pagament.', response.text)
+        self.assertNotIn('No hi ha cap quota anual activa.', response.text)
 
     def test_non_billing_guardian_sees_summary(self):
         self.authenticate('jordi@example.cat', PORTAL_PASSWORD)
