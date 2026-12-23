@@ -11,8 +11,8 @@ La pila de desenvolupament de `compose.test.yaml` arrenca PostgreSQL 18 i Odoo
 19 amb els addons següents muntats des d'aquest checkout: `afa_family`,
 `afa_account_reconcile`, `afa_membership`, `afa_member_pricing`, `afa_sepa`,
 `afa_sepa_return_fee`, `afa_apparel_shop`, `afa_service_subscription`,
-`afa_school_course`, `afa_extracurricular`, `afa_family_import`, `afa_acollida`,
-`afa_attendance_kiosk_pwa` i `afa_website`, `afa_voting`. Requereix Docker
+`afa_school_course`, `afa_extracurricular`, `afa_family_import`, `afa_family_portal`,
+`afa_acollida`, `afa_attendance_kiosk_pwa`, `afa_website` i `afa_voting`. Requereix Docker
 Engine i Compose. No afecta cap altra pila (p. ex. l'antiga d'Odoo 16).
 
 ### Dependències externes amb revisions fixades

@@ -55,6 +55,7 @@ AREA = {
     'afa_invoice_receipt': 'Billing and collections',
     'afa_account_reconcile': 'Billing and collections',
     'afa_family_import': 'Data and signups',
+    'afa_family_portal': 'Shop, website and communication',
     'afa_membership_webform': 'Data and signups',
     'afa_apparel_shop': 'Shop, website and communication',
     'afa_website': 'Shop, website and communication',

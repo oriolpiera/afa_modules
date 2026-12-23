@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="portal_my_home_family_summary" model="ir.ui.view">
+        <field name="name">AFA Family Portal Summary</field>
+        <field name="type">qweb</field>
+        <field name="inherit_id" ref="portal.portal_my_home"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="after">
+                <t t-set="afa_family_summary" t-value="request.env.user.partner_id._afa_family_portal_summary()"/>
+                <section t-if="afa_family_summary" id="afa_family_summary" class="afa-family-summary card border-0 shadow-sm mb-4" aria-labelledby="afa_family_summary_title">
+                    <div class="card-body p-4">
+                        <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+                            <div>
+                                <p class="text-uppercase small text-muted mb-1">Resum de la família</p>
+                                <h2 id="afa_family_summary_title" class="h4 mb-1" t-out="afa_family_summary['family_name']"/>
+                                <p t-if="afa_family_summary['period_name']" class="text-muted mb-0">
+                                    Curs <t t-out="afa_family_summary['period_name']"/>
+                                </p>
+                            </div>
+                            <span t-attf-class="badge fs-6 #{'bg-success' if afa_family_summary['is_member'] else 'bg-secondary'}">
+                                <t t-if="afa_family_summary['is_member']">Sòcia</t>
+                                <t t-else="">No sòcia</t>
+                            </span>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-lg-4">
+                                <h3 class="h6 text-uppercase text-muted">Quota anual</h3>
+                                <p t-if="afa_family_summary['dues_display']" class="fs-5 mb-1" t-out="afa_family_summary['dues_display']"/>
+                                <p t-else="" class="text-muted mb-1">Sense quota configurada per a aquest curs.</p>
+                            </div>
+                            <div class="col-lg-4">
+                                <h3 class="h6 text-uppercase text-muted">Serveis subscrits</h3>
+                                <ul t-if="afa_family_summary['services']" class="list-unstyled mb-2">
+                                    <li t-foreach="afa_family_summary['services']" t-as="service" class="mb-2">
+                                        <div class="fw-semibold">
+                                            <t t-out="service['service_name']"/>
+                                            <t t-if="service['group_name']"> · <t t-out="service['group_name']"/></t>
+                                        </div>
+                                        <div class="small text-muted" t-out="service['student_name']"/>
+                                        <div class="small">
+                                            <t t-if="service['tariff_key'] == 'member'">Tarifa de soci/a</t>
+                                            <t t-else="">Tarifa de no soci/a</t>
+                                            : <strong t-out="service['price_display']"/>/mes
+                                        </div>
+                                    </li>
+                                </ul>
+                                <ul t-if="afa_family_summary['acollida']" class="list-unstyled mb-2">
+                                    <li t-foreach="afa_family_summary['acollida']" t-as="charge" class="mb-2">
+                                        <div class="fw-semibold">Acollida</div>
+                                        <div class="small text-muted">
+                                            <t t-out="charge['student_name']"/>
+                                            <t t-if="charge['weekly_hours']"> · <t t-out="charge['weekly_hours']"/> h/setmana</t>
+                                        </div>
+                                        <div class="small">
+                                            <t t-if="charge['tariff_key'] == 'member'">Tarifa de soci/a</t>
+                                            <t t-else="">Tarifa de no soci/a</t>
+                                            : <strong t-out="charge['price_display']"/>/mes
+                                        </div>
+                                    </li>
+                                </ul>
+                                <p t-if="not afa_family_summary['services'] and not afa_family_summary['acollida']" class="text-muted mb-0">
+                                    No hi ha serveis actius aquest mes.
+                                </p>
+                            </div>
+                            <div class="col-lg-4">
+                                <h3 class="h6 text-uppercase text-muted">Dades de cobrament</h3>
+                                <dl class="mb-3">
+                                    <dt class="small text-muted fw-normal">Adult al qual es factura</dt>
+                                    <dd t-out="afa_family_summary['billing']['name'] or '—'"/>
+                                    <dt class="small text-muted fw-normal">Correu electrònic</dt>
+                                    <dd t-out="afa_family_summary['billing']['email'] or '—'"/>
+                                    <dt class="small text-muted fw-normal">Telèfon</dt>
+                                    <dd class="mb-0" t-out="afa_family_summary['billing']['phone'] or '—'"/>
+                                </dl>
+                                <h4 class="h6 text-uppercase text-muted">Comptes domiciliats</h4>
+                                <ul t-if="afa_family_summary['billing']['accounts']" class="list-unstyled mb-0">
+                                    <li t-foreach="afa_family_summary['billing']['accounts']" t-as="account" class="mb-2">
+                                        <div class="fw-semibold" t-out="account['iban_mask']"/>
+                                        <div t-if="account['bank_name']" class="small text-muted" t-out="account['bank_name']"/>
+                                        <div t-if="account['concepts']" class="small">
+                                            <t t-foreach="account['concepts']" t-as="concept">
+                                                <t t-if="concept == 'default'">General</t>
+                                                <t t-elif="concept == 'acollida'">Acollida</t>
+                                                <t t-elif="concept == 'extracurricular'">Extraescolars</t>
+                                                <t t-if="not concept_last">, </t>
+                                            </t>
+                                        </div>
+                                        <div t-else="" class="small text-muted">Sense concepte assignat</div>
+                                    </li>
+                                </ul>
+                                <p t-else="" class="text-muted mb-0">No hi ha cap compte domiciliat actiu.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </xpath>
+        </field>
+    </record>
+</odoo>

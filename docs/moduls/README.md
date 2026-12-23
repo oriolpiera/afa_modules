@@ -11,6 +11,7 @@ Una pàgina per a cada addon: abast, configuració i regles de negoci, en traduc
 | [afa_extracurricular](./afa_extracurricular.md) | Activitats extraescolars | L'equip defineix les activitats extraescolars per curs escolar, amb un període informatiu d'inscripc… |
 | [afa_family](./afa_family.md) | Famílies de l'AFA | S'instal·la sobre Odoo 19 Community amb base i contacts; no cal cap mòdul de comptabilitat. Ator… |
 | [afa_family_import](./afa_family_import.md) | Càrrega inicial de famílies | Instal·la afa_family_import després dels mòduls de famílies, de cursos escolars i de SEPA. Afegeix… |
+| [afa_family_portal](./afa_family_portal.md) | Portal de famílies | Afegeix una targeta Resum de la família a l'inici del portal extern d'Odoo (`/my/home`), amb la condició de soci/a… |
 | [afa_invoice_receipt](./afa_invoice_receipt.md) | Rebuts de factura de l'AFA | Els PDF de les factures de client mantenen l'acció d'informe estàndard d'Odoo i l'adjunt del correu,… |
 | [afa_member_pricing](./afa_member_pricing.md) | Tarifació per a socis de l'AFA | afa_member_pricing aplica les llistes de preus natives de l'Odoo a les vendes a les famílies i a l… |
 | [afa_membership](./afa_membership.md) | Condició de soci/a de l'AFA | afa_membership afegeix a Odoo 19 Community una intenció de fer-se soci/a persistent per a la famíl… |
