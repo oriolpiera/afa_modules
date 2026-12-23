@@ -15,6 +15,13 @@
         </xpath>
     </template>
 
+    <template id="address_edit_button_hide_invoice" inherit_id="website_sale.address_edit_button"
+              name="AFA Hide Invoice Prompt When No Address Is Needed">
+        <xpath expr="//t[@t-if=&quot;xmlid != 'website_sale.confirmation'&quot;]" position="attributes">
+            <attribute name="t-if">xmlid != 'website_sale.confirmation' and order._needs_customer_address()</attribute>
+        </xpath>
+    </template>
+
     <!-- Core renders the cart coupon field whenever the caller leaves
          `hide_promotions` falsy, even when the "Discounts, Loyalty & Gift
          Card" setting is off. Force the flag when promotions are disabled so

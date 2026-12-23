@@ -1,7 +1,7 @@
 {
     'name': 'AFA Apparel Shop',
     'author': 'Oriol Piera',
-    'version': '19.0.1.4.0',
+    'version': '19.0.1.4.1',
     'summary': 'School apparel shop with pickup, bank transfer and Stripe card payments',
     'category': 'Sales',
     'license': 'AGPL-3',
