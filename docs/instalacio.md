@@ -26,9 +26,9 @@ una persona responsable tècnic.
 
 ## Què s'instal·la
 
-- **Nucli de gestió** (15 addons a la inicialització): famílies, socis, preus,
+- **Nucli de gestió** (16 addons a la inicialització): famílies, socis, preus,
   subscripcions, cursos, calendari, acollida, extraescolars, SEPA, recàrrecs,
-  conciliació, importació, formulari d'alta, kiosc i Sentry. La comanda
+  conciliació, importació, formulari d'alta, portal de famílies, kiosc i Sentry. La comanda
   `initialize` de `deploy/production/compose.yaml` els instal·la sense dades de
   demostració. Els **rebuts de factura** (`afa_invoice_receipt`) s'instal·len
   amb `-i` quan es vol el format de rebut als PDF.

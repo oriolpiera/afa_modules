@@ -5,7 +5,7 @@ d'Alumnes) amb **Odoo 19 Community**: famílies i socis, quotes anuals,
 acollida, activitats extraescolars, facturació, domiciliacions bancàries SEPA
 i comunicació amb les famílies.
 
-El projecte és a producció activa a l'AFA Escola La Bòbila: els 20 mòduls
+El projecte és a producció activa a l'AFA Escola La Bòbila: els 21 mòduls
 d'aquest repositori es fan servir cada dia per gestionar l'associació. No és
 un producte tancat ni una aplicació d'instal·lar-i-oblidar: cal una
 infraestructura Odoo i algú que se'n faci càrrec (vegeu
@@ -43,6 +43,9 @@ infraestructura Odoo i algú que se'n faci càrrec (vegeu
   CSV/Excel de famílies, IBAN i mandats SEPA per començar de zero.
 - **[Formulari d'alta web](afa_membership_webform/README.md)** — peticions
   d'alta de sòcia des del lloc web amb revisió prèvia de la junta.
+- **[Portal de famílies](afa_family_portal/README.md)** — resum de la família
+  a `/my/home`: condició de soci/a, serveis i tarifes, i dades de cobrament
+  amb l'IBAN emmascarat.
 - **[Botiga de roba](afa_apparel_shop/README.md)** — samarretes i jaquetes amb
   transferència bancària o targeta amb Stripe, reserva d'estoc de set dies i
   recollida a l'escola.
@@ -98,7 +101,7 @@ són de l'associació, no d'aquest repositori.
 
 ## Catàleg de mòduls
 
-Els 20 mòduls són a la producció de l'AFA Escola La Bòbila. La classificació
+Els 21 mòduls són a la producció de l'AFA Escola La Bòbila. La classificació
 agrupa els mòduls per funcionalitat i indica què necessita cadascun. Aquesta
 taula es manté manualment; `python3 tools/module_catalog.py` genera un inventari
 de les descripcions i dependències dels manifests (anglesa, sis columnes) per
@@ -142,6 +145,7 @@ contrastar-la i detectar desviacions.
 
 | Mòdul | Què fa | Dependències |
 | --- | --- | --- |
+| [afa_family_portal](afa_family_portal/README.md) | Resum de la família al portal extern amb tarifes i dades de cobrament emmascarades | `portal`, `afa_family`, `afa_membership`, `afa_service_subscription`, `afa_acollida`, `afa_extracurricular`, `afa_sepa` |
 | [afa_apparel_shop](afa_apparel_shop/README.md) | Botiga de roba amb transferència, targeta amb Stripe i recollida a l'escola | `afa_member_pricing`, `payment_custom`, `payment_stripe`, `website_sale_stock` |
 | [afa_website](afa_website/README.md) | Lloc web de l'AFA Escola La Bòbila; plantilla per adaptar | `website` |
 | [afa_whatsapp](afa_whatsapp/README.md) | Plantilles de WhatsApp configurables | ⚠️ `whatsapp_mail_messaging` (Cybrosys, propietari) |
@@ -181,7 +185,7 @@ contrastar-la i detectar desviacions.
 
 ## Estat del projecte
 
-- **Producció**: els 20 mòduls funcionen amb dades reals a l'AFA Escola La
+- **Producció**: els 21 mòduls funcionen amb dades reals a l'AFA Escola La
   Bòbila.
 - **Proves**: GitHub Actions executa els tests dels addons a cada Pull Request
   i a `main`, amb dues bases de dades (amb i sense dades de demostració).
@@ -192,7 +196,7 @@ contrastar-la i detectar desviacions.
   la coherència del fitxer `pain.008` amb el banc s'ha de verificar amb
   l'entitat de cada AFA; les interfícies d'alguns mòduls només tenen
   traducció al català (`ca_ES`) o anglesa.
-- **Llicència**: els vint mòduls i l'arxiu `LICENSE` de l'arrel són **AGPL-3.0**,
+- **Llicència**: els vint-i-un mòduls i l'arxiu `LICENSE` de l'arrel són **AGPL-3.0**,
   així que la llicència declarada a cada `__manifest__.py` coincideix amb la del
   repositori. La integració de WhatsApp (`afa_whatsapp`) és **opcional** i depèn
   del mòdul propietari `whatsapp_mail_messaging` de Cybrosys, que no es
