@@ -34,8 +34,12 @@ migració deliberada.
    lliurar a aquesta adreça abans d'anunciar el lloc.
 5. L'enllaç **Inicia sessió** obre `/web/login`. Quan un usuari del portal inicia
    la sessió, la capçalera mostra el seu nom i un menú de compte amb **El meu
-   compte** i **Tanca la sessió**. Els comptes de les famílies i els seus drets
-   d'accés s'han d'aprovisionar per separat; aquest mòdul no crea usuaris.
+   compte** i **Tanca la sessió**. Les capçaleres mòbils també mostren icones
+   directes de compte i d'inici de sessió. Quan `website_sale` està instal·lat,
+   el botó de cistella d'Odoo es manté visible a les capçaleres d'escriptori i
+   mòbil, inclòs el distintiu de quantitat. Els comptes de les famílies i els
+   seus drets d'accés s'han d'aprovisionar per separat; aquest mòdul no crea
+   usuaris.
 
 Les pàgines s'assignen a `website.default_website`. En bases de dades amb
 diversos llocs web, reviseu l'assignació de pàgines i menús abans d'instal·lar.

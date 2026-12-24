@@ -144,7 +144,7 @@ jobs:
       - name: Run website header tests
         run: |
           set -o pipefail
-          docker compose -f compose.test.yaml run --rm odoo -d afa_website_ci -i afa_website --test-enable --test-tags /afa_website --stop-after-init --log-level=test --db_host=db --db_user=odoo --db_password=odoo 2>&1 | python3 -c '
+          docker compose -f compose.test.yaml run --rm odoo -d afa_website_ci -i website_sale,afa_website --test-enable --test-tags /afa_website --stop-after-init --log-level=test --db_host=db --db_user=odoo --db_password=odoo 2>&1 | python3 -c '
           import re
           import sys
 
@@ -163,6 +163,8 @@ jobs:
               for marker in (
                   "Starting TestWebsiteHeaderAccount.test_anonymous_header_shows_sign_in",
                   "Starting TestWebsiteHeaderAccount.test_authenticated_header_shows_account_menu",
+                  "Starting TestWebsiteShopHeader.test_anonymous_shop_header_has_cart_on_desktop_and_mobile",
+                  "Starting TestWebsiteShopHeader.test_authenticated_shop_header_keeps_cart_and_profile_links",
               )
           )
           sys.exit(0 if passed and test_markers_ran else 1)
