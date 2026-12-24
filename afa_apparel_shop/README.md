@@ -1,11 +1,13 @@
 # AFA Apparel Shop
 
 `afa_apparel_shop` adds a school-pickup checkout to the AFA website: it supports
-card payments through Odoo's built-in Stripe provider, reserves stock for seven
-days on bank-transfer orders and briefly while Stripe confirms a card payment.
-It uses Odoo product variants, Inventory, the existing AFA member pricelists, the
-built-in Wire Transfer provider, and Stripe. Orders are collected at the school
-using a zero-cost pickup delivery method.
+card payments through Odoo's built-in Stripe provider, bank transfer and AFA's
+own SEPA Core direct debit. It reserves stock for seven days on bank-transfer
+orders, briefly while Stripe confirms a card payment, and without an expiry while
+a SEPA direct debit waits for the next remittance. It uses Odoo product variants,
+Inventory, the existing AFA member pricelists, the built-in Wire Transfer
+provider, Stripe and `afa_sepa`. Orders are collected at the school using a
+zero-cost pickup delivery method.
 
 ## Production setup
 
@@ -60,6 +62,14 @@ using a zero-cost pickup delivery method.
 6. Under **Settings → AFA** (Order Notifications), set **Paid order email** to
    the internal address (or a comma-separated list) that must receive paid
    orders to prepare the delivery. Leave it empty to send nothing.
+7. The module installs the **Domiciliació SEPA (AFA)** payment method and
+   provider enabled and published. It only appears on the payment page for an
+   identified family billing guardian with a usable SEPA Core mandate and an
+   EUR order; all other customers keep card and bank transfer. The checkout
+   asks the payer to accept the shop direct debit authorization. The provider
+   uses the existing `afa_sepa` payment modes and creditor identifier, so no
+   extra API credentials are needed. If the provider is disabled later, enable
+   and publish it again from **Payment Providers**.
 
 ## Order and stock flow
 
@@ -85,6 +95,19 @@ using a zero-cost pickup delivery method.
   the short card hold becomes the seven-day transfer reservation. Starting
   Stripe again does not shorten an existing transfer hold, and repeating a
   transfer payment does not extend it.
+- At **Domiciliació SEPA (AFA)** checkout the payer must be the family's
+  billing guardian with a valid SEPA Core mandate. Odoo keeps the order in
+  **Quotation Sent**, reserves its stock without an expiry until the remittance
+  is uploaded, and creates and posts the customer invoice immediately with the
+  resolved mandate. The existing **Prepare SEPA Collections** wizard can select
+  that invoice for the next `pain.008` remittance. A SEPA hold is never shortened
+  by starting another payment method, and its reservation is not cancelled by
+  the expired-reservation cron.
+- When the SEPA debit order is marked **File Successfully Uploaded**, the
+  invoice is reconciled and the linked webshop orders are confirmed, so the
+  normal stock reservation and pickup flow starts. A returned SEPA debit
+  reopens the invoice through `afa_sepa`; the order stays confirmed and the
+  association decides how to recover the payment or the garment.
 - The website and other sales-order confirmations account for active website
   reservations. This prevents another order from consuming held units while
   preserving Odoo's normal backorder flow when no web reservation conflicts.
@@ -105,7 +128,8 @@ using a zero-cost pickup delivery method.
 - The seven-day reservation applies to the built-in Wire Transfer provider.
   Stripe direct card payments use the same reservation mechanism with a
   30-minute hold until the payment outcome is known, then Odoo's normal
-  successful-payment and stock confirmation flow.
+  successful-payment and stock confirmation flow. SEPA direct debit uses a
+  non-expiring reservation kind until the remittance is uploaded.
 
 ## Local tests
 

@@ -1,4 +1,6 @@
+from . import account_payment_order
 from . import delivery_carrier
+from . import payment_provider
 from . import payment_transaction
 from . import res_company
 from . import res_config_settings

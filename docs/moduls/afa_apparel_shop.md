@@ -6,11 +6,13 @@
 
 `afa_apparel_shop` afegeix al lloc web de l'AFA un procés de pagament amb
 recollida a l'escola: admet el pagament amb targeta mitjançant el proveïdor
-Stripe integrat d'Odoo, reserva l'estoc durant set dies a les comandes pagades
-per transferència bancària i breument mentre Stripe confirma el pagament amb
-targeta. Fa servir les variants de producte d'Odoo, l'aplicació Inventari, les
-tarifes per a socis de l'AFA existents, el proveïdor de pagament Transferència
-bancària integrat i Stripe. Les comandes es recullen a l'escola amb un mètode
+Stripe integrat d'Odoo, la transferència bancària i la domiciliació SEPA Core
+pròpia de l'AFA. Reserva l'estoc durant set dies a les comandes pagades per
+transferència bancària, breument mentre Stripe confirma el pagament amb targeta
+i sense venciment mentre una domiciliació SEPA espera la propera remesa. Fa
+servir les variants de producte d'Odoo, l'aplicació Inventari, les tarifes per a
+socis de l'AFA existents, el proveïdor de pagament Transferència bancària
+integrat, Stripe i `afa_sepa`. Les comandes es recullen a l'escola amb un mètode
 d'enviament de recollida sense cost.
 
 ## Configuració en producció
@@ -73,6 +75,15 @@ d'enviament de recollida sense cost.
    comanda pagada** amb l'adreça interna (o una llista separada per comes) que ha
    de rebre les comandes pagades per preparar l'entrega. Deixeu-ho buit perquè no
    s'enviï res.
+7. El mòdul instal·la el mètode i el proveïdor de pagament **Domiciliació SEPA
+   (AFA)** habilitats i publicats. Només apareix a la pàgina de pagament per al
+   tutor de pagament identificat d'una família amb un mandat SEPA Core vàlid i
+   una comanda en EUR; la resta de clients continuen tenint targeta i
+   transferència. El procés de pagament demana al pagador que accepti
+   l'autorització de domiciliació per a la botiga. El proveïdor fa servir els
+   modes de pagament i el creditor SEPA existents d'`afa_sepa`, de manera que no
+   cal cap credencial d'API addicional. Si el proveïdor es desactiva més
+   endavant, torneu-lo a habilitar i publicar a **Payment Providers**.
 
 ## Flux de comandes i d'estoc
 
@@ -99,6 +110,20 @@ d'enviament de recollida sense cost.
   set dies de la transferència. Tornar a iniciar Stripe no escurça una retenció
   de transferència existent, i repetir el pagament per transferència no
   l'allarga.
+- Amb **Domiciliació SEPA (AFA)**, el pagador ha de ser el tutor de pagament de
+  la família amb un mandat SEPA Core vàlid. Odoo manté la comanda en
+  **Pressupost enviat**, en reserva l'estoc sense venciment fins que s'envia la
+  remesa i crea i emet immediatament la factura del client amb el mandat
+  resolt. L'assistent **Prepare SEPA Collections** existent pot seleccionar
+  aquesta factura per a la propera remesa `pain.008`. Una retenció SEPA no
+  s'escurça en iniciar un altre mètode de pagament, i l'acció programada de
+  reserves vençudes no la cancel·la.
+- Quan l'ordre de dèbit SEPA es marca **File Successfully Uploaded**, la factura
+  queda conciliada i les comandes de la botiga enllaçades es confirmen, de
+  manera que comença el flux normal de reserva d'estoc i recollida. Una
+  domiciliació SEPA retornada reobre la factura mitjançant `afa_sepa`; la
+  comanda continua confirmada i l'associació decideix com recuperar el pagament
+  o la peça.
 - El lloc web i les altres confirmacions de comandes de venda tenen en compte les
   reserves actives del lloc web. Això evita que una altra comanda consumeixi les
   unitats retingudes i, alhora, manté el flux habitual de *backorders* d'Odoo
@@ -123,7 +148,8 @@ d'enviament de recollida sense cost.
   Els pagaments directes amb targeta Stripe fan servir el mateix mecanisme de
   reserva amb una retenció de 30 minuts fins que es coneix el resultat del
   pagament; després Odoo segueix el flux normal de pagament satisfactori i
-  confirmació d'estoc.
+  confirmació d'estoc. La domiciliació SEPA fa servir un tipus de reserva sense
+  venciment fins que s'envia la remesa.
 
 ## Proves locals
 
