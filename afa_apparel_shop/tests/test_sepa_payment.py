@@ -297,6 +297,10 @@ class TestAfaApparelSepaPayment(TransactionCase):
         with self.assertRaisesRegex(ValidationError, 'SEPA invoice'), self.cr.savepoint():
             line.write({'price_unit': 99})
         with self.assertRaisesRegex(ValidationError, 'SEPA invoice'), self.cr.savepoint():
+            line.write({'technical_price_unit': 99})
+        with self.assertRaisesRegex(ValidationError, 'SEPA invoice'), self.cr.savepoint():
+            line.write({'tax_ids': [Command.clear()]})
+        with self.assertRaisesRegex(ValidationError, 'SEPA invoice'), self.cr.savepoint():
             order.write(
                 {
                     'order_line': [
@@ -314,6 +318,14 @@ class TestAfaApparelSepaPayment(TransactionCase):
             self.env['sale.order.line'].create(
                 {
                     'order_id': order.id,
+                    'product_id': self.product.id,
+                    'product_uom_qty': 1,
+                    'price_unit': 35,
+                }
+            )
+        with self.assertRaisesRegex(ValidationError, 'SEPA invoice'), self.cr.savepoint():
+            self.env['sale.order.line'].with_context(default_order_id=order.id).create(
+                {
                     'product_id': self.product.id,
                     'product_uom_qty': 1,
                     'price_unit': 35,

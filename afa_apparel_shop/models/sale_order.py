@@ -9,18 +9,18 @@ from .payment_transaction import BANK_TRANSFER_STOCK_RESERVATION
 
 _logger = logging.getLogger(__name__)
 
-SEPA_LOCKED_ORDER_FIELDS = frozenset(
+SEPA_ALLOWED_ORDER_FIELDS = frozenset(
     {
-        'carrier_id',
-        'company_id',
-        'currency_id',
-        'fiscal_position_id',
-        'order_line',
-        'partner_id',
-        'partner_invoice_id',
-        'payment_term_id',
-        'pricelist_id',
-        'website_id',
+        'afa_sepa_shop_consent_at',
+        'afa_sepa_shop_invoice_id',
+        'afa_sepa_shop_pending',
+        'afa_stock_reservation_kind',
+        'afa_stock_reserved_until',
+        'date_order',
+        'locked',
+        'message_main_attachment_id',
+        'reference',
+        'state',
     }
 )
 
@@ -217,7 +217,7 @@ class SaleOrder(models.Model):
         )
 
     def write(self, vals):
-        if SEPA_LOCKED_ORDER_FIELDS.intersection(vals) and any(
+        if set(vals) - SEPA_ALLOWED_ORDER_FIELDS and any(
             order._afa_sepa_shop_has_open_invoice() for order in self
         ):
             raise ValidationError(
