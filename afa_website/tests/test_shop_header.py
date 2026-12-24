@@ -37,8 +37,13 @@ class TestWebsiteShopHeader(HttpCase):
             "//ul[contains(@class, 'o_header_mobile_buttons_wrap')]"
             "//li[contains(@class, 'o_wsale_my_cart')]/a[@href='/shop/cart']"
         )
+        mobile_login = doc.xpath(
+            "//ul[contains(@class, 'o_header_mobile_buttons_wrap')]"
+            "//a[@href='/web/login' and @aria-label='Inicia sessió']"
+        )
         self.assertTrue(desktop_cart, 'Desktop shop header must link to the cart')
         self.assertTrue(mobile_cart, 'Mobile shop header must link to the cart')
+        self.assertTrue(mobile_login, 'Mobile shop header must link to sign in')
 
     def test_authenticated_shop_header_keeps_cart_and_profile_links(self):
         self._require_website_sale()
