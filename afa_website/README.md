@@ -26,8 +26,11 @@ manually or through a deliberate migration.
    deliver to that address before announcing the site.
 5. The **Inicia sessió** link opens `/web/login`. Once a portal user signs in,
    the header shows their name and an account menu with **El meu compte** and
-   **Tanca la sessió**. Family accounts and their access rights must be
-   provisioned separately; this addon does not create users.
+   **Tanca la sessió**. Mobile headers also show direct account and login icons.
+   When `website_sale` is installed, Odoo's cart button stays visible in both
+   desktop and mobile headers, including its quantity badge. Family accounts
+   and their access rights must be provisioned separately; this addon does not
+   create users.
 
 The pages are assigned to `website.default_website`. For multi-website databases,
 review the page and menu assignments before installing.

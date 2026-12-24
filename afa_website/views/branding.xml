@@ -7,25 +7,29 @@
                 <span class="afa-header-brand__name">Escola La Bòbila</span>
             </a>
         </xpath>
-        <xpath expr="//div[@id='o_main_nav']/ul[hasclass('flex-shrink-0')]" position="replace">
-            <ul class="navbar-nav align-items-center flex-shrink-0 justify-content-end ps-3">
-                <li t-if="request.env.user._is_public()" class="nav-item">
-                    <a class="btn afa-login-button" href="/web/login">Inicia sessió</a>
-                </li>
-                <li t-else="" class="nav-item dropdown">
-                    <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" class="nav-link dropdown-toggle afa-account-toggle">
-                        <i class="fa fa-user me-1" aria-hidden="true"/>
-                        <span class="afa-account-toggle__name" t-esc="request.env.user.name"/>
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-end" role="menu">
-                        <a class="dropdown-item" role="menuitem" href="/my/home">El meu compte</a>
-                        <a groups="base.group_user" class="dropdown-item" role="menuitem" href="/odoo">Aplicacions</a>
-                        <div class="dropdown-divider"/>
-                        <a class="dropdown-item" role="menuitem" href="/web/session/logout?redirect=/">Tanca la sessió</a>
-                    </div>
-                </li>
-            </ul>
+        <xpath expr="//div[@id='o_main_nav']/ul[hasclass('flex-shrink-0')]//t[@t-call='website.placeholder_header_search_box']" position="replace"/>
+        <xpath expr="//div[@id='o_main_nav']/ul[hasclass('flex-shrink-0')]//t[@t-call='website.placeholder_header_text_element']" position="replace"/>
+        <xpath expr="//div[@id='o_main_nav']/ul[hasclass('flex-shrink-0')]//t[@t-call='website.placeholder_header_social_links']" position="replace"/>
+        <xpath expr="//div[@id='o_main_nav']/ul[hasclass('flex-shrink-0')]//t[@t-call='website.placeholder_header_language_selector']" position="replace"/>
+        <xpath expr="//div[@id='o_main_nav']/ul[hasclass('flex-shrink-0')]//t[@t-call='portal.placeholder_user_sign_in']" position="replace">
+            <li t-if="request.env.user._is_public()" class="nav-item">
+                <a class="btn afa-login-button" href="/web/login">Inicia sessió</a>
+            </li>
+            <li t-else="" class="nav-item dropdown">
+                <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" class="nav-link dropdown-toggle afa-account-toggle">
+                    <i class="fa fa-user me-1" aria-hidden="true"/>
+                    <span class="afa-account-toggle__name" t-esc="request.env.user.name"/>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end" role="menu">
+                    <a class="dropdown-item" role="menuitem" href="/my/home">El meu compte</a>
+                    <a groups="base.group_user" class="dropdown-item" role="menuitem" href="/odoo">Aplicacions</a>
+                    <div class="dropdown-divider"/>
+                    <a class="dropdown-item" role="menuitem" href="/web/session/logout?redirect=/">Tanca la sessió</a>
+                </div>
+            </li>
         </xpath>
+        <xpath expr="//div[@id='o_main_nav']/ul[hasclass('flex-shrink-0')]//t[@t-call='portal.user_dropdown']" position="replace"/>
+        <xpath expr="//div[@id='o_main_nav']/ul[hasclass('flex-shrink-0')]//t[@t-call='website.placeholder_header_call_to_action']" position="replace"/>
     </template>
 
     <template id="header_brand_mobile" inherit_id="website.template_header_mobile" name="AFA Mobile Header Brand" priority="60">
@@ -34,6 +38,18 @@
                 <span class="afa-header-brand__mark">AFA</span>
                 <span class="afa-header-brand__name">Escola La Bòbila</span>
             </a>
+        </xpath>
+        <xpath expr="//ul[hasclass('o_header_mobile_buttons_wrap')]" position="inside">
+            <li t-if="request.env.user._is_public()" class="nav-item">
+                <a href="/web/login" class="o_navlink_background_hover btn position-relative rounded-circle border-0 p-1 text-reset" aria-label="Inicia sessió" title="Inicia sessió">
+                    <i class="fa fa-user fa-stack" aria-hidden="true"/>
+                </a>
+            </li>
+            <li t-else="" class="nav-item">
+                <a href="/my/home" class="o_navlink_background_hover btn position-relative rounded-circle border-0 p-1 text-reset" aria-label="El meu compte" title="El meu compte">
+                    <i class="fa fa-user fa-stack" aria-hidden="true"/>
+                </a>
+            </li>
         </xpath>
         <xpath expr="//div[hasclass('offcanvas-body')]//ul[hasclass('gap-2', 'mt-3')]" position="replace">
             <ul class="navbar-nav gap-2 mt-3 w-100">

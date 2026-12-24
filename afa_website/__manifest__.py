@@ -1,7 +1,7 @@
 {
     'name': 'AFA Website',
     'author': 'Oriol Piera',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'summary': 'A welcoming public website for AFA Escola La Bòbila',
     'category': 'Website',
     'license': 'AGPL-3',
