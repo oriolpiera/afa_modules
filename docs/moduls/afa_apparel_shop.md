@@ -111,13 +111,16 @@ d'enviament de recollida sense cost.
   de transferència existent, i repetir el pagament per transferència no
   l'allarga.
 - Amb **Domiciliació SEPA (AFA)**, el pagador ha de ser el tutor de pagament de
-  la família amb un mandat SEPA Core vàlid. Odoo manté la comanda en
-  **Pressupost enviat**, en reserva l'estoc sense venciment fins que s'envia la
-  remesa i crea i emet immediatament la factura del client amb el mandat
-  resolt. L'assistent **Prepare SEPA Collections** existent pot seleccionar
-  aquesta factura per a la propera remesa `pain.008`. Una retenció SEPA no
-  s'escurça en iniciar un altre mètode de pagament, i l'acció programada de
-  reserves vençudes no la cancel·la.
+  la família amb un mandat SEPA Core vàlid. La casella de consentiment s'envia
+  amb la transacció i es valida al servidor abans de desar la data
+  d'autorització i la factura. Odoo manté la comanda en **Pressupost enviat**, en
+  reserva l'estoc sense venciment fins que s'envia la remesa i crea i emet
+  immediatament la factura del client amb el mandat resolt. Mentre aquesta
+  factura és oberta, es rebutgen els canvis comercials a la comanda i a les
+  línies perquè la factura no quedi desactualitzada. L'assistent **Prepare SEPA
+  Collections** existent pot seleccionar aquesta factura per a la propera remesa
+  `pain.008`. Una retenció SEPA no s'escurça en iniciar un altre mètode de
+  pagament, i l'acció programada de reserves vençudes no la cancel·la.
 - Quan l'ordre de dèbit SEPA es marca **File Successfully Uploaded**, la factura
   queda conciliada i les comandes de la botiga enllaçades es confirmen, de
   manera que comença el flux normal de reserva d'estoc i recollida. Una

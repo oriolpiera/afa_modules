@@ -9,6 +9,21 @@ from .payment_transaction import BANK_TRANSFER_STOCK_RESERVATION
 
 _logger = logging.getLogger(__name__)
 
+SEPA_LOCKED_ORDER_FIELDS = frozenset(
+    {
+        'carrier_id',
+        'company_id',
+        'currency_id',
+        'fiscal_position_id',
+        'order_line',
+        'partner_id',
+        'partner_invoice_id',
+        'payment_term_id',
+        'pricelist_id',
+        'website_id',
+    }
+)
+
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
@@ -192,7 +207,25 @@ class SaleOrder(models.Model):
         active_orders = self.filtered(lambda order: order._afa_has_active_web_stock_reservation())
         active_orders.sudo()._afa_check_web_reserved_stock()
 
+    def _afa_sepa_shop_has_open_invoice(self):
+        self.ensure_one()
+        invoice = self.sudo().afa_sepa_shop_invoice_id
+        return bool(
+            invoice
+            and invoice.state == 'posted'
+            and invoice.payment_state not in ('in_payment', 'paid')
+        )
+
     def write(self, vals):
+        if SEPA_LOCKED_ORDER_FIELDS.intersection(vals) and any(
+            order._afa_sepa_shop_has_open_invoice() for order in self
+        ):
+            raise ValidationError(
+                _(
+                    'The webshop order cannot be changed while its SEPA invoice is pending '
+                    'collection. Cancel the invoice first.'
+                )
+            )
         active_orders = self.filtered(lambda order: order._afa_has_active_web_stock_reservation())
         if active_orders and {'company_id', 'website_id'} & vals.keys():
             raise ValidationError(
@@ -207,6 +240,16 @@ class SaleOrder(models.Model):
         if 'warehouse_id' in vals:
             self._afa_check_active_web_stock_reservations()
         return result
+
+    def unlink(self):
+        if any(order._afa_sepa_shop_has_open_invoice() for order in self):
+            raise ValidationError(
+                _(
+                    'The webshop order cannot be deleted while its SEPA invoice is pending '
+                    'collection. Cancel the invoice first.'
+                )
+            )
+        return super().unlink()
 
     def _afa_uses_school_pickup(self):
         """Return whether the order will be collected at the school.

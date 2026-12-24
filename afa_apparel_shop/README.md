@@ -96,13 +96,17 @@ zero-cost pickup delivery method.
   Stripe again does not shorten an existing transfer hold, and repeating a
   transfer payment does not extend it.
 - At **Domiciliació SEPA (AFA)** checkout the payer must be the family's
-  billing guardian with a valid SEPA Core mandate. Odoo keeps the order in
+  billing guardian with a valid SEPA Core mandate. The consent checkbox is sent
+  with the transaction and validated on the server before the authorization
+  timestamp and invoice are recorded. Odoo keeps the order in
   **Quotation Sent**, reserves its stock without an expiry until the remittance
   is uploaded, and creates and posts the customer invoice immediately with the
-  resolved mandate. The existing **Prepare SEPA Collections** wizard can select
-  that invoice for the next `pain.008` remittance. A SEPA hold is never shortened
-  by starting another payment method, and its reservation is not cancelled by
-  the expired-reservation cron.
+  resolved mandate. While that invoice is open, commercial changes to the order
+  and its lines are refused so the invoice cannot become stale. The existing
+  **Prepare SEPA Collections** wizard can select that invoice for the next
+  `pain.008` remittance. A SEPA hold is never shortened by starting another
+  payment method, and its reservation is not cancelled by the expired-reservation
+  cron.
 - When the SEPA debit order is marked **File Successfully Uploaded**, the
   invoice is reconciled and the linked webshop orders are confirmed, so the
   normal stock reservation and pickup flow starts. A returned SEPA debit

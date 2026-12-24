@@ -288,6 +288,44 @@ class TestAfaApparelSepaPayment(TransactionCase):
         self.assertFalse(order.afa_stock_reservation_kind)
         self.assertEqual(self.website._get_product_available_qty(self.product), 1)
 
+    def test_sepa_open_invoice_locks_order_and_line_changes(self):
+        order = self._order()
+        self._transaction(order)._set_pending()
+        line = order.order_line.ensure_one()
+        invoice = order.afa_sepa_shop_invoice_id
+
+        with self.assertRaisesRegex(ValidationError, 'SEPA invoice'), self.cr.savepoint():
+            line.write({'price_unit': 99})
+        with self.assertRaisesRegex(ValidationError, 'SEPA invoice'), self.cr.savepoint():
+            order.write(
+                {
+                    'order_line': [
+                        Command.create(
+                            {
+                                'product_id': self.product.id,
+                                'product_uom_qty': 1,
+                                'price_unit': 35,
+                            }
+                        )
+                    ]
+                }
+            )
+        with self.assertRaisesRegex(ValidationError, 'SEPA invoice'), self.cr.savepoint():
+            self.env['sale.order.line'].create(
+                {
+                    'order_id': order.id,
+                    'product_id': self.product.id,
+                    'product_uom_qty': 1,
+                    'price_unit': 35,
+                }
+            )
+        with self.assertRaisesRegex(ValidationError, 'SEPA invoice'), self.cr.savepoint():
+            line.unlink()
+        with self.assertRaisesRegex(ValidationError, 'SEPA invoice'), self.cr.savepoint():
+            order.unlink()
+        self.assertEqual(line.price_unit, 35)
+        self.assertEqual(order.amount_total, invoice.amount_total)
+
     def test_payment_controller_forwards_consent_flag(self):
         order = self._order()
         PaymentPortal._validate_transaction_kwargs({'afa_sepa_shop_consent': True})
