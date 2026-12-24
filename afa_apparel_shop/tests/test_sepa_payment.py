@@ -2,6 +2,9 @@ from odoo import Command, fields
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase, tagged
 
+from odoo.addons.afa_apparel_shop.controllers.payment import PaymentPortal
+from odoo.addons.website_sale.tests.common import MockRequest
+
 
 @tagged('post_install', '-at_install')
 class TestAfaApparelSepaPayment(TransactionCase):
@@ -155,7 +158,9 @@ class TestAfaApparelSepaPayment(TransactionCase):
         order.currency_id.active = True
         return order
 
-    def _transaction(self, order, *, partner=None, amount=None, method=None, provider=None):
+    def _transaction(
+        self, order, *, partner=None, amount=None, method=None, provider=None, consent=True
+    ):
         prefix = order.name
         count = (
             self.env['payment.transaction']
@@ -173,6 +178,7 @@ class TestAfaApparelSepaPayment(TransactionCase):
                 'partner_id': (partner or order.partner_id).id,
                 'operation': 'online_direct',
                 'sale_order_ids': [Command.set(order.ids)],
+                'afa_sepa_shop_consent': consent,
             }
         )
 
@@ -264,6 +270,45 @@ class TestAfaApparelSepaPayment(TransactionCase):
         self.assertFalse(order.afa_sepa_shop_invoice_id)
         self.assertFalse(order.afa_stock_reservation_kind)
         self.assertEqual(self.website._get_product_available_qty(self.product), 1)
+
+    def test_sepa_rejects_without_server_consent(self):
+        order = self._order()
+        transaction = self._transaction(order, consent=False)
+
+        with (
+            self.assertRaisesRegex(ValidationError, 'authorization must be accepted'),
+            self.cr.savepoint(),
+        ):
+            transaction._set_pending()
+
+        order.invalidate_recordset()
+        self.assertFalse(order.afa_sepa_shop_pending)
+        self.assertFalse(order.afa_sepa_shop_consent_at)
+        self.assertFalse(order.afa_sepa_shop_invoice_id)
+        self.assertFalse(order.afa_stock_reservation_kind)
+        self.assertEqual(self.website._get_product_available_qty(self.product), 1)
+
+    def test_payment_controller_forwards_consent_flag(self):
+        order = self._order()
+        PaymentPortal._validate_transaction_kwargs({'afa_sepa_shop_consent': True})
+        with MockRequest(self.env, website=self.website):
+            transaction = PaymentPortal()._create_transaction(
+                provider_id=self.provider.id,
+                payment_method_id=self.method.id,
+                token_id=None,
+                amount=order.amount_total,
+                currency_id=order.currency_id.id,
+                partner_id=self.guardian.id,
+                flow='redirect',
+                tokenization_requested=False,
+                landing_route='/shop/payment/validate',
+                reference_prefix=order.name,
+                custom_create_values={'sale_order_ids': [Command.set(order.ids)]},
+                afa_sepa_shop_consent=True,
+                sale_order_id=order.id,
+            )
+        self.assertTrue(transaction.afa_sepa_shop_consent)
+        self.assertEqual(transaction.sale_order_ids, order)
 
     def test_remittance_upload_confirms_order(self):
         order = self._order()

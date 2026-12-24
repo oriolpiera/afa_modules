@@ -10,6 +10,13 @@ STRIPE_STOCK_RESERVATION = timedelta(minutes=30)
 class PaymentTransaction(models.Model):
     _inherit = 'payment.transaction'
 
+    afa_sepa_shop_consent = fields.Boolean(
+        string='SEPA Shop Consent',
+        copy=False,
+        readonly=True,
+        help='Whether the payer accepted the AFA SEPA direct debit authorization at checkout.',
+    )
+
     def _afa_is_sepa_shop_transaction(self):
         self.ensure_one()
         return (
@@ -31,6 +38,8 @@ class PaymentTransaction(models.Model):
             raise ValidationError(_('The payment does not match the webshop order.'))
         if self.currency_id.compare_amounts(self.amount, order.amount_total) != 0:
             raise ValidationError(_('The payment amount does not match the webshop order.'))
+        if not self.afa_sepa_shop_consent:
+            raise ValidationError(_('The SEPA direct debit authorization must be accepted.'))
         mandate, error = order._afa_sepa_shop_resolve_mandate()
         if not mandate:
             raise ValidationError(error or _('The order payer has no valid SEPA Core mandate.'))

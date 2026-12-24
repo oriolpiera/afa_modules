@@ -201,3 +201,29 @@ msgstr "L'import del pagament no coincideix amb la comanda de la botiga."
 #: code:addons/afa_apparel_shop/models/payment_transaction.py:0
 msgid "The order payer has no valid SEPA Core mandate."
 msgstr "El pagador de la comanda no té cap mandat SEPA Core vàlid."
+
+#. module: afa_apparel_shop
+#: model:ir.model.fields,field_description:afa_apparel_shop.field_payment_transaction__afa_sepa_shop_consent
+msgid "SEPA Shop Consent"
+msgstr "Consentiment SEPA de la botiga"
+
+#. module: afa_apparel_shop
+#: model:ir.model.fields,help:afa_apparel_shop.field_payment_transaction__afa_sepa_shop_consent
+msgid "Whether the payer accepted the AFA SEPA direct debit authorization at checkout."
+msgstr "Si el pagador va acceptar l'autorització de domiciliació SEPA de l'AFA al checkout."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/payment_transaction.py:0
+msgid "The SEPA direct debit authorization must be accepted."
+msgstr "Cal acceptar l'autorització de domiciliació SEPA."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/sale_order.py:0
+#: code:addons/afa_apparel_shop/models/sale_order_line.py:0
+msgid "The webshop order cannot be changed while its SEPA invoice is pending collection. Cancel the invoice first."
+msgstr "La comanda de la botiga no es pot modificar mentre la factura SEPA està pendent de cobrament. Cancel·la primer la factura."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/sale_order.py:0
+msgid "The webshop order cannot be deleted while its SEPA invoice is pending collection. Cancel the invoice first."
+msgstr "La comanda de la botiga no es pot eliminar mentre la factura SEPA està pendent de cobrament. Cancel·la primer la factura."
