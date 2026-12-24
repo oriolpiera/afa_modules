@@ -33,4 +33,21 @@
         </xpath>
     </template>
 
+    <template id="sepa_shop_consent" inherit_id="payment.method_form"
+              name="AFA SEPA Shop Direct Debit Consent">
+        <xpath expr="//div[@name='o_payment_inline_form']" position="inside">
+            <div t-if="provider_sudo.code == 'custom' and provider_sudo.custom_mode == 'sepa_direct_debit' and mode == 'payment'"
+                 class="o-checkbox form-check m-0" id="afa_sepa_shop_consent_container">
+                <label>
+                    <input type="checkbox" class="form-check-input" id="afa_sepa_shop_consent"
+                           required="required"/>
+                    <small class="text-600">
+                        Autoritzo l’AFA Escola La Bòbila a carregar l’import d’aquesta comanda
+                        per domiciliació SEPA al compte bancari del mandat del tutor de pagament.
+                    </small>
+                </label>
+            </div>
+        </xpath>
+    </template>
+
 </odoo>

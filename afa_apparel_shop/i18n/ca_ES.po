@@ -111,3 +111,119 @@ msgid ""
 msgstr ""
 "Totes les factures emeses de la comanda estan cobrades o, mentre la comanda "
 "no està facturada, les transaccions en línia cobreixen el total."
+
+#. module: afa_apparel_shop
+#: model:ir.model.fields,field_description:afa_apparel_shop.field_sale_order__afa_sepa_shop_pending
+msgid "Pending SEPA Collection"
+msgstr "Pendent de cobrament SEPA"
+
+#. module: afa_apparel_shop
+#: model:ir.model.fields,help:afa_apparel_shop.field_sale_order__afa_sepa_shop_pending
+msgid "The webshop order is waiting to be collected by an AFA SEPA direct debit."
+msgstr "La comanda de la botiga espera el cobrament per domiciliació SEPA de l'AFA."
+
+#. module: afa_apparel_shop
+#: model:ir.model.fields,field_description:afa_apparel_shop.field_sale_order__afa_sepa_shop_consent_at
+msgid "SEPA Shop Consent At"
+msgstr "Consentiment SEPA de la botiga el"
+
+#. module: afa_apparel_shop
+#: model:ir.model.fields,help:afa_apparel_shop.field_sale_order__afa_sepa_shop_consent_at
+msgid "When the payer accepted the SEPA direct debit authorization for this order."
+msgstr "Quan el pagador va acceptar l'autorització de domiciliació SEPA per a aquesta comanda."
+
+#. module: afa_apparel_shop
+#: model:ir.model.fields,field_description:afa_apparel_shop.field_sale_order__afa_sepa_shop_invoice_id
+msgid "SEPA Shop Invoice"
+msgstr "Factura SEPA de la botiga"
+
+#. module: afa_apparel_shop
+#: model:ir.model.fields,help:afa_apparel_shop.field_sale_order__afa_sepa_shop_invoice_id
+msgid "Posted invoice created for this webshop order to collect it by SEPA direct debit."
+msgstr "Factura emesa per a aquesta comanda de la botiga per cobrar-la per domiciliació SEPA."
+
+#. module: afa_apparel_shop
+#: model:ir.model.fields.selection,name:afa_apparel_shop.selection__sale_order__afa_stock_reservation_kind__sepa
+msgid "SEPA Direct Debit"
+msgstr "Domiciliació SEPA"
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/sale_order.py:0
+msgid "The webshop order cannot be paid by SEPA direct debit."
+msgstr "La comanda de la botiga no es pot pagar per domiciliació SEPA."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/sale_order.py:0
+msgid "SEPA direct debit requires a positive EUR order."
+msgstr "La domiciliació SEPA requereix una comanda positiva en EUR."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/sale_order.py:0
+msgid "SEPA direct debit is only available to the billing guardian of an AFA family."
+msgstr "La domiciliació SEPA només està disponible per al tutor de pagament d'una família de l'AFA."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/sale_order.py:0
+msgid "The webshop order is not awaiting SEPA collection."
+msgstr "La comanda de la botiga no està pendent de cobrament SEPA."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/sale_order.py:0
+msgid "The webshop order has no invoiceable lines."
+msgstr "La comanda de la botiga no té línies facturables."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/payment_transaction.py:0
+msgid "SEPA direct debit can only pay one webshop order."
+msgstr "La domiciliació SEPA només pot pagar una comanda de la botiga."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/payment_transaction.py:0
+msgid "The webshop order is not eligible for SEPA direct debit."
+msgstr "La comanda de la botiga no és elegible per a la domiciliació SEPA."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/payment_transaction.py:0
+msgid "The SEPA direct debit must be paid by the order payer."
+msgstr "La domiciliació SEPA l'ha de pagar el pagador de la comanda."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/payment_transaction.py:0
+msgid "The payment does not match the webshop order."
+msgstr "El pagament no coincideix amb la comanda de la botiga."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/payment_transaction.py:0
+msgid "The payment amount does not match the webshop order."
+msgstr "L'import del pagament no coincideix amb la comanda de la botiga."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/payment_transaction.py:0
+msgid "The order payer has no valid SEPA Core mandate."
+msgstr "El pagador de la comanda no té cap mandat SEPA Core vàlid."
+
+#. module: afa_apparel_shop
+#: model:ir.model.fields,field_description:afa_apparel_shop.field_payment_transaction__afa_sepa_shop_consent
+msgid "SEPA Shop Consent"
+msgstr "Consentiment SEPA de la botiga"
+
+#. module: afa_apparel_shop
+#: model:ir.model.fields,help:afa_apparel_shop.field_payment_transaction__afa_sepa_shop_consent
+msgid "Whether the payer accepted the AFA SEPA direct debit authorization at checkout."
+msgstr "Si el pagador va acceptar l'autorització de domiciliació SEPA de l'AFA al checkout."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/payment_transaction.py:0
+msgid "The SEPA direct debit authorization must be accepted."
+msgstr "Cal acceptar l'autorització de domiciliació SEPA."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/sale_order.py:0
+#: code:addons/afa_apparel_shop/models/sale_order_line.py:0
+msgid "The webshop order cannot be changed while its SEPA invoice is pending collection. Cancel the invoice first."
+msgstr "La comanda de la botiga no es pot modificar mentre la factura SEPA està pendent de cobrament. Cancel·la primer la factura."
+
+#. module: afa_apparel_shop
+#: code:addons/afa_apparel_shop/models/sale_order.py:0
+msgid "The webshop order cannot be deleted while its SEPA invoice is pending collection. Cancel the invoice first."
+msgstr "La comanda de la botiga no es pot eliminar mentre la factura SEPA està pendent de cobrament. Cancel·la primer la factura."

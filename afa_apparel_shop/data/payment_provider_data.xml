@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="payment_method_afa_sepa_direct_debit" model="payment.method">
+        <field name="name">Domiciliació SEPA (AFA)</field>
+        <field name="code">afa_sepa_direct_debit</field>
+        <field name="sequence">20</field>
+        <field name="active" eval="True"/>
+        <field name="image" type="base64" file="payment/static/img/sepa.png"/>
+        <field name="support_tokenization" eval="False"/>
+        <field name="support_express_checkout" eval="False"/>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.EUR')])]"/>
+    </record>
+
+    <record id="payment_provider_afa_sepa" model="payment.provider">
+        <field name="name">Domiciliació SEPA (AFA)</field>
+        <field name="code">custom</field>
+        <field name="custom_mode">sepa_direct_debit</field>
+        <field name="sequence">20</field>
+        <field name="state">enabled</field>
+        <field name="is_published" eval="True"/>
+        <field name="image_128" type="base64" file="payment/static/img/sepa.png"/>
+        <field name="redirect_form_view_id" ref="payment_custom.redirect_form"/>
+        <field name="allow_tokenization" eval="False"/>
+        <field name="payment_method_ids"
+               eval="[Command.set([ref('afa_apparel_shop.payment_method_afa_sepa_direct_debit')])]"/>
+        <field name="pre_msg" type="html">
+            <p class="mb-0">Només per a famílies amb un mandat SEPA vigent del tutor de pagament.</p>
+        </field>
+        <field name="pending_msg" type="html">
+            <p>
+                La comanda queda pendent de la propera remesa SEPA. No cal fer cap transferència:
+                el rebut es carregarà al compte del mandat.
+            </p>
+        </field>
+    </record>
+</odoo>

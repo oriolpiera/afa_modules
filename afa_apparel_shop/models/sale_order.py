@@ -1,13 +1,28 @@
 import logging
 from collections import defaultdict
 
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import float_compare
 
 from .payment_transaction import BANK_TRANSFER_STOCK_RESERVATION
 
 _logger = logging.getLogger(__name__)
+
+SEPA_ALLOWED_ORDER_FIELDS = frozenset(
+    {
+        'afa_sepa_shop_consent_at',
+        'afa_sepa_shop_invoice_id',
+        'afa_sepa_shop_pending',
+        'afa_stock_reservation_kind',
+        'afa_stock_reserved_until',
+        'date_order',
+        'locked',
+        'message_main_attachment_id',
+        'reference',
+        'state',
+    }
+)
 
 
 class SaleOrder(models.Model):
@@ -21,11 +36,35 @@ class SaleOrder(models.Model):
         groups='sales_team.group_sale_salesman',
     )
     afa_stock_reservation_kind = fields.Selection(
-        selection=[('bank_transfer', 'Bank Transfer'), ('stripe', 'Stripe')],
+        selection=[
+            ('bank_transfer', 'Bank Transfer'),
+            ('stripe', 'Stripe'),
+            ('sepa', 'SEPA Direct Debit'),
+        ],
         string='Web Stock Reservation Kind',
         copy=False,
         readonly=True,
         groups='sales_team.group_sale_salesman',
+    )
+    afa_sepa_shop_pending = fields.Boolean(
+        string='Pending SEPA Collection',
+        copy=False,
+        readonly=True,
+        index=True,
+        help='The webshop order is waiting to be collected by an AFA SEPA direct debit.',
+    )
+    afa_sepa_shop_consent_at = fields.Datetime(
+        string='SEPA Shop Consent At',
+        copy=False,
+        readonly=True,
+        help='When the payer accepted the SEPA direct debit authorization for this order.',
+    )
+    afa_sepa_shop_invoice_id = fields.Many2one(
+        'account.move',
+        string='SEPA Shop Invoice',
+        copy=False,
+        readonly=True,
+        help='Posted invoice created for this webshop order to collect it by SEPA direct debit.',
     )
     afa_paid_order_email_sent = fields.Boolean(
         string='Paid Order Email Sent',
@@ -133,6 +172,8 @@ class SaleOrder(models.Model):
             ('product_id', '=', product.id),
             ('order_id.website_id', '!=', False),
             ('order_id.state', 'in', ('draft', 'sent')),
+            '|',
+            ('order_id.afa_stock_reservation_kind', '=', 'sepa'),
             ('order_id.afa_stock_reserved_until', '>', fields.Datetime.now()),
         ]
         if warehouse_id:
@@ -153,10 +194,12 @@ class SaleOrder(models.Model):
     def _afa_has_active_web_stock_reservation(self):
         self.ensure_one()
         order = self.sudo()
+        if not order.website_id or order.state not in ('draft', 'sent'):
+            return False
+        if order.afa_stock_reservation_kind == 'sepa':
+            return True
         return bool(
-            order.website_id
-            and order.state in ('draft', 'sent')
-            and order.afa_stock_reserved_until
+            order.afa_stock_reserved_until
             and order.afa_stock_reserved_until > fields.Datetime.now()
         )
 
@@ -164,7 +207,25 @@ class SaleOrder(models.Model):
         active_orders = self.filtered(lambda order: order._afa_has_active_web_stock_reservation())
         active_orders.sudo()._afa_check_web_reserved_stock()
 
+    def _afa_sepa_shop_has_open_invoice(self):
+        self.ensure_one()
+        invoice = self.sudo().afa_sepa_shop_invoice_id
+        return bool(
+            invoice
+            and invoice.state == 'posted'
+            and invoice.payment_state not in ('in_payment', 'paid')
+        )
+
     def write(self, vals):
+        if set(vals) - SEPA_ALLOWED_ORDER_FIELDS and any(
+            order._afa_sepa_shop_has_open_invoice() for order in self
+        ):
+            raise ValidationError(
+                _(
+                    'The webshop order cannot be changed while its SEPA invoice is pending '
+                    'collection. Cancel the invoice first.'
+                )
+            )
         active_orders = self.filtered(lambda order: order._afa_has_active_web_stock_reservation())
         if active_orders and {'company_id', 'website_id'} & vals.keys():
             raise ValidationError(
@@ -172,9 +233,23 @@ class SaleOrder(models.Model):
             )
 
         result = super().write(vals)
+        if vals.get('state') in ('sale', 'cancel'):
+            pending = self.sudo().filtered('afa_sepa_shop_pending')
+            if pending:
+                pending.write({'afa_sepa_shop_pending': False})
         if 'warehouse_id' in vals:
             self._afa_check_active_web_stock_reservations()
         return result
+
+    def unlink(self):
+        if any(order._afa_sepa_shop_has_open_invoice() for order in self):
+            raise ValidationError(
+                _(
+                    'The webshop order cannot be deleted while its SEPA invoice is pending '
+                    'collection. Cancel the invoice first.'
+                )
+            )
+        return super().unlink()
 
     def _afa_uses_school_pickup(self):
         """Return whether the order will be collected at the school.
@@ -283,17 +358,86 @@ class SaleOrder(models.Model):
                     )
                 )
 
+    def _afa_sepa_shop_resolve_mandate(self):
+        """Return the SEPA mandate that can collect this webshop order.
+
+        Only the family's billing guardian can authorize the debit; the order
+        invoice must also be addressed to that same payer.
+        """
+        self.ensure_one()
+        empty = self.env['account.banking.mandate']
+        if not self.website_id or self.state not in ('draft', 'sent'):
+            return empty, _('The webshop order cannot be paid by SEPA direct debit.')
+        if self.currency_id.name != 'EUR' or self.amount_total <= 0:
+            return empty, _('SEPA direct debit requires a positive EUR order.')
+        partner = self.partner_invoice_id
+        family = partner.sudo().afa_family_id
+        if not family or family.billing_partner_id.id != partner.id:
+            return empty, _(
+                'SEPA direct debit is only available to the billing guardian of an AFA family.'
+            )
+        return family.sudo()._afa_sepa_resolve_mandate(partner.sudo(), self.company_id, {'default'})
+
+    def _afa_sepa_shop_prepare_invoice(self, mandate):
+        """Create and post the receivable invoice for a pending SEPA order.
+
+        The order must stay unconfirmed until its remittance is sent, so the
+        invoice is built directly from the quotation lines rather than through
+        ``_create_invoices`` (which only invoices confirmed orders).
+        """
+        self.ensure_one()
+        existing = self.sudo().afa_sepa_shop_invoice_id
+        if existing and existing.state != 'cancel':
+            return existing
+        if not self.website_id or self.state not in ('draft', 'sent'):
+            raise ValidationError(_('The webshop order is not awaiting SEPA collection.'))
+        order = self.sudo().with_company(self.company_id)
+        invoice_vals = order._prepare_invoice()
+        invoice_vals.update(
+            {
+                'invoice_date': fields.Date.context_today(self),
+                'mandate_id': mandate.id,
+                'invoice_line_ids': [
+                    Command.create(line._prepare_invoice_line(quantity=line.product_uom_qty))
+                    for line in order.order_line
+                    if not line.display_type and line.product_uom_qty > 0
+                ],
+            }
+        )
+        if not invoice_vals['invoice_line_ids']:
+            raise ValidationError(_('The webshop order has no invoiceable lines.'))
+        invoice = (
+            self.env['account.move']
+            .sudo()
+            .with_company(self.company_id)
+            .with_context(default_move_type='out_invoice')
+            .create(invoice_vals)
+        )
+        invoice.action_post()
+        order.write({'afa_sepa_shop_invoice_id': invoice.id})
+        return invoice
+
     def _afa_reserve_web_stock(self, duration=None, reservation_kind='bank_transfer'):
         reservation_duration = duration or BANK_TRANSFER_STOCK_RESERVATION
         now = fields.Datetime.now()
         for order in self:
             if not order.website_id or order.state not in ('draft', 'sent'):
                 continue
+            if order.afa_stock_reservation_kind == 'sepa':
+                order._afa_check_web_reserved_stock()
+                continue
             if order.afa_stock_reserved_until:
                 if order.afa_stock_reserved_until <= now:
                     raise ValidationError(_('The website stock reservation has expired.'))
                 order._afa_check_web_reserved_stock()
-                if (
+                if reservation_kind == 'sepa':
+                    order.write(
+                        {
+                            'afa_stock_reserved_until': False,
+                            'afa_stock_reservation_kind': 'sepa',
+                        }
+                    )
+                elif (
                     reservation_kind == 'bank_transfer'
                     and order.afa_stock_reservation_kind == 'stripe'
                 ):
@@ -308,7 +452,9 @@ class SaleOrder(models.Model):
             order._afa_check_web_reserved_stock()
             order.write(
                 {
-                    'afa_stock_reserved_until': now + reservation_duration,
+                    'afa_stock_reserved_until': (
+                        False if reservation_kind == 'sepa' else now + reservation_duration
+                    ),
                     'afa_stock_reservation_kind': reservation_kind,
                 }
             )
