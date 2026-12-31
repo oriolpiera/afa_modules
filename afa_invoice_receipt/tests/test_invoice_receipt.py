@@ -317,18 +317,7 @@ class TestInvoiceReceipt(TransactionCase):
         self.assertIn('Data de pagament', text)
         self.assertIn(format_date(self.env, payment_date), text)
 
-    def test_in_payment_receipt_announces_bank_collection(self):
-        self.env['account.banking.mandate'].create(
-            {
-                'format': 'sepa',
-                'type': 'recurrent',
-                'scheme': 'CORE',
-                'signature_date': fields.Date.today(),
-                'partner_bank_id': self.payer_bank.id,
-                'state': 'valid',
-                'unique_mandate_reference': 'RECEIPT-IN-PAYMENT-01',
-            }
-        )
+    def _render_in_payment_receipt_email(self):
         bank_account = self.env['account.account'].create(
             {
                 'name': 'Receipt Test Bank Account',
@@ -369,10 +358,37 @@ class TestInvoiceReceipt(TransactionCase):
             ).action_create_payments()
             self.invoice.invalidate_recordset(['payment_state'])
             self.assertEqual(self.invoice.payment_state, 'in_payment')
-            body = self._render_receipt_email(self.invoice)
+            return self._render_receipt_email(self.invoice)
 
+    def test_in_payment_receipt_announces_bank_collection(self):
+        self.env['account.banking.mandate'].create(
+            {
+                'format': 'sepa',
+                'type': 'recurrent',
+                'scheme': 'CORE',
+                'signature_date': fields.Date.today(),
+                'partner_bank_id': self.payer_bank.id,
+                'state': 'valid',
+                'unique_mandate_reference': 'RECEIPT-IN-PAYMENT-01',
+            }
+        )
+        body = self._render_in_payment_receipt_email()
+
+        self.assertTrue(self.invoice.afa_receipt_direct_debit)
         self.assertIn('Hem girat la factura al banc, i se us cobrarà', body)
         self.assertIn('al compte <strong>****1868</strong>', body)
+        self.assertNotIn('Consta com a pagat.', body)
+
+    def test_in_payment_transfer_receipt_does_not_announce_bank_charge(self):
+        payment_mode = self._payment_mode(
+            'Receipt in-payment transfer test', 'account.account_payment_method_manual_in'
+        )
+        self.invoice.write({'payment_mode_id': payment_mode.id})
+        body = self._render_in_payment_receipt_email()
+
+        self.assertFalse(self.invoice.afa_receipt_direct_debit)
+        self.assertIn('Hem registrat el pagament, que està pendent de confirmació bancària.', body)
+        self.assertNotIn('Hem girat la factura al banc', body)
         self.assertNotIn('Consta com a pagat.', body)
 
     def test_paid_receipt_does_not_show_transfer_instructions(self):
