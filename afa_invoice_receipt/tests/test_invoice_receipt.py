@@ -317,6 +317,64 @@ class TestInvoiceReceipt(TransactionCase):
         self.assertIn('Data de pagament', text)
         self.assertIn(format_date(self.env, payment_date), text)
 
+    def test_in_payment_receipt_announces_bank_collection(self):
+        self.env['account.banking.mandate'].create(
+            {
+                'format': 'sepa',
+                'type': 'recurrent',
+                'scheme': 'CORE',
+                'signature_date': fields.Date.today(),
+                'partner_bank_id': self.payer_bank.id,
+                'state': 'valid',
+                'unique_mandate_reference': 'RECEIPT-IN-PAYMENT-01',
+            }
+        )
+        bank_account = self.env['account.account'].create(
+            {
+                'name': 'Receipt Test Bank Account',
+                'code': 'RCBANK',
+                'account_type': 'asset_cash',
+            }
+        )
+        outstanding_account = self.env['account.account'].create(
+            {
+                'name': 'Receipt Test Outstanding',
+                'code': 'RCPOUT',
+                'account_type': 'asset_current',
+                'reconcile': True,
+            }
+        )
+        bank_journal = self.env['account.journal'].create(
+            {
+                'name': 'Receipt Test Bank Journal',
+                'code': 'RCBQ',
+                'type': 'bank',
+                'default_account_id': bank_account.id,
+            }
+        )
+        bank_journal.inbound_payment_method_line_ids.write(
+            {'payment_account_id': outstanding_account.id}
+        )
+        self.invoice.action_post()
+        # The community account module always resolves in_payment to paid when
+        # the payment is not yet matched with a bank statement; production
+        # installs the accountant module that enables the in_payment state.
+        with patch.object(
+            type(self.invoice), '_get_invoice_in_payment_state', return_value='in_payment'
+        ):
+            self.env['account.payment.register'].with_context(
+                active_model='account.move', active_ids=self.invoice.ids
+            ).create(
+                {'journal_id': bank_journal.id, 'payment_date': fields.Date.today()}
+            ).action_create_payments()
+            self.invoice.invalidate_recordset(['payment_state'])
+            self.assertEqual(self.invoice.payment_state, 'in_payment')
+            body = self._render_receipt_email(self.invoice)
+
+        self.assertIn('Hem girat la factura al banc, i se us cobrarà', body)
+        self.assertIn('al compte <strong>****1868</strong>', body)
+        self.assertNotIn('Consta com a pagat.', body)
+
     def test_paid_receipt_does_not_show_transfer_instructions(self):
         self.invoice.action_post()
         payment_register = (
@@ -341,3 +399,6 @@ class TestInvoiceReceipt(TransactionCase):
 
         self.assertNotIn('No tenim un compte bancari on girar-vos el rebut.', text)
         self.assertNotIn(self.company_bank.acc_number, text)
+        body = self._render_receipt_email(self.invoice)
+        self.assertIn('Consta com a pagat.', body)
+        self.assertNotIn('Hem girat la factura al banc', body)
