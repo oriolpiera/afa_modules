@@ -15,8 +15,18 @@
                     Us adjuntem el rebut <strong t-out="object.name or ''"/>
                     per un import de <strong t-out="format_amount(object.amount_total, object.currency_id)"/>
                     de <t t-out="object.company_id.name or ''"/>.
-                    <t t-if="object.payment_state in ('paid', 'in_payment')">
+                    <t t-if="object.payment_state == 'paid'">
                         Consta com a pagat.
+                    </t>
+                    <t t-elif="object.payment_state == 'in_payment' and object.afa_receipt_direct_debit">
+                        <br/><br/>
+                        Hem girat la factura al banc, i se us cobrarà
+                        <t t-if="object.afa_receipt_payer_iban">al compte <strong t-out="object.afa_receipt_payer_iban"/></t>
+                        <t t-else="">al vostre compte bancari</t>.
+                    </t>
+                    <t t-elif="object.payment_state == 'in_payment'">
+                        <br/><br/>
+                        Hem registrat el pagament, que està pendent de confirmació bancària.
                     </t>
                     <t t-elif="object.afa_receipt_payer_iban">
                         <br/><br/>
